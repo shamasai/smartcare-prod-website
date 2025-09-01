@@ -47,8 +47,8 @@ export function HeroSection() {
       // title: "SmartCare Health Checks — Prevention is Smarter than Cure",
       title: (
         <>
-          SmartCare Health Checks <span className="text-blue-600">— </span>{" "}
-          Prevention is <span className="text-red-600"> Smarter</span> than Cure
+          SmartCare Health Checks — <span className="text-blue-600">Prevention</span>{" "}
+           is <span className="text-red-600"> Smarter</span> than Cure
         </>
       ),
       description:
