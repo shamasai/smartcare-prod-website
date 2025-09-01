@@ -1,0 +1,440 @@
+"use client";
+import Link from "next/link";
+import {
+  useState,
+  useEffect,
+  JSXElementConstructor,
+  Key,
+  ReactElement,
+  ReactNode,
+  ReactPortal,
+} from "react";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  CalendarDays,
+  Clock,
+  Phone,
+  MapPin,
+  Award,
+  Users,
+  HeartPulse,
+  Stethoscope,
+  ChevronRight,
+} from "lucide-react";
+import { HeroSection } from "@/components/hero-section";
+import { TestimonialSection } from "@/components/testimonial-section";
+import { GetDepartments, GetHomePageCarousel } from "../Network/Department";
+import { GetDoctors } from "../Network/Doctors";
+import Slider from "react-slick";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
+export default function Home() {
+  const [doctorsData, setDoctorsData] = useState([]);
+  const [departmentsData, setDepartmentsData] = useState();
+  const [BannersData, setBannersData] = useState();
+  const fetchDepartments = async () => {
+    const response = await GetDepartments();
+    setDepartmentsData(response?.data);
+  };
+  const fetchDoctors = async () => {
+    const response = await GetDoctors();
+    setDoctorsData(response?.data);
+  };
+  const fetchBanners = async () => {
+    const response = await GetHomePageCarousel();
+    setBannersData(response?.data);
+  };
+  useEffect(() => {
+    fetchDepartments();
+    fetchDoctors();
+    fetchBanners();
+  }, []);
+
+  const NewsliderSettings = {
+    dots: true,
+    infinite: true,
+    speed: 2500,
+    slidesToShow: 1,
+    slidesToScroll: 1,
+    autoplay: true,
+    autoplaySpeed: 3000,
+    pauseOnHover: true,
+    arrows: false,
+    appendDots: (dots) => (
+      <div className="absolute bottom-8 left-0 right-0 z-20">
+        <ul className="flex justify-center space-x-3">{dots}</ul>
+      </div>
+    ),
+    customPaging: () => (
+      <button className="h-3 w-3 rounded-full bg-white/70 hover:bg-white focus:bg-white transition-all duration-300" />
+    ),
+  };
+  console.log(BannersData);
+  return (
+    <div className="flex flex-col min-h-screen">
+      <HeroSection />
+
+      {/* Quick Appointment Section */}
+      <section className="w-full py-[60px] md:py-[100px] relative overflow-hidden bg-gray-50">
+        <div className="container px-4 md:px-6 relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            {/* Appointment Booking Content */}
+            {/* Dummy Image */}
+            <div >
+              <Slider {...NewsliderSettings} className="w-full">
+                {BannersData?.map((items) => {
+                  return (
+                    <div key={items?.id} className="flex justify-center md:justify-start">
+                      <img
+                        src={`https://smart-care-dev.s3.ap-southeast-1.amazonaws.com/${items?.media}`}
+                        alt="Doctor consulting patient"
+                        className="w-full rounded-lg shadow-lg object-cover"
+                      />
+                    </div>
+                  );
+                })}
+              </Slider>
+            </div>
+            <div className="flex flex-col items-center space-y-4 text-center">
+              <div className="inline-block rounded-full bg-brand-blue/20 px-3 py-1 text-sm text-brand-blue font-medium mb-2">
+                Quick Appointment
+              </div>
+              <div className="space-y-2">
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
+                  Book Your Appointment
+                </h2>
+                <p className="mx-auto md:mx-0 max-w-[500px] text-muted-foreground md:text-xl">
+                  Schedule a visit with our specialists in just a few clicks
+                </p>
+              </div>
+              {/* <div className="w-full max-w-md space-y-4 mt-4">
+                <div className="p-6 rounded-xl bg-white shadow-lg border border-brand-blue/20 backdrop-blur-sm">
+                  <div className="grid grid-cols-1 gap-4">
+                    <Link
+                      href="/appointments/book"
+                      aria-label="Book an appointment now"
+                      className="w-full"
+                    >
+                      <Button
+                        className="w-full bg-brand-blue hover:bg-brand-blue/90 text-white"
+                        size="lg"
+                      >
+                        Book Now
+                      </Button>
+                    </Link>
+                    <div className="flex items-center justify-center md:justify-start space-x-2 text-sm text-muted-foreground">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-4 w-4 text-brand-blue"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      <span>
+                        Most appointments available within 24-48 hours
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div> */}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Departments */}
+      <section className="w-full py-[60px] md:py-[100px] bg-gradient-to-b from-brand-blue/10 to-brand-blue/5">
+        <div className="container px-4 md:px-6">
+          <div className="flex flex-col items-center justify-center space-y-4 text-center">
+            <div className="inline-block rounded-full bg-brand-blue/20 px-3 py-1 text-sm text-brand-blue font-medium mb-2">
+              Clinical Specialities
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
+                Our Departments
+              </h2>
+              <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl">
+                Specialized care across multiple medical disciplines with
+                cutting-edge technology
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 mt-8">
+            {departmentsData?.slice(-3)?.map((items, index) => {
+              return (
+                <>
+                  <div
+                    key={index}
+                    className="relative overflow-hidden rounded-lg shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+                  >
+                    <div className="absolute inset-0 bg-white transition-opacity z-10"></div>
+                    <div className="absolute top-0 right-0 p-4">
+                      <div className="rounded-full bg-white p-3 shadow-md">
+                        <Users className="h-8 w-8 text-brand-red" />
+                      </div>
+                    </div>
+                    <div className="bg-white p-6 relative z-20">
+                      <h3 className="text-xl font-bold mb-2 group-hover:text-white transition-colors">
+                        {items?.name}
+                      </h3>
+                      <p className="text-muted-foreground group-hover:text-white transition-colors">
+                        {items?.shortDes?.length > 175
+                          ? `${items.shortDes.slice(0, 175)}...`
+                          : items.shortDes}
+                        {/* {items?.shortDes} */}
+                      </p>
+                      <div className="mt-6 pt-4 border-t border-gray-100 group-hover:border-white/20 transition-colors">
+                        <Link
+                          href={`/departments/${items?.name}`}
+                          className="inline-flex items-center text-brand-blue font-medium group-hover:text-white transition-colors"
+                        >
+                          Learn More <ChevronRight className="ml-1 h-4 w-4" />
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              );
+            })}
+          </div>
+          <div className="flex justify-center mt-8">
+            <Link href="/departments">
+              <Button
+                variant="outline"
+                className="border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-white transition-colors"
+              >
+                View All Departments
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Doctors */}
+      {/* <section className="w-full pb-[60px] md:pb-[100px] bg-muted/50">
+        <div className="container px-4 md:px-6">
+          <div className="flex flex-col items-center justify-center space-y-4 text-center">
+            <div className="space-y-2">
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
+                Meet Our Specialists
+              </h2>
+              <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl">
+                Experienced professionals dedicated to your health and
+                well-being
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-6 mt-8 md:grid-cols-2 lg:grid-cols-3">
+            {doctorsData?.slice(0, 3)?.map((doctor, index) => (
+              <div
+                key={index}
+                className="group relative overflow-hidden rounded-lg shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1 bg-white"
+              >
+                <div className="absolute inset-0 bg-gradient-to-b from-brand-blue/80 to-brand-blue opacity-0 group-hover:opacity-100 transition-opacity z-10"></div>
+
+                <div className="relative h-[250px] w-full overflow-hidden">
+                  <Image
+                    src={doctor.image || "/placeholder.svg"}
+                    alt={doctor.name}
+                    fill
+                    className="object-cover object-top transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                </div>
+
+                <div className="absolute top-4 left-4 z-20">
+                  <div className="bg-brand-red text-white text-xs font-bold px-3 py-1 rounded-full">
+                    {doctor?.department?.name}
+                  </div>
+                </div>
+
+                <div className="absolute top-4 right-4 z-20">
+                  <div className="bg-white text-brand-blue text-xs font-bold px-3 py-1 rounded-full shadow-md">
+                    {doctor?.experience}
+                  </div>
+                </div>
+
+                <div className="p-6 relative z-20">
+                  <h3 className="text-xl font-bold mb-1 group-hover:text-white transition-colors">
+                    {doctor.name}
+                  </h3>
+                  <p className="text-muted-foreground group-hover:text-white/80 transition-colors mb-4">
+                    {doctor.specialty}
+                  </p>
+
+                  <div className="flex items-center mb-4 text-sm text-muted-foreground group-hover:text-white/80 transition-colors">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5 mr-2 text-brand-blue group-hover:text-white transition-colors"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                      />
+                    </svg>
+                    <span>
+                      Next Available:{" "}
+                      {index % 3 === 0
+                        ? "Today"
+                        : index % 2 === 0
+                        ? "Tomorrow"
+                        : "In 2 days"}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between items-center pt-4 border-t border-gray-100 group-hover:border-white/20 transition-colors">
+                    <Link
+                      href={`doctors/${doctor.name}`}
+                      className="text-brand-blue font-medium group-hover:text-white transition-colors"
+                    >
+                      View Profile
+                    </Link>
+                    <Link
+                      href={`/appointments/book?doctor`}
+                      className="px-3 py-1 bg-brand-blue text-white rounded-md hover:bg-brand-red transition-colors group-hover:bg-white group-hover:text-brand-blue"
+                    >
+                      Book Now
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-center mt-8">
+            <Link href="/doctors">
+              <Button
+                variant="outline"
+                className="border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-white transition-colors"
+              >
+                View All Doctors
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section> */}
+
+      {/* Why Choose Us */}
+      <section className="w-full py-[60px] md:py-[100px]">
+        <div className="container px-4 md:px-6">
+          <div className="flex flex-col items-center justify-center space-y-4 text-center">
+            <div className="space-y-2">
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
+                Why Choose <span className="text-blue-600">Smart</span>{" "}
+                <span className="text-red-600">Care</span> Polyclinic
+              </h2>
+              <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl">
+                We're committed to providing exceptional healthcare services
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-6 mt-8 md:grid-cols-2 lg:grid-cols-4">
+            <Card>
+              <CardContent className="flex flex-col items-center p-6 text-center space-y-4">
+                <Award className="h-12 w-12 text-primary" />
+                <h3 className="text-xl font-bold">AI in Care</h3>
+                <p className="text-muted-foreground">
+                  Clinically proven AI-driven tools for faster, more accurate
+                  diagnoses and outcomes that patients trust.
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="flex flex-col items-center p-6 text-center space-y-4">
+                <Users className="h-12 w-12 text-primary" />
+                <h3 className="text-xl font-bold">Expert Team</h3>
+                <p className="text-muted-foreground">
+                  Our doctors work hand-in-hand with advanced digital platforms,
+                  ensuring you receive the highest standard of care, guided by
+                  both experience and innovation.
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="flex flex-col items-center p-6 text-center space-y-4">
+                <Clock className="h-12 w-12 text-primary" />
+                <h3 className="text-xl font-bold">Smart and Timely Services</h3>
+                <p className="text-muted-foreground">
+                  Smart appointment scheduling and virtual triage minimize
+                  waiting times and get you to the right care — fast.
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="flex flex-col items-center p-6 text-center space-y-4">
+                <HeartPulse className="h-12 w-12 text-primary" />
+                <h3 className="text-xl font-bold">
+                  Tech-Enabled and Patience Centered
+                </h3>
+                <p className="text-muted-foreground">
+                  From telemedicine to in-home visits, we use intelligent health
+                  systems to bring care to you, tailored to your needs and
+                  lifestyle.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      <TestimonialSection />
+
+      {/* Contact Information */}
+      <section className="w-full py-[60px] md:py-[100px] bg-primary/5">
+        <div className="container px-4 md:px-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="space-y-4">
+              <h2 className="text-3xl font-bold tracking-tighter md:text-4xl">
+                Contact Us
+              </h2>
+              <p className="text-muted-foreground">
+                We're here to help. Reach out to us with any questions or to
+                schedule an appointment.
+              </p>
+              <div className="space-y-2">
+                <div className="flex items-center space-x-2">
+                  <Phone className="h-5 w-5 text-primary" />
+                  <span>04-2558804</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <MapPin className="h-5 w-5 text-primary" />
+                  <span>
+                    Ground & Mezzanine Floor, Doha Centre, Al Maktoum
+                    Road, Deira, Dubai.
+                  </span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <CalendarDays className="h-5 w-5 text-primary" />
+                  <span>Mon-Fri: 8am-8pm, Sat: 9am-5pm, Sun: Closed</span>
+                </div>
+              </div>
+            </div>
+            <div className="rounded-lg border bg-background p-6">
+              <div className="aspect-video overflow-hidden rounded-lg  md:w-[600px] md:h-[450px]">
+                <iframe
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2973.93838182427!2d55.313813974379315!3d25.26417152898661!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5f5ccc8fe40eb3%3A0x611410df2bbf455c!2sDoha%20Centre!5e1!3m2!1sen!2s!4v1743667870898!5m2!1sen!2s"
+                  style={{ border: 0 }}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="w-full h-full object-contain"
+                ></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
