@@ -406,13 +406,12 @@ export default function Home() {
               <div className="space-y-2">
                 <div className="flex items-center space-x-2">
                   <Phone className="h-5 w-5 text-primary" />
-                  <span>04-2558804</span>
+                  <span>+971 (0) 4379 3562</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <MapPin className="h-5 w-5 text-primary" />
                   <span>
-                    Ground & Mezzanine Floor, Doha Centre, Al Maktoum
-                    Road, Deira, Dubai.
+                   29 Doha Centre, Al Maktoum Rd, Deira, Dubai, <br /> United Arab Emirates
                   </span>
                 </div>
                 <div className="flex items-center space-x-2">
