@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Facebook, Twitter, Instagram, Mail, Phone,Linkedin } from "lucide-react";
+import { Facebook, Twitter, Instagram, Mail, Phone,Linkedin,Tiktok } from "lucide-react";
 
 export function Footer() {
   return (
@@ -33,6 +33,17 @@ export function Footer() {
               >
                 <Instagram className="h-5 w-5" />
                 <span className="sr-only">Instagram</span>
+              </Link>
+                <Link
+                href="https://www.tiktok.com/@smartcareclinic.ae"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <img
+                  src="https://www.tiktok.com/favicon.ico"
+                  alt="TikTok"
+                  className="h-5 w-5"
+                />
+                <span className="sr-only">TikTok</span>
               </Link>
             </div>
           </div>

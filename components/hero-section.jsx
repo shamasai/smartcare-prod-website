@@ -146,7 +146,7 @@ export function HeroSection() {
                         {slide.description}
                       </p>
                     </div>
-                    <div className="flex flex-col gap-2 md:flex-row">
+                    {/* <div className="flex flex-col gap-2 md:flex-row">
                       {slide.buttons.map((button, btnIndex) => (
                         <Link key={btnIndex} href={button.href}>
                           <Button
@@ -159,7 +159,7 @@ export function HeroSection() {
                           </Button>
                         </Link>
                       ))}
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>

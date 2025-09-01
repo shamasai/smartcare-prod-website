@@ -56,16 +56,13 @@ export default function ContactPage() {
     };
 
     try {
-      const response = await fetch(
-        `${Base_url}/v1/contact/add`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(formData),
-        }
-      );
+      const response = await fetch(`${Base_url}/v1/contact/add`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
 
       if (response.ok) {
         setStatus({ type: "success", message: "Message sent successfully!" });
@@ -328,6 +325,17 @@ export default function ContactPage() {
                   >
                     <Linkedin className="h-5 w-5 text-brand-blue" />
                   </Link> */}
+                  <Link
+                    href="https://www.tiktok.com/@smartcareclinic.ae"
+                    className="p-2 rounded-full bg-brand-blue/10 hover:bg-brand-blue/20"
+                  >
+                    <img
+                      src="https://www.tiktok.com/favicon.ico"
+                      alt="TikTok"
+                      className="h-5 w-5"
+                    />
+                    <span className="sr-only">TikTok</span>
+                  </Link>
                 </div>
               </div>
             </div>
