@@ -79,7 +79,7 @@ export default function DepartmentPage({ params }) {
                     departmentsDetail?.cover === null ||
                     departmentsDetail?.cover === ""
                       ? "/placeholder.svg?height=400&width=800"
-                      : `https://smart-care-dev.s3.ap-southeast-1.amazonaws.com/${departmentsDetail?.cover}`
+                      : `https://smartcareuae.s3.ap-southeast-1.amazonaws.com/${departmentsDetail?.cover}`
                   }
                   alt={departmentsDetail?.name || "image not found"}
                   fill

@@ -57,7 +57,7 @@ export default function DepartmentsPage() {
                       src={
                         department.cover === null || department.cover === ""
                           ? "/placeholder.svg"
-                          : `https://smart-care-dev.s3.ap-southeast-1.amazonaws.com/${department.cover}`
+                          : `https://smartcareuae.s3.ap-southeast-1.amazonaws.com/${department.cover}`
                       }
                       alt={department.name}
                       fill

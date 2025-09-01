@@ -46,7 +46,7 @@ const UserProfile = () => {
     try {
       // Assume API endpoint for updating user info
       const response = await axios.post(
-        "http://47.128.232.42/v1/customer/update",
+        "http://backend-9x8p.smartcareclinic.ae/v1/customer/update",
         formData
       );
       const updatedUser = { ...user, ...response.data };

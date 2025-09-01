@@ -88,7 +88,7 @@ export default function Home() {
                   return (
                     <div key={items?.id} className="flex justify-center md:justify-start">
                       <img
-                        src={`https://smart-care-dev.s3.ap-southeast-1.amazonaws.com/${items?.media}`}
+                        src={`https://smartcareuae.s3.ap-southeast-1.amazonaws.com/${items?.media}`}
                         alt="Doctor consulting patient"
                         className="w-full rounded-lg shadow-lg object-cover"
                       />
