@@ -44,7 +44,7 @@ const VerifyOtp = () => {
 
     try {
       const response = await fetch(
-        "http://backend-9x8p.smartcareclinic.ae/v1/customer/verify-otp",
+        "https://backend-9x8p.smartcareclinic.ae/v1/customer/verify-otp",
         {
           method: "POST",
           headers: {
@@ -82,7 +82,7 @@ const VerifyOtp = () => {
 
     try {
       const response = await fetch(
-        "http://backend-9x8p.smartcareclinic.ae/v1/customer/send-otp",
+        "https://backend-9x8p.smartcareclinic.ae/v1/customer/send-otp",
         {
           method: "POST",
           headers: {

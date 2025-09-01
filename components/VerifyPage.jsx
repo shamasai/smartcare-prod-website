@@ -56,7 +56,7 @@ export default function Verify() {
 
     try {
       const response = await axios.post(
-        "http://backend-9x8p.smartcareclinic.ae/v1/customer/check-user-by-phone",
+        "https://backend-9x8p.smartcareclinic.ae/v1/customer/check-user-by-phone",
         {
           country_code: countryCode,
           phone: nationalNumber,
@@ -104,7 +104,7 @@ export default function Verify() {
 
     try {
       const response = await axios.get(
-        `http://backend-9x8p.smartcareclinic.ae/v1/order/get-single-order?orderID=${orderId}`,
+        `https://backend-9x8p.smartcareclinic.ae/v1/order/get-single-order?orderID=${orderId}`,
         {
           headers: {
             "Content-Type": "application/json",
@@ -145,7 +145,7 @@ export default function Verify() {
 
     try {
       const response = await axios.post(
-        "http://backend-9x8p.smartcareclinic.ae/v1/order/cancel",
+        "https://backend-9x8p.smartcareclinic.ae/v1/order/cancel",
         {
           order_id: orderData?.order_id,
           slot_reservation_id:
@@ -210,7 +210,7 @@ export default function Verify() {
   const handLeReSechedule = async () => {
     try {
       const response = await axios.post(
-        "http://backend-9x8p.smartcareclinic.ae/v1/order/reschedule-slot",
+        "https://backend-9x8p.smartcareclinic.ae/v1/order/reschedule-slot",
         {
           order_id: orderResult?.order_id,
           delete_slot_id:
