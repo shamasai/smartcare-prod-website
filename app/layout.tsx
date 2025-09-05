@@ -3,11 +3,10 @@ import "@/app/globals.css";
 import type { Metadata } from "next";
 import { Montserrat, Poppins } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
-// import { Header } from "@/components/header"
 import { Header } from "@/components/header";
-// import { Footer } from "@/components/footer"
 import { Footer } from "@/components/footer";
 import { StructuredData } from "@/components/structured-data";
+import Script from "next/script";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -80,11 +79,22 @@ export default function RootLayout({
             <main className="flex-1">{children}</main>
             <Footer />
           </div>
+          {/* Zoho SalesIQ Scripts */}
+          <Script id="zoho-salesiq-init" strategy="afterInteractive">
+            {`
+              window.$zoho = window.$zoho || {};
+              $zoho.salesiq = $zoho.salesiq || { ready: function () {} };
+            `}
+          </Script>
+          <Script
+            id="zsiqscript"
+            src="https://salesiq.zohopublic.com/widget?wc=siq14bf9e3133b37f6bf0b74b49fbab813cb7d8b5c5108d3e8a0711a04acdb15086"
+            defer
+          />
+          <div id="zsiqwidget" />
         </ThemeProvider>
         <StructuredData />
       </body>
     </html>
   );
 }
-
-import "./globals.css";
