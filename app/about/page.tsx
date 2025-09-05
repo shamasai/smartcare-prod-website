@@ -12,6 +12,7 @@ import {
   History,
 } from "lucide-react";
 import about_hero from "../../public/Banners/Smart-Care-About.jpg";
+import aboutSideImage from "../../public/Banners/aboutUs.jpg";
 
 export const metadata = {
   title: "About Us | Smart Care Polyclinic Dubai",
@@ -63,7 +64,7 @@ export default function AboutPage() {
             </div>
             <div className="relative h-[400px] overflow-hidden rounded-lg">
               <Image
-                src="/placeholder.svg?height=400&width=600"
+                src={aboutSideImage || "/placeholder.svg?height=400&width=600"}
                 alt="Smart Care Polyclinic Building"
                 fill
                 className="object-cover"
@@ -161,7 +162,8 @@ export default function AboutPage() {
                   <li className="flex items-start space-x-2">
                     <CheckCircle2 className="h-5 w-5 text-brand-blue mt-0.5" />
                     <span>
-                      T – Trust – Building lasting confidence through consistent quality
+                      T – Trust – Building lasting confidence through consistent
+                      quality
                     </span>
                   </li>
                 </ul>
