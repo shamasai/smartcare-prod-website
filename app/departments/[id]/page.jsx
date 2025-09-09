@@ -24,7 +24,9 @@ export default function DepartmentPage({ params }) {
   const fetchDetparmentDetail = async () => {
     const Name = id ? decodeURIComponent(id) : "";
     console.log(Name);
-    const response = await GetDepartmentsByName(Name);
+    // Encode the Name parameter to handle special characters like &
+    const encodedName = encodeURIComponent(Name);
+    const response = await GetDepartmentsByName(encodedName);
     setDepartmentsDetail(response?.data);
   };
 

@@ -43,20 +43,18 @@ export default function AboutPage() {
                 Our Story
               </div>
               <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
-                Leading Healthcare in Dubai
+                Smart Healthcare in Dubai
               </h2>
               <p className="text-muted-foreground md:text-xl">
                 Smart Care Polyclinic is a new-generation medical center in
                 Dubai that combines clinical excellence with the power of
                 Artificial Intelligence to transform the healthcare experience.
-                From AI-assisted diagnostics to personalized treatment pathways,
-                we use intelligent technology to deliver faster, more accurate,
-                and more connected care—setting a new benchmark for quality and
+                We use intelligent technology to deliver faster, more accurate,
+                and more connected care—increasing quality and
                 innovation in the UAE.
               </p>
               <p className="text-muted-foreground md:text-xl">
-                Smart Care Polyclinic stands as a trusted name in modern
-                healthcare—driven by innovation, guided by compassion, and
+                Smart Care Polyclinic is driven by innovation, guided by compassion, and
                 committed to ethical, transparent, and high-impact medical care.
                 We are proud to serve the UAE’s vibrant community with a model
                 of healthcare that’s smarter, kinder, and more effective.

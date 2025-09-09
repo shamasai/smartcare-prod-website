@@ -382,7 +382,7 @@ export default function Home() {
                   Tech-Enabled and Patience Centered
                 </h3>
                 <p className="text-muted-foreground">
-                  we use intelligent health systems to bring care to you,
+                  We use intelligent health systems to bring care to you,
                   tailored to your needs and lifestyle.
                 </p>
               </CardContent>
