@@ -82,11 +82,14 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
             {/* Appointment Booking Content */}
             {/* Dummy Image */}
-            <div >
+            <div>
               <Slider {...NewsliderSettings} className="w-full">
                 {BannersData?.map((items) => {
                   return (
-                    <div key={items?.id} className="flex justify-center md:justify-start">
+                    <div
+                      key={items?.id}
+                      className="flex justify-center md:justify-start"
+                    >
                       <img
                         src={`https://smartcareuae.s3.ap-southeast-1.amazonaws.com/${items?.media}`}
                         alt="Doctor consulting patient"
@@ -379,9 +382,8 @@ export default function Home() {
                   Tech-Enabled and Patience Centered
                 </h3>
                 <p className="text-muted-foreground">
-                  From telemedicine to in-home visits, we use intelligent health
-                  systems to bring care to you, tailored to your needs and
-                  lifestyle.
+                  we use intelligent health systems to bring care to you,
+                  tailored to your needs and lifestyle.
                 </p>
               </CardContent>
             </Card>
@@ -411,7 +413,8 @@ export default function Home() {
                 <div className="flex items-center space-x-2">
                   <MapPin className="h-5 w-5 text-primary" />
                   <span>
-                   29 Doha Centre, Al Maktoum Rd, Deira, Dubai, <br /> United Arab Emirates
+                    29 Doha Centre, Al Maktoum Rd, Deira, Dubai, <br /> United
+                    Arab Emirates
                   </span>
                 </div>
                 <div className="flex items-center space-x-2">

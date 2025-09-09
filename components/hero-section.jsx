@@ -47,12 +47,13 @@ export function HeroSection() {
       // title: "SmartCare Health Checks — Prevention is Smarter than Cure",
       title: (
         <>
-          SmartCare Health Checks — <span className="text-blue-600">Prevention</span>{" "}
-           is <span className="text-red-600"> Smarter</span> than Cure
+          SmartCare Health Checks —{" "}
+          <span className="text-blue-600">Prevention</span> is{" "}
+          <span className="text-red-600"> Smarter</span> than Cure
         </>
       ),
       description:
-        "Starting from just AED 199 — book your health checks designed to detect risks early with AI diagnostics, in-clinic or at-home, your health is in smart hands.",
+        "Starting from just AED 199 — book your health checks designed to detect risks early with AI diagnostics, your health is in smart hands.",
       buttons: [
         {
           text: "Book a Health Package",
@@ -67,9 +68,16 @@ export function HeroSection() {
     {
       src: heroImage1,
       alt: "Dubai Smartcare Polyclinic 3",
-      title: "Your Doctor. Your Schedule. Your Choice.",
+      // title: "Your Doctor. Your Schedule. Your Choice.",
+      title: (
+        <>
+          Your <span className="text-blue-600">Doctor</span>. Your{" "}
+          <span className="text-red-600"> Schedule</span>. Your{" "}
+          <span className="text-blue-600">Choice</span>.
+        </>
+      ),
       description:
-        "From neurology to dermatology, book Dubai’s top consultants for in-clinic care, telemedicine, or even at your doorstep — in as little as 30 minutes. From lab tests to IV drips, we bring comprehensive care wherever you are.",
+        "Enjoy flexible booking at your convenience. Schedule appointments with DHA-licensed doctors — anytime that fits your schedule",
       buttons: [
         {
           text: "Book a Consultation",
@@ -101,8 +109,8 @@ export function HeroSection() {
       // title: "Your Health is Our Priority",
       title: (
         <>
-          Your  <span className="text-blue-600">Health  </span>{" "}
-          is Our  <span className="text-red-600"> Priority</span> 
+          Your <span className="text-blue-600">Health </span> is Our{" "}
+          <span className="text-red-600"> Priority</span>
         </>
       ),
       description:
