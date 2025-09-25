@@ -138,6 +138,7 @@ export function Footer() {
             &copy; {new Date().getFullYear()} Smartcare Polyclinic. All rights
             reserved.
           </p>
+           <p className="mt-4">MOH License - 22DBHWV4-220925</p>
         </div>
       </div>
     </footer>
