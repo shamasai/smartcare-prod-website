@@ -19,7 +19,7 @@ export const GetDoctors = async () => {
     });
     return await handleDoctorsResponse(response);
   } catch (error) {
-    console.error("Department Fetch Error:", error.message);
+    console.log("Department Fetch Error:", error.message);
     throw error;
   }
 };
@@ -38,7 +38,7 @@ export const GetDoctorSlots = async (id, date) => {
     );
     return await handleDoctorsResponse(response);
   } catch (error) {
-    console.error("Doctor Slot Fetch Error:", error.message);
+    console.log("Doctor Slot Fetch Error:", error.message);
     throw error;
   }
 };
@@ -56,7 +56,7 @@ export const GetClinicSlots = async (date) => {
     );
     return await handleDoctorsResponse(response);
   } catch (error) {
-    console.error("Doctor Slot Fetch Error:", error.message);
+    console.log("Doctor Slot Fetch Error:", error.message);
     throw error;
   }
 };
@@ -72,7 +72,7 @@ export const CreateCard = async (data) => {
     });
     return await handleDoctorsResponse(response);
   } catch (error) {
-    console.error("Doctor Slot Fetch Error:", error.message);
+    console.log("Doctor Slot Fetch Error:", error.message);
     throw error;
   }
 };
@@ -88,7 +88,7 @@ export const placeOrder = async (data) => {
     });
     return await handleDoctorsResponse(response);
   } catch (error) {
-    console.error("Place Order Error:", error.message);
+    console.log("Place Order Error:", error.message);
     throw error;
   }
 };
@@ -96,7 +96,7 @@ export const placeOrder = async (data) => {
 export const GetOrderByUserId = async (id) => {
   try {
     const response = await fetch(
-      `${Base_url}/v1/order/order/get?customer_id=${id}`,
+      `${Base_url}/v1/order/customer-order?customer_id=${id}`,
       {
         method: "GET",
         headers: {
@@ -106,7 +106,7 @@ export const GetOrderByUserId = async (id) => {
     );
     return await handleDoctorsResponse(response);
   } catch (error) {
-    console.error("Order Fetch Error:", error.message);
+    console.log("Order Fetch Error:", error.message);
     throw error;
   }
 };
@@ -121,7 +121,22 @@ export const GetServicePackages = async () => {
     });
     return await handleDoctorsResponse(response);
   } catch (error) {
-    console.error("Department Fetch Error:", error.message);
+    console.log("Department Fetch Error:", error.message);
+    throw error;
+  }
+};
+
+export const GetLabPackages = async () => {
+  try {
+    const response = await fetch(`${Base_url}/v1/clinicsoft/lab/packages`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    return await handleDoctorsResponse(response);
+  } catch (error) {
+    console.log("lab packages Fetch Error:", error.message);
     throw error;
   }
 };

@@ -28,7 +28,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { GetDepartments } from "@/Network/Department";
+import {
+  GetDepartments,
+  GetSoftClinicDepartments,
+  GetSoftClinicDoctors,
+  GetSoftClinicDoctorSlots,
+  GetNationality,
+} from "@/Network/Department";
 import {
   GetDoctors,
   GetDoctorSlots,
@@ -36,14 +42,16 @@ import {
   placeOrder,
   GetServicePackages,
   GetClinicSlots,
+  GetLabPackages,
 } from "@/Network/Doctors";
 import bboking_hero from "../../../public/Banners/Book-Appointment.jpg";
 import Crose_Icon from "../../../public/close.png";
 import { Base_url } from "@/Network/BaseUrl";
-import PhoneInput from "react-phone-number-input";
+import PhoneInput, { PhoneNumber } from "react-phone-number-input";
 import { parsePhoneNumber } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { format } from "date-fns";
 
 export default function BookAppointmentPage() {
   const router = useRouter();
@@ -63,6 +71,7 @@ export default function BookAppointmentPage() {
   const [dob, setDob] = useState("");
   const [reason, setReason] = useState("");
   const [address, setaddress] = useState("");
+  const [Gender, setGender] = useState("");
 
   const [step, setStep] = useState(1);
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -81,7 +90,8 @@ export default function BookAppointmentPage() {
   const [DepartmentsData, setDepartmentsData] = useState([]);
   const [DoctorssData, setDoctorssData] = useState([]);
   const [ServicePackagesData, setServicePackagesData] = useState([]);
-  const [DoctorsSlots, setDoctorsSlots] = useState();
+  const [LabPackagesData, setLabPackagesData] = useState([]);
+  const [DoctorsSlots, setDoctorsSlots] = useState([]);
   const [CartData, setCartData] = useState();
   const [user, setUser] = useState(null);
   const [showLoginPopup, setShowLoginPopup] = useState(false);
@@ -90,8 +100,21 @@ export default function BookAppointmentPage() {
   const [IdType, setIdType] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [showPackageConfirmation, setShowPackageConfirmation] = useState(false);
+  const [Nationalities, setNationalities] = useState();
+  const [SelectedNationality, setSelectedNationality] = useState();
 
-  console.log(selectedDepartment);
+  useEffect(() => {
+    if (phoneNumber) {
+      const parsedPhone = phoneNumber ? parsePhoneNumber(phoneNumber) : null;
+      console.log(parsedPhone);
+      const nationalNumber = parsedPhone
+        ? parsedPhone.nationalNumber
+        : "Not selected";
+      console.log(nationalNumber);
+      setPhone(nationalNumber);
+    }
+  }, [phoneNumber]);
+
   useEffect(() => {
     const userString =
       localStorage.getItem("User") || sessionStorage.getItem("User");
@@ -105,6 +128,7 @@ export default function BookAppointmentPage() {
     setEmtNumber(UserData?.emirate_id);
     setPassportNumber(UserData?.passport_id);
     setaddress(UserData?.address);
+    setGender(UserData?.gender);
     const DateOfBirth = UserData?.dob;
     if (DateOfBirth) {
       const formattedDate = DateOfBirth?.split("T")[0];
@@ -140,22 +164,39 @@ export default function BookAppointmentPage() {
   }, [doctorId, dateParam, timeParam, step, toast]);
 
   const fetchDepartments = async () => {
-    const response = await GetDepartments();
-    setDepartmentsData(response?.data);
+    const response = await GetSoftClinicDepartments();
+    // const response = await GetDepartments();
+    setDepartmentsData(response?.data?.departments);
   };
   const fetchDoctors = async () => {
-    const response = await GetDoctors();
-    setDoctorssData(response?.data);
+    // const response = await GetDoctors();
+    const response = await GetSoftClinicDoctors();
+    setDoctorssData(response?.data?.doctors);
   };
 
+  const fetchNationality = async () => {
+    // const response = await GetDoctors();
+    const response = await GetNationality();
+    setNationalities(response?.data?.countries);
+  };
   const fetchDoctorSlots = async () => {
     setSlotLoading(true);
     try {
-      const formattedDate = selectedDate.toISOString().split("T")[0];
-      const response = await GetDoctorSlots(selectedDoctor, formattedDate);
-      setDoctorsSlots(response?.slots || []);
+      const now = new Date();
+      const fromDate = now.toISOString().split("T")[0]; // Current date in YYYY-MM-DD format
+      const toDate = new Date(now.setDate(now.getDate() + 4))
+        .toISOString()
+        .split("T")[0]; // 5 days later
+
+      const data = {
+        doctor_license: selectedDoctor,
+        from_date: fromDate,
+        to_date: toDate,
+      };
+      const response = await GetSoftClinicDoctorSlots(data);
+      setDoctorsSlots(response?.data?.availability || []);
     } catch (error) {
-      console.error("Error fetching doctor slots:", error);
+      console.log("Error fetching doctor slots:", error);
       setDoctorsSlots([]);
     } finally {
       setSlotLoading(false);
@@ -164,7 +205,11 @@ export default function BookAppointmentPage() {
 
   const fetchPackages = async () => {
     const response = await GetServicePackages();
-    setServicePackagesData(response?.data);
+    setServicePackagesData(response?.data?.packages);
+  };
+  const fetchLabPackages = async () => {
+    const response = await GetLabPackages();
+    setLabPackagesData(response?.data?.packages);
   };
 
   const fetchClinicSlots = async () => {
@@ -174,7 +219,31 @@ export default function BookAppointmentPage() {
       const response = await GetClinicSlots(formattedDate);
       setDoctorsSlots(response?.slots || []);
     } catch (error) {
-      console.error("Error fetching clinic slots:", error);
+      console.log("Error fetching clinic slots:", error);
+      setDoctorsSlots([]);
+    } finally {
+      setSlotLoading(false);
+    }
+  };
+
+  const fetchPackageDoctorSlots = async () => {
+    setSlotLoading(true);
+    try {
+      const now = new Date();
+      const fromDate = now.toISOString().split("T")[0]; // Current date in YYYY-MM-DD format
+      const toDate = new Date(now.setDate(now.getDate() + 4))
+        .toISOString()
+        .split("T")[0]; // 5 days later
+
+      const data = {
+        doctor_license: "DHA-P-1234567",
+        from_date: fromDate,
+        to_date: toDate,
+      };
+      const response = await GetSoftClinicDoctorSlots(data);
+      setDoctorsSlots(response?.data?.availability || []);
+    } catch (error) {
+      console.log("Error fetching doctor slots:", error);
       setDoctorsSlots([]);
     } finally {
       setSlotLoading(false);
@@ -182,108 +251,108 @@ export default function BookAppointmentPage() {
   };
 
   useEffect(() => {
+    fetchDoctors();
+  }, []);
+  useEffect(() => {
     if (selectedDoctor && selectedDate) {
       fetchDoctorSlots();
     } else if (selectedDate) {
-      fetchClinicSlots();
+      fetchPackageDoctorSlots();
     }
   }, [selectedDoctor, selectedDate]);
 
   useEffect(() => {
     fetchDepartments();
-    fetchDoctors();
     fetchPackages();
+    fetchNationality();
+    fetchLabPackages();
   }, []);
 
   console.log(ServicePackagesData);
-  const filteredDoctors = selectedDepartment
-    ? DoctorssData.filter(
-        (doctor) => String(doctor.department_id) === String(selectedDepartment)
-      )
-    : [];
+  const filteredDoctors = selectedDepartment ? DoctorssData : [];
 
   const SelectedDepartmentDetail = DepartmentsData?.filter(
     (item) => String(item.id) === String(selectedDepartment)
   );
 
-  const AddCart = async () => {
-    const parsedPhone = phoneNumber ? parsePhoneNumber(phoneNumber) : null;
-    const countryCode = parsedPhone
-      ? `+${parsedPhone.countryCallingCode}`
-      : "Not selected";
-    const nationalNumber = parsedPhone
-      ? parsedPhone.nationalNumber
-      : "Not selected";
-    const Data = {
-      doctor_id: selectedDoctor,
-      uid: user?.uid,
-      location: selectedLocation,
-      slots: [
-        {
-          slotTiming: selectedTime,
-          slotDate: selectedDate.toISOString().split("T")[0],
-          slotDay: DoctorsSlots?.day,
-        },
-      ],
-    };
-    const NewData = {
-      doctor_id: selectedDoctor,
-      guestFlow: true,
-      country_code: countryCode,
-      phone: nationalNumber,
-      location: selectedLocation,
-      slots: [
-        {
-          slotTiming: selectedTime,
-          slotDate: selectedDate.toISOString().split("T")[0],
-          slotDay: DoctorsSlots?.day,
-        },
-      ],
-    };
+  // const AddCart = async () => {
+  //   const parsedPhone = phoneNumber ? parsePhoneNumber(phoneNumber) : null;
+  //   const countryCode = parsedPhone
+  //     ? `+${parsedPhone.countryCallingCode}`
+  //     : "Not selected";
+  //   const nationalNumber = parsedPhone
+  //     ? parsedPhone.nationalNumber
+  //     : "Not selected";
+  //   const Data = {
+  //     doctor_id: selectedDoctor,
+  //     uid: user?.uid,
+  //     location: selectedLocation,
+  //     slots: [
+  //       {
+  //         slotTiming: selectedTime,
+  //         slotDate: selectedDate.toISOString().split("T")[0],
+  //         slotDay: DoctorsSlots?.day,
+  //       },
+  //     ],
+  //   };
+  //   const NewData = {
+  //     doctor_id: selectedDoctor,
+  //     guestFlow: true,
+  //     country_code: countryCode,
+  //     phone: nationalNumber,
+  //     location: selectedLocation,
+  //     slots: [
+  //       {
+  //         slotTiming: selectedTime,
+  //         slotDate: selectedDate.toISOString().split("T")[0],
+  //         slotDay: DoctorsSlots?.day,
+  //       },
+  //     ],
+  //   };
 
-    const PackageData = {
-      uid: user?.uid,
-      location: selectedPackageLocation,
-      reservations: [
-        {
-          serviceId: selectedPackage?.id,
-          serviceType: selectedPackage?.type,
-          price: selectedPackage?.clinicPrice || selectedPackage?.homePrice,
-          slotTiming: selectedTime,
-          slotDate: selectedDate.toISOString().split("T")[0],
-          slotDay: DoctorsSlots?.day,
-        },
-      ],
-    };
+  //   const PackageData = {
+  //     uid: user?.uid,
+  //     location: selectedPackageLocation,
+  //     reservations: [
+  //       {
+  //         serviceId: selectedPackage?.id,
+  //         serviceType: selectedPackage?.type,
+  //         price: selectedPackage?.clinicPrice || selectedPackage?.homePrice,
+  //         slotTiming: selectedTime,
+  //         slotDate: selectedDate.toISOString().split("T")[0],
+  //         slotDay: DoctorsSlots?.day,
+  //       },
+  //     ],
+  //   };
 
-    const GuestPackageData = {
-      guestFlow: true,
-      country_code: countryCode,
-      phone: nationalNumber,
-      location: selectedPackageLocation,
-      reservations: [
-        {
-          serviceId: selectedPackage?.id,
-          serviceType: selectedPackage?.type,
-          price: selectedPackage?.clinicPrice || selectedPackage?.homePrice,
-          slotTiming: selectedTime,
-          slotDate: selectedDate.toISOString().split("T")[0],
-          slotDay: DoctorsSlots?.day,
-        },
-      ],
-    };
-    let response;
-    if (UserType === "user" && selectedDoctor) {
-      response = await CreateCard(Data);
-    } else if (UserType === "Guest" && selectedDoctor) {
-      response = await CreateCard(NewData);
-    } else if (UserType === "user" && selectedPackage) {
-      response = await CreateCard(PackageData);
-    } else if (UserType === "Guest" && selectedPackage) {
-      response = await CreateCard(GuestPackageData);
-    }
-    setCartData(response);
-  };
+  //   const GuestPackageData = {
+  //     guestFlow: true,
+  //     country_code: countryCode,
+  //     phone: nationalNumber,
+  //     location: selectedPackageLocation,
+  //     reservations: [
+  //       {
+  //         serviceId: selectedPackage?.id,
+  //         serviceType: selectedPackage?.type,
+  //         price: selectedPackage?.clinicPrice || selectedPackage?.homePrice,
+  //         slotTiming: selectedTime,
+  //         slotDate: selectedDate.toISOString().split("T")[0],
+  //         slotDay: DoctorsSlots?.day,
+  //       },
+  //     ],
+  //   };
+  //   let response;
+  //   if (UserType === "user" && selectedDoctor) {
+  //     response = await CreateCard(Data);
+  //   } else if (UserType === "Guest" && selectedDoctor) {
+  //     response = await CreateCard(NewData);
+  //   } else if (UserType === "user" && selectedPackage) {
+  //     response = await CreateCard(PackageData);
+  //   } else if (UserType === "Guest" && selectedPackage) {
+  //     response = await CreateCard(GuestPackageData);
+  //   }
+  //   setCartData(response);
+  // };
 
   const handleUpdateEmtId = async () => {
     try {
@@ -322,11 +391,13 @@ export default function BookAppointmentPage() {
           first_name: firstName,
           last_name: lastName,
           email: email,
+          gender: Gender,
           phone: phone,
           address: address,
           dob: dob,
-          emirate_id: EmtNumber,
-          passport_id: PassportNumber,
+          // emirate_id: "",
+          passport: PassportNumber,
+          nationality_id: SelectedNationality,
         }),
       });
       if (!response.ok) {
@@ -371,7 +442,7 @@ export default function BookAppointmentPage() {
         description: `You've selected ${selectedPackage?.name}`,
       });
     } catch (error) {
-      console.error("Error in handlePackageConfirmation:", error);
+      console.log("Error in handlePackageConfirmation:", error);
       toast({
         title: "Error",
         description:
@@ -399,7 +470,7 @@ export default function BookAppointmentPage() {
         }
       }
       if (step === 2) {
-        await AddCart();
+        // await AddCart();
       }
       setStep(step + 1);
       window.scrollTo(0, 0);
@@ -421,15 +492,19 @@ export default function BookAppointmentPage() {
       } else if (step === 3) {
         if (user?.emirate_id !== EmtNumber) {
           handleUpdateEmtId();
+        } else if (UserType === "Guest") {
+          return null;
+        } else if (user?.softclinic_patient_id === null) {
+          handleUpdateCustomer();
         }
-        handleUpdateCustomer();
+
         toast({
           title: "Patient information saved",
           description: "Your information has been saved successfully",
         });
       }
     } catch (error) {
-      console.error("Error in nextStep:", error);
+      console.log("Error in nextStep:", error);
       toast({
         title: "Error",
         description: "Failed to book appointment. Please try again.",
@@ -445,46 +520,206 @@ export default function BookAppointmentPage() {
     window.scrollTo(0, 0);
   };
 
+  // doctor_id: selectedDoctor,
+  // customer_id: user?.uid || CartData?.user_id,
+  // cartCartId: CartData?.cart_id,
+  // order_status: "Pending",
+  // total_price: total_payment,
+  // discount_price: "0.0",
+  // discount_type: "",
+  // coupons: null,
+  // delivery_notes: "no thanks",
+  // paymentType: selectedPaymentMethod,
+  // patient_info: {
+  //   fName: firstName,
+  //   lName: lastName,
+  //   address: address,
+  //   country: "",
+  //   state: "",
+  //   city: "",
+  //   pincode: "",
+  //   phone: phone,
+  //   dob: dob,
+  //   reason: reason,
+  //   buildingName: "",
+  //   buildingNum: "",
+  //   email: email,
+  //   lat: "",
+  //   lng: "",
+  //   emirateId: IdType === "Emirate ID" ? EmtNumber : "",
+  //   passportId: IdType === "Passport ID" ? PassportNumber : "",
+  // },
   console.log(selectedPackageLocation);
   console.log(selectedPackage);
   const Order = async () => {
+    const parsedPhone = phoneNumber ? parsePhoneNumber(phoneNumber) : null;
+    const countryCode = parsedPhone
+      ? `+${parsedPhone.countryCallingCode}`
+      : "Not selected";
+
+    const RoomNumber = selectedLocation === "In Clinic" ? 1 : 2;
     const Data = {
-      doctor_id: selectedDoctor,
-      customer_id: user?.uid || CartData?.user_id,
-      cartCartId: CartData?.cart_id,
-      order_status: "Pending",
-      total_price: total_payment,
-      discount_price: "0.0",
-      discount_type: "",
-      coupons: null,
-      delivery_notes: "no thanks",
-      paymentType: selectedPaymentMethod,
-      patient_info: {
-        fName: firstName,
-        lName: lastName,
-        address: address,
-        country: "",
-        state: "",
-        city: "",
-        pincode: "",
+      patientId: user?.softclinic_patient_id,
+      date: selectedDate.toISOString().split("T")[0],
+      fromSlot: selectedTime,
+      toSlot: selectedTime + 1,
+      license: selectedDoctor,
+      guestFlow: false,
+      uid: user?.uid,
+      notes: reason,
+      room: RoomNumber,
+      otherDetails: {
+        DoctorName: DoctorssData.find((d) => d.license === selectedDoctor)
+          ?.doctor,
+        ...(selectedLocation === "Telemedicine" && {
+          VideoLink: DoctorssData.find((d) => d.license === selectedDoctor)
+            ?.consultationURL,
+        }),
+
+        DepartmentName: DepartmentsData.find(
+          (d) => d.departmentId === selectedDepartment
+        )?.department,
+        Time:
+          format(
+            new Date(
+              `1970-01-01T${
+                filteredSlots.find((d) => d.slotId === selectedTime)
+                  .available_time
+              }`
+            ),
+            "h:mm a"
+          ) || "",
+      },
+    };
+
+    const DataWithPackage = {
+      patientId: user?.softclinic_patient_id,
+      date: selectedDate.toISOString().split("T")[0],
+      fromSlot: selectedTime,
+      toSlot: selectedTime + 1,
+      license: "DHA-P-1234567",
+      guestFlow: false,
+      uid: user?.uid,
+      notes: reason,
+      room: RoomNumber,
+      packageName: selectedPackage?.packageName,
+      otherDetails: {
+        DoctorName: DoctorssData.find((d) => d.license === selectedDoctor)
+          ?.doctor,
+        DepartmentName: DepartmentsData.find(
+          (d) => d.departmentId === selectedDepartment
+        )?.department,
+        Time:
+          format(
+            new Date(
+              `1970-01-01T${
+                filteredSlots.find((d) => d.slotId === selectedTime)
+                  .available_time
+              }`
+            ),
+            "h:mm a"
+          ) || "",
+      },
+    };
+
+    const GuestData = {
+      date: selectedDate.toISOString().split("T")[0],
+      fromSlot: selectedTime,
+      toSlot: selectedTime + 1,
+      license: selectedDoctor,
+      guestFlow: true,
+      notes: reason,
+      room: RoomNumber,
+      guestUser: {
+        first_name: firstName,
+        last_name: lastName,
         phone: phone,
         dob: dob,
-        reason: reason,
-        buildingName: "",
-        buildingNum: "",
         email: email,
-        lat: "",
-        lng: "",
-        emirateId: IdType === "Emirate ID" ? EmtNumber : "",
-        passportId: IdType === "Passport ID" ? PassportNumber : "",
+        emirate_id: IdType === "Emirate ID" ? EmtNumber : "",
+        passport: IdType === "Passport ID" ? PassportNumber : "",
+        gender: Gender,
+        nationality_id: SelectedNationality,
+        country_code: countryCode,
+      },
+      otherDetails: {
+        DoctorName: DoctorssData.find((d) => d.license === selectedDoctor)
+          ?.doctor,
+        ...(selectedLocation === "Telemedicine" && {
+          VideoLink: DoctorssData.find((d) => d.license === selectedDoctor)
+            ?.consultationURL,
+        }),
+        DepartmentName: DepartmentsData.find(
+          (d) => d.departmentId === selectedDepartment
+        )?.department,
+        Time:
+          format(
+            new Date(
+              `1970-01-01T${
+                filteredSlots.find((d) => d.slotId === selectedTime)
+                  .available_time
+              }`
+            ),
+            "h:mm a"
+          ) || "",
+      },
+    };
+
+    const GuestDataWithPackage = {
+      date: selectedDate.toISOString().split("T")[0],
+      fromSlot: selectedTime,
+      toSlot: selectedTime + 1,
+      license: "DHA-P-1234567",
+      guestFlow: true,
+      notes: reason,
+      room: RoomNumber,
+      packageName: selectedPackage?.packageName,
+      guestUser: {
+        first_name: firstName,
+        last_name: lastName,
+        phone: phone,
+        dob: dob,
+        email: email,
+        emirate_id: IdType === "Emirate ID" ? EmtNumber : "",
+        passport: IdType === "Passport ID" ? PassportNumber : "",
+        gender: Gender,
+        nationality_id: SelectedNationality,
+        country_code: countryCode,
+      },
+      otherDetails: {
+        DoctorName: DoctorssData.find((d) => d.license === selectedDoctor)
+          ?.doctor,
+        DepartmentName: DepartmentsData.find(
+          (d) => d.departmentId === selectedDepartment
+        )?.department,
+        Time:
+          format(
+            new Date(
+              `1970-01-01T${
+                filteredSlots.find((d) => d.slotId === selectedTime)
+                  .available_time
+              }`
+            ),
+            "h:mm a"
+          ) || "",
       },
     };
     try {
-      const response = await placeOrder(Data);
-      console.log(response);
+      let response;
+      if (UserType === "Guest" && selectedDoctor) {
+        response = await placeOrder(GuestData);
+        console.log(GuestData);
+      } else if (UserType === "user" && selectedDoctor) {
+        response = await placeOrder(Data);
+      } else if (UserType === "Guest" && selectedPackage) {
+        response = await placeOrder(GuestDataWithPackage);
+      } else if (UserType === "user" && selectedPackage) {
+        response = await placeOrder(DataWithPackage);
+      }
+
       return response;
     } catch (error) {
-      console.error("Order Error:", error);
+      console.log("Order Error:", error);
       throw error;
     }
   };
@@ -500,9 +735,10 @@ export default function BookAppointmentPage() {
           "Your appointment has been confirmed. Check your email for details.",
         variant: "success",
       });
-      router.push(`/appointments/confirmation/${orderResponse?.data?.orderID}`);
+      localStorage.setItem("payment", selectedPaymentMethod);
+      router.push(`/appointments/confirmation/${orderResponse?.visitId}`);
     } catch (error) {
-      console.error("Error in completeBooking:", error);
+      console.log("Error in completeBooking:", error);
       toast({
         title: "Error",
         description: "Failed to book appointment. Please try again.",
@@ -544,6 +780,36 @@ export default function BookAppointmentPage() {
       status: "Pending",
     },
   ];
+
+  console.log(user?.softclinic_patient_id);
+
+  // console.log(selectedDepartment);
+  console.log(SelectedNationality);
+
+  const filteredSlots =
+    selectedDate && Array.isArray(DoctorsSlots)
+      ? DoctorsSlots.find(
+          (slot) =>
+            slot.available_date.split("T")[0] ===
+            selectedDate.toISOString().split("T")[0]
+        )?.availabilityTimes || []
+      : [];
+  console.log(selectedDate);
+  console.log(filteredSlots);
+
+  // const displayedDepartment=
+  const selectedDepartmentName = DepartmentsData.find(
+    (d) => d.departmentId === selectedDepartment
+  )?.department;
+
+  // Filter doctors by the selected department name
+  const filteredDoctorsData = DoctorssData.filter(
+    (d) => d.doctorDepartment === selectedDepartmentName
+  );
+
+  // Log the result for debugging
+  console.log("Selected Department Name:", selectedDepartmentName);
+  console.log("Filtered Doctors:", filteredDoctorsData);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -613,7 +879,7 @@ export default function BookAppointmentPage() {
               </div>
             </div>
             <p className="text-muted-foreground mb-6">
-              You have selected the "{selectedPackage?.name}" package for{" "}
+              You have selected the "{selectedPackage?.packageName}" package for{" "}
               {selectedPackageLocation}. Would you like to proceed?
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
@@ -896,61 +1162,59 @@ export default function BookAppointmentPage() {
                                 <SelectValue placeholder="Select a department" />
                               </SelectTrigger>
                               <SelectContent>
-                                {DepartmentsData.sort((a, b) => {
-                                  const aDisabled = a.Doctors.length === 0;
-                                  const bDisabled = b.Doctors.length === 0;
-                                  return aDisabled === bDisabled
-                                    ? 0
-                                    : aDisabled
-                                    ? 1
-                                    : -1;
-                                }).map((dept) => (
+                                {DepartmentsData.map((dept) => (
                                   <SelectItem
-                                    key={dept.id}
-                                    value={dept.id}
-                                    disabled={dept.Doctors.length === 0}
+                                    key={dept.departmentId}
+                                    value={dept.departmentId}
+                                    // disabled={dept.Doctors.length === 0}
                                   >
-                                    {dept.name}
+                                    {dept.department}
                                   </SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>
                           </div>
                           <div className="space-y-2 pt-3">
-                            <Label>Select Doctor</Label>
+                            {filteredDoctorsData.length > 0 && (
+                              <>
+                                <Label>Select Doctor</Label>
+                              </>
+                            )}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                              {filteredDoctors.map((doctor) => (
+                              {filteredDoctorsData?.map((items, index) => (
                                 <div
-                                  key={doctor.id}
+                                  key={index}
                                   className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all hover:border-brand-blue hover:shadow-sm ${
-                                    selectedDoctor === doctor.id
+                                    selectedDoctor === items.license
                                       ? "border-brand-blue bg-brand-blue/5 ring-2 ring-brand-blue/30"
                                       : ""
                                   }`}
-                                  onClick={() => setSelectedDoctor(doctor.id)}
+                                  onClick={() =>
+                                    setSelectedDoctor(items.license)
+                                  }
                                 >
                                   <div className="relative h-16 w-16 rounded-full overflow-hidden border-2 border-white shadow-sm mr-4">
                                     <Image
                                       src="/placeholder.svg?height=64&width=64"
-                                      alt={doctor.name}
+                                      alt={items.doctor}
                                       fill
                                       className="object-cover"
                                     />
                                   </div>
                                   <div>
                                     <h3 className="font-medium">
-                                      {doctor?.name}
+                                      {items?.doctor}
                                     </h3>
-                                    <p className="text-sm text-muted-foreground">
+                                    {/* <p className="text-sm text-muted-foreground">
                                       FCPS:{" "}
                                       {doctor?.educationCertifications?.FCPS},
                                       MRCP:{" "}
                                       {doctor?.educationCertifications?.MRCP}
-                                    </p>
+                                    </p> */}
                                     <p className="text-sm text-muted-foreground">
-                                      {doctor?.department?.name}
+                                      {items?.doctorDepartment}
                                     </p>
-                                    <div className="flex items-center mt-1">
+                                    {/* <div className="flex items-center mt-1">
                                       <div className="flex">
                                         {[1, 2, 3, 4, 5].map((star) => (
                                           <Star
@@ -970,15 +1234,15 @@ export default function BookAppointmentPage() {
                                           ? "(93 reviews)"
                                           : "(45 reviews)"}
                                       </span>
-                                    </div>
-                                    <div className="text-xs text-brand-blue mt-1">
+                                    </div> */}
+                                    {/* <div className="text-xs text-brand-blue mt-1">
                                       Next available:{" "}
                                       {doctor.id === "sarah-johnson"
                                         ? "Today"
                                         : doctor.id === "michael-chen"
                                         ? "Tomorrow"
                                         : "In 2 days"}
-                                    </div>
+                                    </div> */}
                                   </div>
                                 </div>
                               ))}
@@ -1065,61 +1329,57 @@ export default function BookAppointmentPage() {
                           <div className="space-y-2 pt-3">
                             <Label>Select Package</Label>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                              {ServicePackagesData.filter(
-                                (item) =>
-                                  item.type === "Health" &&
-                                  item.serviceLocationOptions.includes(
-                                    selectedPackageLocation
-                                  )
-                              )?.map((items) => (
-                                <div
-                                  key={items.id}
-                                  className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all hover:border-brand-blue hover:shadow-sm ${
-                                    selectedPackage?.id === items.id
-                                      ? "border-brand-blue bg-brand-blue/5 ring-2 ring-brand-blue/30"
-                                      : ""
-                                  }`}
-                                  onClick={() => setselectedPackage(items)}
-                                >
-                                  <div className="relative h-16 w-16 rounded-full overflow-hidden border-2 border-white shadow-sm mr-4">
-                                    <Image
-                                      src="/placeholder.svg?height=64&width=64"
-                                      alt={items.name}
-                                      fill
-                                      className="object-cover"
-                                    />
-                                  </div>
-                                  <div>
-                                    <h3 className="font-medium">
-                                      {items?.name}
-                                    </h3>
-                                    <p className="text-sm text-muted-foreground">
-                                      {items?.components?.length > 0
-                                        ? items.components.map(
-                                            (item, index) => (
-                                              <span
-                                                key={index}
-                                                className="me-4"
-                                              >
-                                                {item},
-                                              </span>
-                                            )
-                                          )
-                                        : ""}
-                                    </p>
-                                    {items?.clinicPrice !== null && (
+                              {ServicePackagesData
+                                // .filter(
+                                //   (item) =>
+                                //     item.type === "Health" &&
+                                //     item.serviceLocationOptions.includes(
+                                //       selectedPackageLocation
+                                //     )
+                                // )
+                                ?.map((items) => (
+                                  <div
+                                    key={items.packageId}
+                                    className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all hover:border-brand-blue hover:shadow-sm ${
+                                      selectedPackage?.packageId ===
+                                      items.packageId
+                                        ? "border-brand-blue bg-brand-blue/5 ring-2 ring-brand-blue/30"
+                                        : ""
+                                    }`}
+                                    onClick={() => setselectedPackage(items)}
+                                  >
+                                    <div className="relative h-16 w-16 rounded-full overflow-hidden border-2 border-white shadow-sm mr-4">
+                                      <Image
+                                        src="/placeholder.svg?height=64&width=64"
+                                        alt={items.packageName}
+                                        fill
+                                        className="object-cover"
+                                      />
+                                    </div>
+                                    <div>
+                                      <h3 className="font-medium">
+                                        {items?.packageName}
+                                      </h3>
+                                      <p className="text-sm text-muted-foreground">
+                                        {items?.packageCode}
+                                      </p>
+                                      {/* {items?.clinicPrice !== null && (
+                                        <div className="text-xs text-brand-blue mt-1">
+                                          Clinic Price: {items?.clinicPrice} AED
+                                        </div>
+                                      )}
+                                      {items?.homePrice !== null && (
+                                        <div className="text-xs text-brand-blue mt-1">
+                                          Home Price: {items?.homePrice} AED
+                                        </div>
+                                      )} */}
+
                                       <div className="text-xs text-brand-blue mt-1">
-                                        Clinic Price: {items?.clinicPrice} AED
+                                        Price: {items?.packagePrice} AED
                                       </div>
-                                    )}
-                                    {items?.homePrice !== null && (
-                                      <div className="text-xs text-brand-blue mt-1">
-                                        Home Price: {items?.homePrice} AED
-                                      </div>
-                                    )}
+                                    </div>
                                   </div>
-                                </div>
-                              ))}
+                                ))}
                             </div>
                           </div>
                         </div>
@@ -1204,17 +1464,12 @@ export default function BookAppointmentPage() {
                           <div className="space-y-2 pt-3">
                             <Label>Select Package</Label>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                              {ServicePackagesData.filter(
-                                (item) =>
-                                  (item.type === "Lab" || item.type === "IV") &&
-                                  item.serviceLocationOptions.includes(
-                                    selectedPackageLocation
-                                  )
-                              )?.map((items) => (
+                              {LabPackagesData?.map((items) => (
                                 <div
-                                  key={items.id}
+                                  key={items.packageId}
                                   className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all hover:border-brand-blue hover:shadow-sm ${
-                                    selectedPackage?.id === items.id
+                                    selectedPackage?.packageId ===
+                                    items.packageId
                                       ? "border-brand-blue bg-brand-blue/5 ring-2 ring-brand-blue/30"
                                       : ""
                                   }`}
@@ -1223,39 +1478,32 @@ export default function BookAppointmentPage() {
                                   <div className="relative h-16 w-16 rounded-full overflow-hidden border-2 border-white shadow-sm mr-4">
                                     <Image
                                       src="/placeholder.svg?height=64&width=64"
-                                      alt={items.name}
+                                      alt={items.packageName}
                                       fill
                                       className="object-cover"
                                     />
                                   </div>
                                   <div>
                                     <h3 className="font-medium">
-                                      {items?.name}
+                                      {items?.packageName}
                                     </h3>
                                     <p className="text-sm text-muted-foreground">
-                                      {items?.components?.length > 0
-                                        ? items.components.map(
-                                            (item, index) => (
-                                              <span
-                                                key={index}
-                                                className="me-4"
-                                              >
-                                                {item},
-                                              </span>
-                                            )
-                                          )
-                                        : ""}
+                                      {items?.packageCode}
                                     </p>
-                                    {items?.clinicPrice !== null && (
-                                      <div className="text-xs text-brand-blue mt-1">
-                                        Clinic Price: {items?.clinicPrice} AED
-                                      </div>
-                                    )}
-                                    {items?.homePrice !== null && (
-                                      <div className="text-xs text-brand-blue mt-1">
-                                        Home Price: {items?.homePrice} AED
-                                      </div>
-                                    )}
+                                    {/* {items?.clinicPrice !== null && (
+                                        <div className="text-xs text-brand-blue mt-1">
+                                          Clinic Price: {items?.clinicPrice} AED
+                                        </div>
+                                      )}
+                                      {items?.homePrice !== null && (
+                                        <div className="text-xs text-brand-blue mt-1">
+                                          Home Price: {items?.homePrice} AED
+                                        </div>
+                                      )} */}
+
+                                    <div className="text-xs text-brand-blue mt-1">
+                                      Price: {items?.packagePrice} AED
+                                    </div>
                                   </div>
                                 </div>
                               ))}
@@ -1339,9 +1587,17 @@ export default function BookAppointmentPage() {
                                 setSelectedDate(null);
                               }
                             }}
-                            disabled={(date) =>
-                              date < new Date().setHours(0, 0, 0, 0)
-                            }
+                            disabled={(date) => {
+                              const today = new Date().setHours(0, 0, 0, 0); // Start of today
+                              const fiveDaysLater = new Date(today);
+                              fiveDaysLater.setDate(
+                                fiveDaysLater.getDate() + 4
+                              ); // 5 days from today
+                              return (
+                                date < new Date(today) ||
+                                date > new Date(fiveDaysLater)
+                              );
+                            }}
                           />
                         </div>
                         <p>
@@ -1352,14 +1608,18 @@ export default function BookAppointmentPage() {
                         </p>
                         <p>
                           Selected Time:{" "}
-                          {selectedTime
-                            ? new Date(
-                                `1970-01-01T${selectedTime}`
-                              ).toLocaleTimeString([], {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                                hour12: true,
-                              })
+                          {filteredSlots.find((d) => d.slotId === selectedTime)
+                            ?.available_time
+                            ? format(
+                                new Date(
+                                  `1970-01-01T${
+                                    filteredSlots.find(
+                                      (d) => d.slotId === selectedTime
+                                    ).available_time
+                                  }`
+                                ),
+                                "h:mm a"
+                              )
                             : "Not selected"}
                         </p>
                       </div>
@@ -1376,50 +1636,42 @@ export default function BookAppointmentPage() {
                         <div className="space-y-2">
                           <Label>Select Time</Label>
                           <div className="h-[350px] overflow-y-auto border rounded-md p-4 border-brand-blue/30">
-                            <div className="mb-2 pb-2 border-b">
+                            {/* <div className="mb-2 pb-2 border-b">
                               <h3 className="text-sm font-medium text-brand-blue">
                                 Morning
                               </h3>
-                            </div>
+                            </div> */}
                             <RadioGroup
                               value={selectedTime}
                               onValueChange={setSelectedTime}
                               className="grid grid-cols-2 gap-2 mb-4"
                             >
-                              {DoctorsSlots?.slots
-                                ?.filter((time) => {
-                                  const [startTime] = time;
-                                  const [hours] = startTime
-                                    .split(":")
-                                    .map(Number);
-                                  return hours < 12;
-                                })
-                                .map((time, index) => (
-                                  <div
-                                    key={index}
-                                    className="flex items-center space-x-2"
+                              {filteredSlots?.map((time, index) => (
+                                <div
+                                  key={index}
+                                  className="flex items-center space-x-2"
+                                >
+                                  <RadioGroupItem
+                                    value={time?.slotId}
+                                    id={`time-${index}`}
+                                    className="text-brand-blue"
+                                  />
+                                  <Label
+                                    htmlFor={`time-${index}`}
+                                    className="cursor-pointer"
                                   >
-                                    <RadioGroupItem
-                                      value={`${time[0]}`}
-                                      id={`time-${index}`}
-                                      className="text-brand-blue"
-                                    />
-                                    <Label
-                                      htmlFor={`time-${index}`}
-                                      className="cursor-pointer"
-                                    >
-                                      {new Date(
-                                        `1970-01-01T${time[0]}`
-                                      ).toLocaleTimeString([], {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                        hour12: true,
-                                      })}
-                                    </Label>
-                                  </div>
-                                ))}
+                                    {/* Convert 24-hour time to AM/PM format */}
+                                    {format(
+                                      new Date(
+                                        `1970-01-01T${time?.available_time}`
+                                      ),
+                                      "h:mm a"
+                                    )}
+                                  </Label>
+                                </div>
+                              ))}
                             </RadioGroup>
-                            <div className="mb-2 pb-2 border-b">
+                            {/* <div className="mb-2 pb-2 border-b">
                               <h3 className="text-sm font-medium text-brand-blue">
                                 Afternoon
                               </h3>
@@ -1461,7 +1713,7 @@ export default function BookAppointmentPage() {
                                     </Label>
                                   </div>
                                 ))}
-                            </RadioGroup>
+                            </RadioGroup> */}
                           </div>
                         </div>
                       )}
@@ -1545,6 +1797,7 @@ export default function BookAppointmentPage() {
                               type="text"
                               onChange={(e) => setEmtNumber(e.target.value)}
                               maxLength={15}
+                              readOnly={UserType !== "Guest"}
                             />
                           </div>
                         )}
@@ -1560,6 +1813,7 @@ export default function BookAppointmentPage() {
                               onChange={(e) =>
                                 setPassportNumber(e.target.value)
                               }
+                              readOnly={UserType !== "Guest"}
                             />
                           </div>
                         )}
@@ -1573,6 +1827,7 @@ export default function BookAppointmentPage() {
                             className="border-brand-blue/30 focus:ring-brand-blue"
                             value={firstName}
                             onChange={(e) => setFirstName(e.target.value)}
+                            readOnly={UserType !== "Guest"}
                           />
                         </div>
                         <div className="space-y-2">
@@ -1583,6 +1838,7 @@ export default function BookAppointmentPage() {
                             className="border-brand-blue/30 focus:ring-brand-blue"
                             value={lastName}
                             onChange={(e) => setLastName(e.target.value)}
+                            readOnly={UserType !== "Guest"}
                           />
                         </div>
                       </div>
@@ -1596,6 +1852,7 @@ export default function BookAppointmentPage() {
                             className="border-brand-blue/30 focus:ring-brand-blue"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
+                            readOnly={UserType !== "Guest"}
                           />
                         </div>
                         <div className="space-y-2">
@@ -1606,18 +1863,79 @@ export default function BookAppointmentPage() {
                             className="border-brand-blue/30 focus:ring-brand-blue"
                             value={phone}
                             onChange={(e) => setPhone(e.target.value)}
+                            readOnly
                           />
                         </div>
                       </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="dob">Date of Birth*</Label>
-                        <Input
-                          id="dob"
-                          type="date"
-                          className="border-brand-blue/30 focus:ring-brand-blue"
-                          value={dob}
-                          onChange={(e) => setDob(e.target.value)}
-                        />
+                      <div className="space-y-2 pt-3">
+                        <Label htmlFor="id">Select Nationality</Label>
+                        <Select
+                          value={SelectedNationality}
+                          onValueChange={setSelectedNationality}
+                        >
+                          <SelectTrigger
+                            id="id"
+                            className="border-brand-blue/30 focus:ring-brand-blue"
+                          >
+                            <SelectValue placeholder="Select Nationality" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {/* <SelectItem value="Emirate ID">
+                                Emirate ID
+                              </SelectItem>
+                              <SelectItem value="Passport ID">
+                                Passport ID
+                              </SelectItem> */}
+                            {Nationalities.map((items, index) => (
+                              <SelectItem value={items?.countryId} key={index}>
+                                {items?.country}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <div className="space-y-2">
+                          <Label htmlFor="dob">Date of Birth*</Label>
+                          <Input
+                            id="dob"
+                            type="date"
+                            className="border-brand-blue/30 focus:ring-brand-blue"
+                            value={dob}
+                            onChange={(e) => setDob(e.target.value)}
+                          />
+                        </div>
+                        {/* <div className="space-y-2">
+                          <Label htmlFor="email">Gender*</Label>
+                          <Input
+                            id="gender"
+                            type="text"
+                            placeholder="Select Gender"
+                            className="border-brand-blue/30 focus:ring-brand-blue"
+                            value={Gender}
+                            onChange={(e) => setGender(e.target.value)}
+                            readOnly={UserType !== "Guest"}
+                          />
+                        </div> */}
+                        <div className="space-y-2 ">
+                          <Label htmlFor="id">Gender</Label>
+                          <Select
+                            value={Gender}
+                            onValueChange={setGender}
+                            disabled={UserType !== "Guest"}
+                          >
+                            <SelectTrigger
+                              id="id"
+                              className="border-brand-blue/30 focus:ring-brand-blue"
+                            >
+                              <SelectValue placeholder="Select Gender" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Male">Male</SelectItem>
+                              <SelectItem value="Female">Female</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
                       </div>
                       {(selectedLocation === "At Home" ||
                         selectedPackageLocation === "At Home") && (
@@ -1720,15 +2038,16 @@ export default function BookAppointmentPage() {
                           </span>
                           <span className="font-medium">
                             {DepartmentsData.find(
-                              (d) => d.id === selectedDepartment
-                            )?.name || "Not selected"}
+                              (d) => d.departmentId === selectedDepartment
+                            )?.department || "Not selected"}
                           </span>
                         </div>
                         <div className="flex justify-between border-b pb-2">
                           <span className="text-muted-foreground">Doctor:</span>
                           <span className="font-medium">
-                            {DoctorssData.find((d) => d.id === selectedDoctor)
-                              ?.name || "Not selected"}
+                            {DoctorssData.find(
+                              (d) => d.license === selectedDoctor
+                            )?.doctor || "Not selected"}
                           </span>
                         </div>
                         <div className="flex justify-between border-b pb-2">
@@ -1742,15 +2061,28 @@ export default function BookAppointmentPage() {
                         <div className="flex justify-between border-b pb-2">
                           <span className="text-muted-foreground">Time:</span>
                           <span className="font-medium">
-                            {selectedTime || "Not selected"}
+                            {filteredSlots.find(
+                              (d) => d.slotId === selectedTime
+                            )?.available_time
+                              ? format(
+                                  new Date(
+                                    `1970-01-01T${
+                                      filteredSlots.find(
+                                        (d) => d.slotId === selectedTime
+                                      ).available_time
+                                    }`
+                                  ),
+                                  "h:mm a"
+                                )
+                              : "Not selected"}
                           </span>
                         </div>
-                        <div className="flex justify-between font-bold text-lg pt-2">
+                        {/* <div className="flex justify-between font-bold text-lg pt-2">
                           <span>Total:</span>
                           <span className="text-brand-blue">
                             {total_payment} AED
                           </span>
-                        </div>
+                        </div> */}
                       </div>
                     </div>
                     <div className="flex justify-between">

@@ -17,7 +17,7 @@ export const GetDepartments = async () => {
     });
     return await handleDepartmentsResponse(response);
   } catch (error) {
-    console.error("Department Fetch Error:", error.message);
+    console.log("Department Fetch Error:", error.message);
     throw error;
   }
 };
@@ -31,7 +31,7 @@ export const GetHomePageCarousel = async () => {
     });
     return await handleDepartmentsResponse(response);
   } catch (error) {
-    console.error("Department Fetch Error:", error.message);
+    console.log("Department Fetch Error:", error.message);
     throw error;
   }
 };
@@ -49,26 +49,22 @@ export const GetDepartmentsByName = async (name) => {
     );
     return await handleDepartmentsResponse(response);
   } catch (error) {
-    console.error("Department Fetch Error:", error.message);
+    console.log("Department Fetch Error:", error.message);
     throw error;
   }
 };
 
-
 export const GetDepartmentsNews = async (id) => {
   try {
-    const response = await fetch(
-      `${Base_url}/v1/department/news/${id}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
+    const response = await fetch(`${Base_url}/v1/department/news/${id}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
     return await handleDepartmentsResponse(response);
   } catch (error) {
-    console.error("Department Fetch Error:", error.message);
+    console.log("Department Fetch Error:", error.message);
     throw error;
   }
 };
@@ -83,33 +79,59 @@ export const GetServicePackages = async () => {
     });
     return await handleDepartmentsResponse(response);
   } catch (error) {
-    console.error("Department Fetch Error:", error.message);
+    console.log("Department Fetch Error:", error.message);
     throw error;
   }
 };
 
 export const GetServicePackagesById = async (Id) => {
   try {
-    const response = await fetch(
-      `${Base_url}/v1/service-packages/${Id}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
+    const response = await fetch(`${Base_url}/v1/service-packages/${Id}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
     return await handleDepartmentsResponse(response);
   } catch (error) {
-    console.error("Department Fetch Error:", error.message);
+    console.log("Department Fetch Error:", error.message);
     throw error;
   }
 };
 
 export const GetServices = async (Id) => {
   try {
+    const response = await fetch(`${Base_url}/v1/service/package`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    return await handleDepartmentsResponse(response);
+  } catch (error) {
+    console.log("Department Fetch Error:", error.message);
+    throw error;
+  }
+};
+
+export const GetNationality = async () => {
+  try {
+    const response = await fetch(`${Base_url}/v1/customer/nationality`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    return await handleDepartmentsResponse(response);
+  } catch (error) {
+    console.log("Department Fetch Error:", error.message);
+    throw error;
+  }
+};
+export const GetSoftClinicDepartments = async () => {
+  try {
     const response = await fetch(
-      `${Base_url}/v1/service/package`,
+      `${Base_url}/v1/department/clinical-departments`,
       {
         method: "GET",
         headers: {
@@ -119,7 +141,59 @@ export const GetServices = async (Id) => {
     );
     return await handleDepartmentsResponse(response);
   } catch (error) {
-    console.error("Department Fetch Error:", error.message);
+    console.log("Department Fetch Error:", error.message);
+    throw error;
+  }
+};
+
+export const GetSoftClinicDoctors = async () => {
+  try {
+    const response = await fetch(`${Base_url}/v1/doctor/clinical-doctors`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    return await handleDepartmentsResponse(response);
+  } catch (error) {
+    console.log("Department Fetch Error:", error.message);
+    throw error;
+  }
+};
+export const GetSoftClinicDoctorSlots = async (data) => {
+  try {
+    // const queryParams = new URLSearchParams(data).toString();
+    const response = await fetch(
+      `${Base_url}/v1/doctor/get-clinic-soft-doctors-slots`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      }
+    );
+    return await handleDepartmentsResponse(response);
+  } catch (error) {
+    console.log("Department Fetch Error:", error.message);
+    throw error;
+  }
+};
+
+export const GetMedicalRecords = async (id) => {
+  try {
+    const response = await fetch(
+      `${Base_url}/v1/customer/medical-record?patient_id=${id}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return await handleDepartmentsResponse(response);
+  } catch (error) {
+    console.log("Medical Records Fetch Error:", error.message);
     throw error;
   }
 };

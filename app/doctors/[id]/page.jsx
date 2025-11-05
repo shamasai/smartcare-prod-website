@@ -341,9 +341,9 @@ export default function DoctorPage({ params }) {
               <MapPin className="h-5 w-5 text-primary" />
               <span>Smart Care Polyclinic, 123 Medical Center Drive</span>
             </div>
-            {/* <Link href={`/doctors/${params?.id}?tab=booking`} className="mt-4">
+            <Link href={`/doctors/${params?.id}?tab=booking`} className="mt-4">
               <Button size="lg">Book Appointment</Button>
-            </Link> */}
+            </Link>
           </div>
         </div>
       </section>

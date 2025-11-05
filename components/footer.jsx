@@ -74,14 +74,14 @@ export function Footer() {
                   Doctors
                 </Link>
               </li>
-              {/* <li>
+              <li>
                 <Link
                   href="/appointments/book"
                   className="text-muted-foreground hover:text-foreground"
                 >
                   Book Appointment
                 </Link>
-              </li> */}
+              </li>
             </ul>
           </div>
           <div className="space-y-4">

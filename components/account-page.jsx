@@ -31,11 +31,12 @@ import {
   Loader2,
 } from "lucide-react";
 // import UserProfile from "../../components/UserProfile";
-import UserProfile from "./UserProfile"
+import UserProfile from "./UserProfile";
 import { GetOrderByUserId } from "@/Network/Doctors";
 import { useSearchParams } from "next/navigation";
 import { GetDoctorSlots } from "@/Network/Doctors";
 import axios from "axios";
+import { GetMedicalRecords } from "@/Network/Department";
 export default function AccountPage() {
   const searchParams = useSearchParams();
 
@@ -54,6 +55,7 @@ export default function AccountPage() {
   const [selectedOrderDetail, setselectedOrderDetail] = useState();
   const [message, setMessage] = useState("");
   const [ReScheduleDone, setReScheduleDone] = useState(false);
+  const [MedicalRecordsData, setMedicalRecordsData] = useState([]);
 
   console.log(selectedOrderDetail);
 
@@ -73,11 +75,16 @@ export default function AccountPage() {
     setOrders(response);
   };
 
+  const fetchMedicalRecords = async (id) => {
+    const response = await GetMedicalRecords(id);
+    setMedicalRecordsData(response);
+  };
+
   useEffect(() => {
     const userString =
       localStorage.getItem("User") || sessionStorage.getItem("User");
     const UserData = userString ? JSON.parse(userString) : null;
-
+    fetchMedicalRecords(UserData?.softclinic_patient_id);
     // Only call fetchUserOrders if UserData exists
     if (UserData?.uid) {
       setUser(UserData);
@@ -435,19 +442,19 @@ export default function AccountPage() {
 
             <div className="space-y-6">
               <Tabs defaultValue={DefaultActiveTab} className="w-full">
-                <TabsList className="grid w-full grid-cols-2 bg-brand-blue/10">
+                <TabsList className="grid w-full grid-cols-3 bg-brand-blue/10">
                   <TabsTrigger
                     value="appointments"
                     className="data-[state=active]:bg-brand-blue data-[state=active]:text-white"
                   >
                     Appointments
                   </TabsTrigger>
-                  {/* <TabsTrigger
+                  <TabsTrigger
                     value="records"
                     className="data-[state=active]:bg-brand-blue data-[state=active]:text-white"
                   >
                     Medical Records
-                  </TabsTrigger> */}
+                  </TabsTrigger>
                   {/* <TabsTrigger
                     value="billing"
                     className="data-[state=active]:bg-brand-blue data-[state=active]:text-white"
@@ -465,11 +472,11 @@ export default function AccountPage() {
                 <TabsContent value="appointments" className="space-y-4 mt-6">
                   <div className="flex justify-between items-center">
                     <h2 className="text-2xl font-bold">Your Appointments</h2>
-                    {/* <Link href="/appointments/book">
+                    <Link href="/appointments/book">
                       <Button className="bg-brand-blue hover:bg-brand-blue/90">
                         Book New Appointment
                       </Button>
-                    </Link> */}
+                    </Link>
                   </div>
 
                   <Card className="border-brand-blue/20">
@@ -477,72 +484,63 @@ export default function AccountPage() {
                       <CardTitle>Upcoming Appointments</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      {Orders?.data?.filter(
-                        (appointment) =>
-                          appointment.order_status == "Pending" ||
-                          appointment.order_status == "Reschedule"
-                      )?.length > 0 ? (
+                      {Orders?.data?.length > 0 ? (
                         <div className="space-y-4">
-                          {Orders?.data
-                            ?.filter(
-                              (appointment) =>
-                                appointment.order_status == "Pending" ||
-                                appointment.order_status == "Reschedule"
-                            )
-                            ?.map((appointment) => (
-                              <div
-                                key={appointment.order_id}
-                                className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:border-brand-blue/30 hover:shadow-sm transition-all"
-                              >
-                                <div className="space-y-1">
-                                  <div className="font-medium text-brand-blue">
-                                    {appointment.Doctor?.name}
-                                  </div>
-                                  <div className="text-sm text-muted-foreground">
-                                    {appointment.Doctor?.professionalTitle}
-                                  </div>
-                                  <div className="text-sm text-muted-foreground">
-                                    {appointment.orderID}
-                                  </div>
-                                  <div className="flex items-center text-sm">
-                                    <Calendar className="mr-1 h-4 w-4 text-brand-blue" />
-                                    {
-                                      appointment?.cart?.slotReservations[0]
-                                        ?.slotDate
-                                    }
-                                  </div>
-                                  <div className="flex items-center text-sm">
-                                    <Clock className="mr-1 h-4 w-4 text-brand-blue" />
-                                    {
-                                      appointment?.cart?.slotReservations[0]
-                                        ?.slotTiming
-                                    }
-                                  </div>
-                                  <div className="flex items-center text-sm">
-                                    {appointment.status === "Confirmed" ? (
-                                      <CheckCircle2 className="mr-1 h-4 w-4 text-green-500" />
-                                    ) : (
-                                      <Clock className="mr-1 h-4 w-4 text-amber-500" />
-                                    )}
-                                    <span
-                                      className={`${
-                                        appointment.status === "Confirmed"
-                                          ? "text-green-500"
-                                          : "text-amber-500"
-                                      }`}
-                                    >
-                                      {appointment.order_status}
-                                    </span>
-                                  </div>
+                          {Orders?.data?.map((appointment) => (
+                            <div
+                              key={appointment.visitId}
+                              className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:border-brand-blue/30 hover:shadow-sm transition-all"
+                            >
+                              <div className="space-y-1">
+                                <div className="font-medium text-brand-blue">
+                                  {appointment.Doctor?.name}
                                 </div>
+                                <div className="text-sm text-muted-foreground">
+                                  {appointment.Doctor?.professionalTitle}
+                                </div>
+                                <div className="text-sm text-muted-foreground">
+                                  VisitId {appointment.visitId}
+                                </div>
+                                <div className="flex items-center text-sm">
+                                  <Calendar className="mr-1 h-4 w-4 text-brand-blue" />
+                                  {appointment?.request_payload?.Date}
+                                </div>
+                                <div className="flex items-center text-sm">
+                                  <Clock className="mr-1 h-4 w-4 text-brand-blue" />
+                                  {appointment?.otherDetails?.Time}
+                                </div>
+                                {/* <div className="flex items-center text-sm">
+                                  {appointment.status === "Confirmed" ? (
+                                    <CheckCircle2 className="mr-1 h-4 w-4 text-green-500" />
+                                  ) : (
+                                    <Clock className="mr-1 h-4 w-4 text-amber-500" />
+                                  )}
+                                  <span
+                                    className={`${
+                                      appointment.status === "Confirmed"
+                                        ? "text-green-500"
+                                        : "text-amber-500"
+                                    }`}
+                                  >
+                                    {appointment.order_status}
+                                  </span>
+                                </div> */}
+                              </div>
+                              {appointment?.otherDetails?.VideoLink && (
                                 <div className="flex space-x-2 mt-4 md:mt-0">
                                   <Button
-                                    onClick={() => openModal(appointment)}
+                                    // onClick={() => openModal(appointment)}
+                                    onClick={() =>
+                                      window.open(
+                                        appointment?.otherDetails?.VideoLink,
+                                        "_blank"
+                                      )
+                                    }
                                     variant="outline"
                                     size="sm"
                                     className="border-brand-blue text-brand-blue hover:bg-brand-blue/10"
                                   >
-                                    Reschedule
+                                    Open Call Link
                                   </Button>
                                   {/* <Button
                                     variant="outline"
@@ -552,8 +550,9 @@ export default function AccountPage() {
                                     Cancel
                                   </Button> */}
                                 </div>
-                              </div>
-                            ))}
+                              )}
+                            </div>
+                          ))}
                         </div>
                       ) : (
                         <div className="text-center py-4">
@@ -648,12 +647,12 @@ export default function AccountPage() {
                 <TabsContent value="records" className="space-y-4 mt-6">
                   <div className="flex justify-between items-center">
                     <h2 className="text-2xl font-bold">Medical Records</h2>
-                    <Button
+                    {/* <Button
                       variant="outline"
                       className="border-brand-blue text-brand-blue hover:bg-brand-blue/10"
                     >
                       Request Records
-                    </Button>
+                    </Button> */}
                   </div>
 
                   <Card className="border-brand-blue/20">
@@ -661,9 +660,9 @@ export default function AccountPage() {
                       <CardTitle>Your Medical Records</CardTitle>
                     </CardHeader>
                     <CardContent className="p-6">
-                      {medicalRecords.length > 100 ? (
+                      {MedicalRecordsData.length > 0 ? (
                         <div className="space-y-4">
-                          {medicalRecords.map((record) => (
+                          {MedicalRecordsData.map((record) => (
                             <div
                               key={record.id}
                               className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:border-brand-blue/30 hover:shadow-sm transition-all"
@@ -714,7 +713,7 @@ export default function AccountPage() {
                     </CardContent>
                   </Card>
 
-                  <Card className="border-brand-blue/20">
+                  {/* <Card className="border-brand-blue/20">
                     <CardHeader className="bg-gradient-to-r from-brand-blue/20 to-brand-blue/5">
                       <CardTitle>Health Summary</CardTitle>
                     </CardHeader>
@@ -765,7 +764,7 @@ export default function AccountPage() {
                         </div>
                       </div>
                     </CardContent>
-                  </Card>
+                  </Card> */}
                 </TabsContent>
 
                 <TabsContent value="billing" className="space-y-4 mt-6">

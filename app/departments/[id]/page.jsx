@@ -68,11 +68,11 @@ export default function DepartmentPage({ params }) {
                   {departmentsDetail?.des}
                 </p>
               </div>
-              {/* <div className="flex flex-col gap-2 min-[400px]:flex-row">
+              <div className="flex flex-col gap-2 min-[400px]:flex-row">
                 <Link href="/appointments/book">
                   <Button size="lg">Book Appointment</Button>
                 </Link>
-              </div> */}
+              </div>
             </div>
             <div className="flex items-center justify-center">
               <div className="relative h-[300px] w-full md:h-[400px]">

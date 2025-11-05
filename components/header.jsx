@@ -107,12 +107,12 @@ export function Header() {
                   >
                     Packages
                   </Link>
-                  {/* <Link
+                  <Link
                   href="/appointments/book"
                   onClick={() => setIsOpen(false)}
                 >
                   Book Appointment
-                </Link> */}
+                </Link>
                   <Link href="/contact" onClick={() => setIsOpen(false)}>
                     Contact
                   </Link>
@@ -186,7 +186,7 @@ export function Header() {
                     </NavigationMenuLink>
                   </Link>
                 </NavigationMenuItem> */}
-                  {/* {user ? (
+                  {user ? (
                   <NavigationMenuItem>
                     <Link href="/appointments/book" legacyBehavior passHref>
                       <NavigationMenuLink
@@ -214,7 +214,7 @@ export function Header() {
                       </NavigationMenuContent>
                     </NavigationMenuItem>
                   </>
-                )} */}
+                )}
 
                   <NavigationMenuItem>
                     <Link
