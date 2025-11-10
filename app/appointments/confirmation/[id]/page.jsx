@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Copy } from "lucide-react"; // Removed unused icons
 import { useToast } from "@/hooks/use-toast";
+import { Base_url } from "@/Network/BaseUrl";
 
 export default function ConfirmationPage({ params }) {
   const { toast } = useToast();
@@ -18,6 +19,12 @@ export default function ConfirmationPage({ params }) {
       variant: "success",
     });
   }, [toast]);
+
+  const userString =
+    localStorage.getItem("User") || sessionStorage.getItem("User");
+  const UserData = userString ? JSON.parse(userString) : null;
+
+  const PaymentMethod = localStorage.getItem("payment");
 
   // Function to handle copying the appointment number
   const handleCopy = () => {
@@ -45,6 +52,54 @@ export default function ConfirmationPage({ params }) {
       });
   };
 
+  const handlePayment = async () => {
+    try {
+      const response = await fetch(
+        `${Base_url}/api/tabby/create-session`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            amount: 100,
+            currency: "AED",
+            orderId: id,
+            customer: {
+              name: UserData?.first_name,
+              email: "otp.success@tabby.ai", //UserData?.email,
+              phone: "+971500000001", //UserData?.phone,
+              address: "",
+            },
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Payment session creation failed: ${response.status}`);
+      }
+
+      const sessionData = await response.json();
+
+      // Handle the response with checkoutUrl
+      if (sessionData.checkoutUrl) {
+        // Store any needed data in localStorage or state before redirect
+        localStorage.setItem("paymentSession", JSON.stringify(sessionData));
+
+        // Redirect to Tabby checkout URL
+        window.location.href = sessionData.checkoutUrl;
+      } else {
+        // Handle case where no checkoutUrl (e.g., rejected)
+        console.error("No checkout URL available:", sessionData);
+        // Optional: Show error toast
+        // toast({ title: 'Payment Failed', description: 'Unable to create payment session.', variant: 'destructive' });
+      }
+    } catch (error) {
+      console.error("Payment error:", error);
+      // Optional: Show error toast
+      // toast({ title: 'Payment Error', description: error.message, variant: 'destructive' });
+    }
+  };
   return (
     <div className="flex flex-col min-h-screen">
       <section className="w-full py-12 md:py-24 lg:py-32 bg-primary/5">
@@ -78,12 +133,24 @@ export default function ConfirmationPage({ params }) {
                 to seeing you!
               </p>
             </div>
-
-            <Link href="/" className="w-[200px]">
-              <Button variant="outline" className="w-full">
-                Return to Home
-              </Button>
-            </Link>
+            <div className="flex justify-between">
+              <Link href="/" className="w-[200px]">
+                <Button variant="outline" className="w-full">
+                  Return to Home
+                </Button>
+              </Link>
+              {PaymentMethod === "bycard" && (
+                <div className="w-[200px] ms-5">
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={handlePayment}
+                  >
+                    Continue payment
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
