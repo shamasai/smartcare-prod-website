@@ -81,7 +81,7 @@ const UserProfile = () => {
     setLoading(true); // Start loading
     try {
       const response = await axios.post(
-        "https://smart-care-backend-topaz.vercel.app/v1/customer/update",
+        "https://backend-9x8p.smartcareclinic.ae/v1/customer/update",
         formData
       );
       const updatedUser = response.data.data; // Adjusted based on original code

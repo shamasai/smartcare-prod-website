@@ -249,7 +249,7 @@ export default function AccountPage() {
     try {
       setIsLoading(true);
       const response = await axios.post(
-        "https://smart-care-backend-topaz.vercel.app/v1/order/reschedule-slot",
+        "https://backend-9x8p.smartcareclinic.ae/v1/order/reschedule-slot",
         {
           order_id: selectedOrderDetail?.order_id,
           delete_slot_id:
