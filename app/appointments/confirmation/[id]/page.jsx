@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Copy } from "lucide-react"; // Removed unused icons
 import { useToast } from "@/hooks/use-toast";
-import { Base_url } from "@/Network/BaseUrl";
 
 export default function ConfirmationPage({ params }) {
   const { toast } = useToast();
@@ -25,6 +24,7 @@ export default function ConfirmationPage({ params }) {
   const UserData = userString ? JSON.parse(userString) : null;
 
   const PaymentMethod = localStorage.getItem("payment");
+  const packagePrice = localStorage.getItem("SelectedpackagePrice");
 
   // Function to handle copying the appointment number
   const handleCopy = () => {
@@ -55,14 +55,14 @@ export default function ConfirmationPage({ params }) {
   const handlePayment = async () => {
     try {
       const response = await fetch(
-        `${Base_url}/api/tabby/create-session`,
+        "https://backend-9x8p.smartcareclinic.ae/api/tabby/create-session",
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            amount: 100,
+            amount: packagePrice || 100,
             currency: "AED",
             orderId: id,
             customer: {
@@ -100,6 +100,53 @@ export default function ConfirmationPage({ params }) {
       // toast({ title: 'Payment Error', description: error.message, variant: 'destructive' });
     }
   };
+
+  const handleStripepayment = async () => {
+    try {
+      const response = await fetch(
+        "https://backend-9x8p.smartcareclinic.ae/v1/stripe/create-checkout-session",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            amount: packagePrice * 100 || 2000,
+            currency: "aed",
+            name: "Gold ",
+            orderId: id,
+            userId: UserData?.uid,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Payment session creation failed: ${response.status}`);
+      }
+
+      const sessionData = await response.json();
+
+      // Handle the response with checkoutUrl
+      if (sessionData.url) {
+        // Store any needed data in localStorage or state before redirect
+        localStorage.setItem("paymentSession", JSON.stringify(sessionData));
+
+        // Redirect to Tabby checkout URL
+        window.location.href = sessionData.url;
+      } else {
+        // Handle case where no checkoutUrl (e.g., rejected)
+        console.error("No checkout URL available:", sessionData);
+        // Optional: Show error toast
+        // toast({ title: 'Payment Failed', description: 'Unable to create payment session.', variant: 'destructive' });
+      }
+    } catch (error) {
+      console.error("Payment error:", error);
+      // Optional: Show error toast
+      // toast({ title: 'Payment Error', description: error.message, variant: 'destructive' });
+    }
+  };
+
+  // const handlepaymentContinueClick=()=>{}
   return (
     <div className="flex flex-col min-h-screen">
       <section className="w-full py-12 md:py-24 lg:py-32 bg-primary/5">
@@ -134,19 +181,25 @@ export default function ConfirmationPage({ params }) {
               </p>
             </div>
             <div className="flex justify-between">
-              <Link href="/" className="w-[200px]">
+              {/* <Link href="/" className="w-[200px]">
                 <Button variant="outline" className="w-full">
                   Return to Home
                 </Button>
-              </Link>
-              {PaymentMethod === "bycard" && (
-                <div className="w-[200px] ms-5">
+              </Link> */}
+              {PaymentMethod === "self" ? (
+                ""
+              ) : (
+                <div className="w-[200px] h-[60px] ms-5 ">
                   <Button
                     variant="outline"
-                    className="w-full"
-                    onClick={handlePayment}
+                    className="w-full h-full bg-blue-600 text-white"
+                    onClick={
+                      PaymentMethod === "bycard"
+                        ? handlePayment
+                        : handleStripepayment
+                    }
                   >
-                    Continue payment
+                    Continue Payment
                   </Button>
                 </div>
               )}

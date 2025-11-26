@@ -6,6 +6,19 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -19,6 +32,8 @@ import {
   CheckCircle2,
   Star,
   Loader2,
+  Check,
+  ChevronsUpDown,
 } from "lucide-react";
 import { DayPicker } from "react-day-picker";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -46,6 +61,9 @@ import {
 } from "@/Network/Doctors";
 import bboking_hero from "../../../public/Banners/Book-Appointment.jpg";
 import Crose_Icon from "../../../public/close.png";
+import Tabby_icon from "../../../public/tabby_logo.png";
+import Cash_icon from "../../../public/cash_icon.png";
+import Stripe_icon from "../../../public/stripe_img.png";
 import { Base_url } from "@/Network/BaseUrl";
 import PhoneInput, { PhoneNumber } from "react-phone-number-input";
 import { parsePhoneNumber } from "react-phone-number-input";
@@ -62,6 +80,7 @@ export default function BookAppointmentPage() {
   const timeParam = searchParams.get("time");
 
   // patient Information
+  const [open, setOpen] = useState(false);
   const [EmtNumber, setEmtNumber] = useState("");
   const [PassportNumber, setPassportNumber] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -196,7 +215,7 @@ export default function BookAppointmentPage() {
       const response = await GetSoftClinicDoctorSlots(data);
       setDoctorsSlots(response?.data?.availability || []);
     } catch (error) {
-      console.log("Error fetching doctor slots:", error);
+      console.error("Error fetching doctor slots:", error);
       setDoctorsSlots([]);
     } finally {
       setSlotLoading(false);
@@ -219,7 +238,7 @@ export default function BookAppointmentPage() {
       const response = await GetClinicSlots(formattedDate);
       setDoctorsSlots(response?.slots || []);
     } catch (error) {
-      console.log("Error fetching clinic slots:", error);
+      console.error("Error fetching clinic slots:", error);
       setDoctorsSlots([]);
     } finally {
       setSlotLoading(false);
@@ -243,7 +262,7 @@ export default function BookAppointmentPage() {
       const response = await GetSoftClinicDoctorSlots(data);
       setDoctorsSlots(response?.data?.availability || []);
     } catch (error) {
-      console.log("Error fetching doctor slots:", error);
+      console.error("Error fetching doctor slots:", error);
       setDoctorsSlots([]);
     } finally {
       setSlotLoading(false);
@@ -442,7 +461,7 @@ export default function BookAppointmentPage() {
         description: `You've selected ${selectedPackage?.name}`,
       });
     } catch (error) {
-      console.log("Error in handlePackageConfirmation:", error);
+      console.error("Error in handlePackageConfirmation:", error);
       toast({
         title: "Error",
         description:
@@ -504,7 +523,7 @@ export default function BookAppointmentPage() {
         });
       }
     } catch (error) {
-      console.log("Error in nextStep:", error);
+      console.error("Error in nextStep:", error);
       toast({
         title: "Error",
         description: "Failed to book appointment. Please try again.",
@@ -719,7 +738,7 @@ export default function BookAppointmentPage() {
 
       return response;
     } catch (error) {
-      console.log("Order Error:", error);
+      console.error("Order Error:", error);
       throw error;
     }
   };
@@ -736,9 +755,15 @@ export default function BookAppointmentPage() {
         variant: "success",
       });
       localStorage.setItem("payment", selectedPaymentMethod);
+      if (selectedPackage) {
+        localStorage.setItem(
+          "SelectedpackagePrice",
+          selectedPackage?.packagePrice
+        );
+      }
       router.push(`/appointments/confirmation/${orderResponse?.visitId}`);
     } catch (error) {
-      console.log("Error in completeBooking:", error);
+      console.error("Error in completeBooking:", error);
       toast({
         title: "Error",
         description: "Failed to book appointment. Please try again.",
@@ -794,6 +819,20 @@ export default function BookAppointmentPage() {
             selectedDate.toISOString().split("T")[0]
         )?.availabilityTimes || []
       : [];
+
+  const isToday =
+    selectedDate && selectedDate.toDateString() === new Date().toDateString();
+  const now = new Date();
+  const currentHour = now.getHours();
+  const currentMinute = now.getMinutes();
+  const futureSlots = filteredSlots.filter((slot) => {
+    if (!isToday) return true;
+    const [slotHour, slotMinute] = slot.available_time.split(":").map(Number);
+    return !(
+      slotHour < currentHour ||
+      (slotHour === currentHour && slotMinute <= currentMinute)
+    );
+  });
   console.log(selectedDate);
   console.log(filteredSlots);
 
@@ -810,6 +849,8 @@ export default function BookAppointmentPage() {
   // Log the result for debugging
   console.log("Selected Department Name:", selectedDepartmentName);
   console.log("Filtered Doctors:", filteredDoctorsData);
+
+  const todayForDOB = new Date().toISOString().split("T")[0];
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -1151,7 +1192,7 @@ export default function BookAppointmentPage() {
                           </div>
                           <div className="space-y-2 pt-3">
                             <Label htmlFor="department">Department</Label>
-                            <Select
+                            {/* <Select
                               value={selectedDepartment}
                               onValueChange={setSelectedDepartment}
                             >
@@ -1172,7 +1213,67 @@ export default function BookAppointmentPage() {
                                   </SelectItem>
                                 ))}
                               </SelectContent>
-                            </Select>
+                            </Select> */}
+                            <br />
+                            <Popover open={open} onOpenChange={setOpen}>
+                              <PopoverTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  role="combobox"
+                                  aria-expanded={open}
+                                  className="w-full justify-between border-brand-blue/30 focus:ring-brand-blue"
+                                >
+                                  {selectedDepartment
+                                    ? DepartmentsData.find(
+                                        (dept) =>
+                                          dept.departmentId ===
+                                          selectedDepartment
+                                      )?.department
+                                    : "Select a department"}
+                                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent
+                                className="w-[var(--radix-popover-trigger-width)] p-0"
+                                align="start"
+                              >
+                                <Command>
+                                  <CommandInput placeholder="Search department..." />
+                                  <CommandList>
+                                    <CommandEmpty>
+                                      No department found.
+                                    </CommandEmpty>
+                                    <CommandGroup>
+                                      {DepartmentsData.map((dept) => (
+                                        <CommandItem
+                                          key={dept.departmentId}
+                                          value={dept.department}
+                                          onSelect={() => {
+                                            setSelectedDepartment(
+                                              selectedDepartment ===
+                                                dept.departmentId
+                                                ? ""
+                                                : dept.departmentId
+                                            );
+                                            setOpen(false);
+                                          }}
+                                        >
+                                          <Check
+                                            className={`mr-2 h-4 w-4 ${
+                                              selectedDepartment ===
+                                              dept.departmentId
+                                                ? "opacity-100"
+                                                : "opacity-0"
+                                            }`}
+                                          />
+                                          {dept.department}
+                                        </CommandItem>
+                                      ))}
+                                    </CommandGroup>
+                                  </CommandList>
+                                </Command>
+                              </PopoverContent>
+                            </Popover>
                           </div>
                           <div className="space-y-2 pt-3">
                             {filteredDoctorsData.length > 0 && (
@@ -1560,6 +1661,7 @@ export default function BookAppointmentPage() {
                             onChange={setPhoneNumber}
                             defaultCountry="AE"
                             international
+                            limitMaxLength={true}
                             countryCallingCodeEditable={false}
                             className="w-full text-gray-900 focus:outline-none"
                           />
@@ -1646,7 +1748,7 @@ export default function BookAppointmentPage() {
                               onValueChange={setSelectedTime}
                               className="grid grid-cols-2 gap-2 mb-4"
                             >
-                              {filteredSlots?.map((time, index) => (
+                              {futureSlots?.map((time, index) => (
                                 <div
                                   key={index}
                                   className="flex items-center space-x-2"
@@ -1903,6 +2005,7 @@ export default function BookAppointmentPage() {
                             className="border-brand-blue/30 focus:ring-brand-blue"
                             value={dob}
                             onChange={(e) => setDob(e.target.value)}
+                            max={todayForDOB}
                           />
                         </div>
                         {/* <div className="space-y-2">
@@ -2011,7 +2114,7 @@ export default function BookAppointmentPage() {
                     </div>
                     <div className="space-y-2 pt-3">
                       <Label htmlFor="payment">Select Payment Method</Label>
-                      <Select
+                      {/* <Select
                         value={selectedPaymentMethod}
                         onValueChange={setselectedPaymentMethod}
                       >
@@ -2025,31 +2128,161 @@ export default function BookAppointmentPage() {
                           <SelectItem value="self">Cash</SelectItem>
                           <SelectItem value="bycard">Card</SelectItem>
                         </SelectContent>
-                      </Select>
+                      </Select> */}
+                      <div className=" flex justify-center text-center items-center">
+                        <Button
+                          onClick={() => setselectedPaymentMethod("self")}
+                          className={`w-[200px] h-[60px] flex items-center justify-center space-x-2 p-3 border rounded-lg transition-colors ${
+                            selectedPaymentMethod === "self"
+                              ? "bg-brand-blue text-white border-brand-blue shadow-sm"
+                              : "bg-white text-brand-blue hover:text-white"
+                          }`}
+                        >
+                          <Image
+                            src={Cash_icon}
+                            alt="Cash"
+                            width={20}
+                            height={20}
+                            style={{
+                              objectFit: "contain",
+                            }}
+                          />
+                          Cash
+                        </Button>
+                        {/* <Button
+                          onClick={() => setselectedPaymentMethod("bycard")}
+                          className={`w-[200px] h-[60px] ms-6 flex items-center justify-center space-x-2 p-3 border rounded-lg transition-colors ${
+                            selectedPaymentMethod === "bycard"
+                              ? "bg-brand-blue text-white border-brand-blue shadow-sm"
+                              : "bg-white text-brand-blue hover:text-white"
+                          }`}
+                        >
+                          <Image
+                            src={Tabby_icon}
+                            alt="Tabby"
+                            width={20}
+                            height={20}
+                            style={{
+                              objectFit: "contain",
+                            }}
+                          />
+                          Tabby
+                        </Button>
+
+                        <Button
+                          onClick={() => setselectedPaymentMethod("strapi")}
+                          className={`w-[200px] h-[60px] ms-6 flex items-center justify-center space-x-2 p-3 border rounded-lg transition-colors ${
+                            selectedPaymentMethod === "strapi"
+                              ? "bg-brand-blue text-white border-brand-blue shadow-sm"
+                              : "bg-white text-brand-blue hover:text-white"
+                          }`}
+                        >
+                          <Image
+                            src={Stripe_icon}
+                            alt="Tabby"
+                            width={20}
+                            height={20}
+                            style={{
+                              objectFit: "contain",
+                            }}
+                          />
+                          Stripe
+                        </Button> */}
+                      </div>
+                      {/* <div className="space-y-2 pt-3">
+                        <RadioGroup
+                          value={selectedPaymentMethod}
+                          onValueChange={setselectedPaymentMethod}
+                          className="flex flex-col space-y-2"
+                        >
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem
+                              value="self"
+                              id="payment-cash"
+                              className="text-brand-blue"
+                            />
+                            <Label
+                              htmlFor="payment-cash"
+                              className="cursor-pointer flex items-center"
+                            >
+                              <Image
+                                src={Cash_icon}
+                                alt="Close Icon"
+                                width={20}
+                                height={20}
+                                style={{
+                                  objectFit: "contain",
+                                  marginRight: "10px",
+                                }}
+                              />{" "}
+                              Cash
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem
+                              value="bycard"
+                              id="payment-card"
+                              className="text-brand-blue"
+                            />
+                            <Label
+                              htmlFor="payment-card"
+                              className="cursor-pointer flex items-center"
+                            >
+                              <Image
+                                src={Tabby_icon}
+                                alt="Close Icon"
+                                width={20}
+                                height={20}
+                                style={{
+                                  objectFit: "contain",
+                                  marginRight: "10px",
+                                }}
+                              />{" "}
+                              Tabby
+                            </Label>
+                          </div>
+                        </RadioGroup>
+                      </div> */}
                     </div>
                     <div className="border rounded-md p-4 bg-muted/50">
                       <h3 className="font-medium mb-4 text-brand-blue">
                         Appointment Summary
                       </h3>
                       <div className="space-y-3">
-                        <div className="flex justify-between border-b pb-2">
-                          <span className="text-muted-foreground">
-                            Department:
-                          </span>
-                          <span className="font-medium">
-                            {DepartmentsData.find(
-                              (d) => d.departmentId === selectedDepartment
-                            )?.department || "Not selected"}
-                          </span>
-                        </div>
-                        <div className="flex justify-between border-b pb-2">
-                          <span className="text-muted-foreground">Doctor:</span>
-                          <span className="font-medium">
-                            {DoctorssData.find(
-                              (d) => d.license === selectedDoctor
-                            )?.doctor || "Not selected"}
-                          </span>
-                        </div>
+                        {selectedPackage ? (
+                          <div className="flex justify-between border-b pb-2">
+                            <span className="text-muted-foreground">
+                              Package Name:
+                            </span>
+                            <span className="font-medium">
+                              {selectedPackage?.packageName}
+                            </span>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex justify-between border-b pb-2">
+                              <span className="text-muted-foreground">
+                                Department:
+                              </span>
+                              <span className="font-medium">
+                                {DepartmentsData.find(
+                                  (d) => d.departmentId === selectedDepartment
+                                )?.department || "Not selected"}
+                              </span>
+                            </div>
+                            <div className="flex justify-between border-b pb-2">
+                              <span className="text-muted-foreground">
+                                Doctor:
+                              </span>
+                              <span className="font-medium">
+                                {DoctorssData.find(
+                                  (d) => d.license === selectedDoctor
+                                )?.doctor || "Not selected"}
+                              </span>
+                            </div>
+                          </>
+                        )}
+
                         <div className="flex justify-between border-b pb-2">
                           <span className="text-muted-foreground">Date:</span>
                           <span className="font-medium">
@@ -2077,6 +2310,17 @@ export default function BookAppointmentPage() {
                               : "Not selected"}
                           </span>
                         </div>
+                        {selectedPackage && (
+                          <div className="flex justify-between border-b pb-2">
+                            <span className="text-muted-foreground">
+                              Price:
+                            </span>
+                            <span className="font-medium">
+                              AED {selectedPackage?.packagePrice}
+                            </span>
+                          </div>
+                        )}
+
                         {/* <div className="flex justify-between font-bold text-lg pt-2">
                           <span>Total:</span>
                           <span className="text-brand-blue">
