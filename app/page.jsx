@@ -112,7 +112,7 @@ export default function Home() {
                   Schedule a visit with our specialists in just a few clicks
                 </p>
               </div>
-              {/* <div className="w-full max-w-md space-y-4 mt-4">
+              <div className="w-full max-w-md space-y-4 mt-4">
                 <div className="p-6 rounded-xl bg-white shadow-lg border border-brand-blue/20 backdrop-blur-sm">
                   <div className="grid grid-cols-1 gap-4">
                     <Link
@@ -147,7 +147,7 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
-              </div> */}
+              </div>
             </div>
           </div>
         </div>

@@ -39,7 +39,22 @@ export function HeroSection() {
       ),
       description:
         "We Harness the power of AI for faster and more accurate diagnoses - giving you the care you deserve sooner",
-      buttons: [],
+      buttons: [
+        {
+          text: "Book a Consultation",
+          href: "/appointments/book",
+          className: "bg-brand-red hover:bg-brand-red/90 text-white",
+          ariaLabel: "Book a Consultation services",
+        },
+        {
+          text: "Book a Health Package",
+          href: "/appointments/book",
+          variant: "outline",
+          className:
+            "border-brand-blue text-brand-blue hover:bg-brand-blue/10 hover:text-white",
+          ariaLabel: "Book a Health Package",
+        },
+      ],
     },
     {
       src: heroImage1,
@@ -56,8 +71,14 @@ export function HeroSection() {
         "Starting from just AED 199 — book your health checks designed to detect risks early with AI diagnostics, your health is in smart hands.",
       buttons: [
         {
+          text: "Book a Consultation",
+          href: "/appointments/book",
+          className: "bg-brand-red hover:bg-brand-red/90 text-white",
+          ariaLabel: "Book a Consultation services",
+        },
+        {
           text: "Book a Health Package",
-          href: "/",
+          href: "/appointments/book",
           variant: "outline",
           className:
             "border-brand-blue text-brand-blue hover:bg-brand-blue/10 hover:text-white",
@@ -81,25 +102,17 @@ export function HeroSection() {
       buttons: [
         {
           text: "Book a Consultation",
-          href: "/",
+          href: "/appointments/book",
           className: "bg-brand-red hover:bg-brand-red/90 text-white",
           ariaLabel: "Book a Consultation services",
         },
         {
-          text: "Telemedicine",
-          href: "/",
+          text: "Book a Health Package",
+          href: "/appointments/book",
           variant: "outline",
           className:
             "border-brand-blue text-brand-blue hover:bg-brand-blue/10 hover:text-white",
-          ariaLabel: "Telemedicine",
-        },
-        {
-          text: "At Home",
-          href: "/",
-          variant: "outline",
-          className:
-            "border-brand-blue text-brand-blue hover:bg-brand-blue/10 hover:text-white",
-          ariaLabel: "At Home",
+          ariaLabel: "Book a Health Package",
         },
       ],
     },
@@ -117,12 +130,18 @@ export function HeroSection() {
         "Smart Care Polyclinic offers comprehensive healthcare services and packages with cutting edge technology with compassion in the heart of Dubai. ",
       buttons: [
         {
-          text: "Our Services",
-          href: "/",
+          text: "Book a Consultation",
+          href: "/appointments/book",
+          className: "bg-brand-red hover:bg-brand-red/90 text-white",
+          ariaLabel: "Book a Consultation services",
+        },
+        {
+          text: "Book a Health Package",
+          href: "/appointments/book",
           variant: "outline",
           className:
             "border-brand-blue text-brand-blue hover:bg-brand-blue/10 hover:text-white",
-          ariaLabel: "Our Services",
+          ariaLabel: "Book a Health Package",
         },
       ],
     },
@@ -154,7 +173,7 @@ export function HeroSection() {
                         {slide.description}
                       </p>
                     </div>
-                    {/* <div className="flex flex-col gap-2 md:flex-row">
+                    <div className="flex flex-col gap-2 md:flex-row">
                       {slide.buttons.map((button, btnIndex) => (
                         <Link key={btnIndex} href={button.href}>
                           <Button
@@ -167,7 +186,7 @@ export function HeroSection() {
                           </Button>
                         </Link>
                       ))}
-                    </div> */}
+                    </div>
                   </div>
                 </div>
               </div>
