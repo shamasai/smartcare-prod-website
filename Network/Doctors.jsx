@@ -113,7 +113,7 @@ export const GetOrderByUserId = async (id) => {
 
 export const GetServicePackages = async () => {
   try {
-    const response = await fetch(`${Base_url}/v1/service-packages`, {
+    const response = await fetch(`${Base_url}/v1/clinicsoft/packages`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

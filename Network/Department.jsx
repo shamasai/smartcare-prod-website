@@ -71,7 +71,7 @@ export const GetDepartmentsNews = async (id) => {
 
 export const GetServicePackages = async () => {
   try {
-    const response = await fetch(`${Base_url}/v1/service-packages`, {
+    const response = await fetch(`${Base_url}/v1/clinicsoft/packages`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -86,7 +86,7 @@ export const GetServicePackages = async () => {
 
 export const GetServicePackagesById = async (Id) => {
   try {
-    const response = await fetch(`${Base_url}/v1/service-packages/${Id}`, {
+    const response = await fetch(`${Base_url}/v1/clinicsoft/packages/${Id}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

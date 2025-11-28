@@ -224,6 +224,7 @@ export default function BookAppointmentPage() {
 
   const fetchPackages = async () => {
     const response = await GetServicePackages();
+    
     setServicePackagesData(response?.data?.packages);
   };
   const fetchLabPackages = async () => {
