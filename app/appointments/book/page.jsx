@@ -224,7 +224,7 @@ export default function BookAppointmentPage() {
 
   const fetchPackages = async () => {
     const response = await GetServicePackages();
-    
+
     setServicePackagesData(response?.data?.packages);
   };
   const fetchLabPackages = async () => {
@@ -1267,7 +1267,10 @@ export default function BookAppointmentPage() {
                                                 : "opacity-0"
                                             }`}
                                           />
+                                          {/* {dept.department}(AED {dept.price}) */}
                                           {dept.department}
+                                          {dept.price > 0 &&
+                                            ` (AED ${dept.price})`}
                                         </CommandItem>
                                       ))}
                                     </CommandGroup>
@@ -2279,6 +2282,17 @@ export default function BookAppointmentPage() {
                                 {DoctorssData.find(
                                   (d) => d.license === selectedDoctor
                                 )?.doctor || "Not selected"}
+                              </span>
+                            </div>
+
+                            <div className="flex justify-between border-b pb-2">
+                              <span className="text-muted-foreground">
+                                price:
+                              </span>
+                              <span className="font-medium">AED {" "}
+                                {DepartmentsData.find(
+                                  (d) => d.departmentId === selectedDepartment
+                                )?.price || ""}
                               </span>
                             </div>
                           </>
