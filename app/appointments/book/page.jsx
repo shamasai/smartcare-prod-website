@@ -2287,7 +2287,7 @@ export default function BookAppointmentPage() {
 
                             <div className="flex justify-between border-b pb-2">
                               <span className="text-muted-foreground">
-                                price:
+                                Price:
                               </span>
                               <span className="font-medium">AED {" "}
                                 {DepartmentsData.find(
