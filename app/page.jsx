@@ -30,6 +30,8 @@ import { GetDoctors } from "../Network/Doctors";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
+import blogOne from "../public/smartcare_blog1.jpg";
+import ArrowLeft from "../public/ArrowLeft.png";
 export default function Home() {
   const [doctorsData, setDoctorsData] = useState([]);
   const [departmentsData, setDepartmentsData] = useState();
@@ -387,6 +389,138 @@ export default function Home() {
                 </p>
               </CardContent>
             </Card>
+          </div>
+        </div>
+      </section>
+
+      <section className="w-full pb-[60px] md:pb-[100px] bg-white pt-[60px] md:pt-[100px]">
+        <div className="container px-4 md:px-6">
+          <div className="flex flex-col items-center justify-center space-y-4 text-center">
+            <div className="space-y-2">
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
+                Blogs
+              </h2>
+            </div>
+          </div>
+          <div className="container mx-auto">
+            <div className="mt-[60px] flex flex-col md:flex-row">
+              <div
+                className="w-full md:w-[66%] h-auto md:h-[555px] p-[24px] rounded-[12px]"
+                style={{
+                  border: " 1px solid #00000024",
+                  boxShadow: "0px 0px 0px 1px #0c002014",
+                }}
+              >
+                <div className="relative h-[200px] md:h-[365px] w-full rounded-[6px] overflow-hidden">
+                  <Image
+                    src={blogOne}
+                    alt="New image"
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+
+                <div className="mt-[18px] flex justify-between items-center">
+                  <div>
+                    <span className="text-[16px] font-[500] leading-[100%] text-[#EC5C35]">
+                      Latest
+                    </span>
+                    <h2 className="mt-[10px] text-[28px] font-[600] leading-[110%] text-[#292219]">
+                      Can AI Really Diagnose Me?
+                    </h2>
+                    <p className="mt-[10px] text-[16px] font-[400] leading-[120%] text-[#292219]">
+                      Target Keywords: AI clinic Dubai / Smart Care Polyclinic
+                      Deira,
+                    </p>
+                    {/* <p className="mt-[10px] text-[14px] font-[400] leading-[100%] text-[#94908C]">
+                      May 28, 2025
+                    </p> */}
+                  </div>
+
+                  <Link href="/blogs/blog_one">
+                    <div className="relative w-[32px] h-[32px]">
+                      <Image
+                        src={ArrowLeft}
+                        alt="New image"
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                  </Link>
+                </div>
+              </div>
+
+              <div
+                className="h-auto md:h-[555px] w-full md:w-[34%] rounded-[12px] p-[24px] mt-10 md:mt-0 md:ms-[20px]"
+                style={{
+                  border: "1px solid #00000024",
+                  boxShadow: "0px 0px 0px 1px #0c002014",
+                }}
+              >
+                <span className="text-[16px] font-[500] leading-[100%] text-[#EC5C35]">
+                  Previous
+                </span>
+
+                <div className="mt-[16px]">
+                  <Link href="/blogs/blog_two">
+                    <h3 className="font-[600] text-[20px] leading-[100%] text-[#292219]">
+                      Why Am I So Tired?
+                    </h3>
+                    <p className="newText font-[400] text-[16px] leading-[120%] text-[#292219] mt-[12px]">
+                      Target Keywords: Fatigue treatment Dubai, Blood tests
+                      Deira....
+                    </p>
+                    {/* <p className="font-[400] text-[14px] leading-[100%] text-[#94908C] mt-[12px]">
+                      May 14, 2025
+                    </p> */}
+                  </Link>
+                </div>
+                <hr className="my-[28px]" />
+                <div>
+                  <Link href="/blogs/blog_three">
+                    <h3 className="font-[600] text-[20px] leading-[100%] text-[#292219]">
+                      Is It a Cold, the Flu
+                    </h3>
+                    <p className="newText font-[400] text-[16px] leading-[120%] text-[#292219] mt-[12px]">
+                      Target Keywords: GP doctor Deira, flu treatment Dubai...
+                    </p>
+                    {/* <p className="font-[400] text-[14px] leading-[100%] text-[#94908C] mt-[12px]">
+                      May 8, 2025
+                    </p> */}
+                  </Link>
+                </div>
+                <hr className="my-[28px]" />
+                <div>
+                  <Link href="/blogs/blog_four">
+                    <h3 className="font-[600] text-[20px] leading-[100%] text-[#292219]">
+                      Vitamin D Deficiency in Dubai.
+                    </h3>
+                    <p className="newText font-[400] text-[16px] leading-[120%] text-[#292219] mt-[12px]">
+                      Vitamin D Deficiency in Dubai...
+                    </p>
+                    {/* <p className="font-[400] text-[14px] leading-[100%] text-[#94908C] mt-[12px]">
+                      April 30, 2025
+                    </p> */}
+                  </Link>
+                </div>
+                <hr className="my-[28px]" />
+
+                <div>
+                  <Link href="/blogs/blog_five">
+                    <h3 className="font-[600] text-[20px] leading-[100%] text-[#292219]">
+                      Your Skin is Your
+                    </h3>
+                    <p className="newText font-[400] text-[16px] leading-[120%] text-[#292219] mt-[12px]">
+                      We often treat our skin as a separate entity—something to
+                      ...
+                    </p>
+                    {/* <p className="font-[400] text-[14px] leading-[100%] text-[#94908C] mt-[12px]">
+                      April 30, 2025
+                    </p> */}
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
