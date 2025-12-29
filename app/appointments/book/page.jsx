@@ -950,7 +950,7 @@ export default function BookAppointmentPage() {
           </div>
         </div>
       )}
-      <section className="w-full py-12 md:py-24 lg:py-32 relative min-h-[70vh]">
+      {/* <section className="w-full py-12 md:py-24 lg:py-32 relative min-h-[70vh]">
         <Image
           src={bboking_hero}
           alt="Smartcare Polyclinic Background"
@@ -959,7 +959,7 @@ export default function BookAppointmentPage() {
           priority
         />
         <div className="absolute inset-0 bg-black/25"></div>
-      </section>
+      </section> */}
 
       <section className="w-full py-12 md:py-24 lg:py-32 md:px-12 bg-white">
         <div className="container px-4 md:px-6">

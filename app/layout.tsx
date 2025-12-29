@@ -105,7 +105,7 @@ export default function RootLayout({
             <Footer />
           </div>
           {/* Zoho SalesIQ Scripts */}
-          <Script id="zoho-salesiq-init" strategy="afterInteractive">
+          {/* <Script id="zoho-salesiq-init" strategy="afterInteractive">
             {`
               window.$zoho = window.$zoho || {};
               $zoho.salesiq = $zoho.salesiq || { ready: function () {} };
@@ -116,7 +116,7 @@ export default function RootLayout({
             src="https://salesiq.zohopublic.com/widget?wc=siq14bf9e3133b37f6bf0b74b49fbab813cb7d8b5c5108d3e8a0711a04acdb15086"
             defer
           />
-          <div id="zsiqwidget" />
+          <div id="zsiqwidget" /> */}
         </ThemeProvider>
         <StructuredData />
       </body>
