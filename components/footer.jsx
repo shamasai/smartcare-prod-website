@@ -1,5 +1,13 @@
 import Link from "next/link";
-import { Facebook, Twitter, Instagram, Mail, Phone,Linkedin,Tiktok } from "lucide-react";
+import {
+  Facebook,
+  Twitter,
+  Instagram,
+  Mail,
+  Phone,
+  Linkedin,
+  Tiktok,
+} from "lucide-react";
 
 export function Footer() {
   return (
@@ -34,7 +42,7 @@ export function Footer() {
                 <Instagram className="h-5 w-5" />
                 <span className="sr-only">Instagram</span>
               </Link>
-                <Link
+              <Link
                 href="https://www.tiktok.com/@smartcareclinic.ae"
                 className="text-muted-foreground hover:text-foreground"
               >
@@ -82,6 +90,14 @@ export function Footer() {
                   Book Appointment
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/refund"
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  Refund Policy
+                </Link>
+              </li>
             </ul>
           </div>
           <div className="space-y-4">
@@ -111,7 +127,6 @@ export function Footer() {
                   IV Infusion
                 </Link>
               </li>
-            
             </ul>
           </div>
           <div className="space-y-4">
@@ -127,7 +142,8 @@ export function Footer() {
               </li>
               <li>
                 <address className="not-italic">
-                 29 Doha Centre, Al Maktoum Rd, Deira, Dubai, United Arab Emirates
+                  29 Doha Centre, Al Maktoum Rd, Deira, Dubai, United Arab
+                  Emirates
                 </address>
               </li>
             </ul>
@@ -138,7 +154,7 @@ export function Footer() {
             &copy; {new Date().getFullYear()} Smartcare Polyclinic. All rights
             reserved.
           </p>
-           <p className="mt-4">MOH License - 22DBHWV4-220925</p>
+          <p className="mt-4">MOH License - 22DBHWV4-220925</p>
         </div>
       </div>
     </footer>

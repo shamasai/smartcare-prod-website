@@ -175,38 +175,36 @@ export default function Home() {
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 mt-8">
             {departmentsData?.slice(-3)?.map((items, index) => {
               return (
-                <>
-                  <div
-                    key={index}
-                    className="relative overflow-hidden rounded-lg shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
-                  >
-                    <div className="absolute inset-0 bg-white transition-opacity z-10"></div>
-                    <div className="absolute top-0 right-0 p-4">
-                      <div className="rounded-full bg-white p-3 shadow-md">
-                        <Users className="h-8 w-8 text-brand-red" />
-                      </div>
-                    </div>
-                    <div className="bg-white p-6 relative z-20">
-                      <h3 className="text-xl font-bold mb-2 group-hover:text-white transition-colors">
-                        {items?.name}
-                      </h3>
-                      <p className="text-muted-foreground group-hover:text-white transition-colors">
-                        {items?.shortDes?.length > 175
-                          ? `${items.shortDes.slice(0, 175)}...`
-                          : items.shortDes}
-                        {/* {items?.shortDes} */}
-                      </p>
-                      <div className="mt-6 pt-4 border-t border-gray-100 group-hover:border-white/20 transition-colors">
-                        <Link
-                          href={`/departments/${items?.name}`}
-                          className="inline-flex items-center text-brand-blue font-medium group-hover:text-white transition-colors"
-                        >
-                          Learn More <ChevronRight className="ml-1 h-4 w-4" />
-                        </Link>
-                      </div>
+                <div
+                  key={index}
+                  className="relative overflow-hidden rounded-lg shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+                >
+                  <div className="absolute inset-0 bg-white transition-opacity z-10"></div>
+                  <div className="absolute top-0 right-0 p-4">
+                    <div className="rounded-full bg-white p-3 shadow-md">
+                      <Users className="h-8 w-8 text-brand-red" />
                     </div>
                   </div>
-                </>
+                  <div className="bg-white p-6 relative z-20">
+                    <h3 className="text-xl font-bold mb-2 group-hover:text-white transition-colors">
+                      {items?.name}
+                    </h3>
+                    <p className="text-muted-foreground group-hover:text-white transition-colors">
+                      {items?.shortDes?.length > 175
+                        ? `${items.shortDes.slice(0, 175)}...`
+                        : items.shortDes}
+                      {/* {items?.shortDes} */}
+                    </p>
+                    <div className="mt-6 pt-4 border-t border-gray-100 group-hover:border-white/20 transition-colors">
+                      <Link
+                        href={`/departments/${items?.name}`}
+                        className="inline-flex items-center text-brand-blue font-medium group-hover:text-white transition-colors"
+                      >
+                        Learn More <ChevronRight className="ml-1 h-4 w-4" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
               );
             })}
           </div>
