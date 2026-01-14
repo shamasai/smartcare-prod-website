@@ -104,6 +104,21 @@ export default function RootLayout({
             <main className="flex-1">{children}</main>
             <Footer />
           </div>
+
+          <a
+            href="https://wa.me/97143793562" // ← Change to your correct number
+            target="_blank"
+            rel="noopener noreferrer"
+            className="whatsapp-float"
+            aria-label="Chat on WhatsApp"
+          >
+            <img
+              src="https://cdn2.iconfinder.com/data/icons/social-messaging-ui-color-shapes-2-free/128/social-whatsapp-circle-1024.png"
+              alt="WhatsApp"
+              width={60}
+              height={60}
+            />
+          </a>
           {/* Zoho SalesIQ Scripts */}
           {/* <Script id="zoho-salesiq-init" strategy="afterInteractive">
             {`
