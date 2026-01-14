@@ -16,14 +16,14 @@ export default function BlogDetail() {
 
       <div className="my-[60px] md:my-[150px]">
         <p className="text-[24px] leading-[44px]">
-          Target Keywords: GP doctor Deira, flu treatment Dubai, Smart Care
+          {/* Target Keywords: GP doctor Deira, flu treatment Dubai, Smart Care
           Polyclinic appointments. <br /> <br />
           Meta Title: Is It a Cold, the Flu, or Allergies? A Guide by Smart Care
           Polyclinic <br /> <br />
           Meta Description: Woke up sick? Use our symptom guide to tell the
           difference. If you need help, our GP doctors at{" "}
           <b> Smart Care Polyclinic </b>
-          Deira are ready to see you. <br /> <br />
+          Deira are ready to see you. <br /> <br /> */}
           You woke up with a scratchy throat and a stuffed nose. Is it just
           ragweed? Or are you about to be bedridden for a week with the flu?{" "}
           <br /> <br />

@@ -16,13 +16,13 @@ export default function BlogDetail() {
 
       <div className="my-[60px] md:my-[150px]">
         <p className="text-[24px] leading-[44px]">
-          Target Keywords: Fatigue treatment Dubai, Blood tests Deira, Smart
+          {/* Target Keywords: Fatigue treatment Dubai, Blood tests Deira, Smart
           Care Polyclinic doctors. <br /> <br />
           Meta Title: Why Am I So Tired? 5 Medical Reasons (And Where to Get
           Tested in Deira) <br /> <br />
           Meta Description: Sleeping 8 hours but still tired? It might be Anemia
           or Thyroid issues. Visit Smart Care Polyclinic in Deira for a rapid
-          investigation blood test. <br /> <br />
+          investigation blood test. <br /> <br /> */}
           You slept 8 hours. You drank your coffee. And yet, by 2:00 PM, you
           feel like you’re walking through mud. Living in a fast-paced city like
           Dubai, it is easy to dismiss this as "just stress" or burnout. <br />{" "}

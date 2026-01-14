@@ -17,13 +17,13 @@ export default function BlogDetail() {
 
       <div className="my-[60px] md:my-[150px]">
         <p className="text-[24px] leading-[44px]">
-          Target Keywords: AI clinic Dubai / Smart Care Polyclinic Deira,
+          {/* Target Keywords: AI clinic Dubai / Smart Care Polyclinic Deira,
           accurate medical diagnosis. <br /> <br />
           Meta Title: Can AI Really Diagnose Me? The Future of Healthcare at
           Smart Care Polyclinic <br /> <br />
           Meta Description: Is AI safe for medical diagnosis? At Smart Care
           Polyclinic in Deira, we combine advanced AI technology with expert
-          human doctors for 100% accuracy. <br /> <br />
+          human doctors for 100% accuracy. <br /> <br /> */}
           If you’ve ever Googled your symptoms late at night and convinced
           yourself you have a rare tropical disease, you know that technology
           and health don’t always mix well. The internet is full of
