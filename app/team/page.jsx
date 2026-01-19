@@ -72,7 +72,7 @@ export default function Team() {
               src="https://i.pravatar.cc/300?img=5"
               alt="Portrait of Dr Rabiya Zafar"
             /> */}
-             <Image
+            <Image
               src={Dr_Rabiya || "https://i.pravatar.cc/300?img=12"}
               alt="Portrait of Dr Rabiya Zafar"
               width={100}
@@ -93,7 +93,7 @@ export default function Team() {
               src="https://i.pravatar.cc/300?img=13"
               alt="Portrait of Dr Atif Ahmed"
             /> */}
-             <Image
+            <Image
               src={Dr_Atif || "https://i.pravatar.cc/300?img=12"}
               alt="Portrait of Dr Atif Ahmed"
               width={100}
@@ -103,8 +103,10 @@ export default function Team() {
           <h3 className="member-name">Dr Atif Ahmed</h3>
           <p className="member-role">Digital Director</p>
           <p className="member-desc">
-            Provides primary medical care with a compassionate, patient-centered
-            approach.
+            {/* Provides primary medical care with a compassionate, patient-centered
+            approach. */}
+            Leads the clinic’s digital strategy by use of AI/ML to enhance
+            patient care.
           </p>
         </article>
 
@@ -114,7 +116,7 @@ export default function Team() {
               src="https://i.pravatar.cc/300?img=49"
               alt="Portrait of Dr Rasheeda Bhavnagarwala"
             /> */}
-             <Image
+            <Image
               src={Dr_Rasheeda || "https://i.pravatar.cc/300?img=12"}
               alt="Portrait of Dr Rasheeda Bhavnagarwala"
               width={100}
@@ -135,7 +137,7 @@ export default function Team() {
               src="https://i.pravatar.cc/300?img=32"
               alt="Portrait of Dr Sanobar Khan"
             /> */}
-             <Image
+            <Image
               src={Dr_Sanobar || "https://i.pravatar.cc/300?img=12"}
               alt="Portrait of Dr Sanobar Khan"
               width={100}
@@ -171,7 +173,7 @@ export default function Team() {
               src="https://i.pravatar.cc/300?img=3"
               alt="Portrait of Jenny"
             /> */}
-             <Image
+            <Image
               src={Shadab || "https://i.pravatar.cc/300?img=12"}
               alt="Portrait of Shadab"
               width={100}
@@ -224,7 +226,7 @@ export default function Team() {
               src="https://i.pravatar.cc/300?img=20"
               alt="Portrait of Iqra"
             /> */}
-             <Image
+            <Image
               src={Iqra || "https://i.pravatar.cc/300?img=12"}
               alt="Portrait of Iqra"
               width={100}
