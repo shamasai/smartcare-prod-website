@@ -48,7 +48,7 @@ export function HeroSection() {
         },
         {
           text: "Book a Health Package",
-          href: "/appointments/book",
+          href: "/packages/2aee0a47-71ad-4d2e-a12f-599f3f59058d",
           variant: "outline",
           className:
             "border-brand-blue text-brand-blue hover:bg-brand-blue/10 hover:text-white",
@@ -78,7 +78,7 @@ export function HeroSection() {
         },
         {
           text: "Book a Health Package",
-          href: "/appointments/book",
+          href: "/packages/2aee0a47-71ad-4d2e-a12f-599f3f59058d",
           variant: "outline",
           className:
             "border-brand-blue text-brand-blue hover:bg-brand-blue/10 hover:text-white",
@@ -108,7 +108,7 @@ export function HeroSection() {
         },
         {
           text: "Book a Health Package",
-          href: "/appointments/book",
+          href: "/packages/2aee0a47-71ad-4d2e-a12f-599f3f59058d",
           variant: "outline",
           className:
             "border-brand-blue text-brand-blue hover:bg-brand-blue/10 hover:text-white",
@@ -137,7 +137,7 @@ export function HeroSection() {
         },
         {
           text: "Book a Health Package",
-          href: "/appointments/book",
+          href: "/packages/2aee0a47-71ad-4d2e-a12f-599f3f59058d",
           variant: "outline",
           className:
             "border-brand-blue text-brand-blue hover:bg-brand-blue/10 hover:text-white",

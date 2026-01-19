@@ -95,6 +95,9 @@ export function Header() {
                   <Link href="/about" onClick={() => setIsOpen(false)}>
                     About Us
                   </Link>
+                  <Link href="/team" onClick={() => setIsOpen(false)}>
+                    Meet the Team
+                  </Link>
                   <Link href="/departments" onClick={() => setIsOpen(false)}>
                     Departments
                   </Link>
@@ -108,11 +111,11 @@ export function Header() {
                     Packages
                   </Link>
                   <Link
-                  href="/appointments/book"
-                  onClick={() => setIsOpen(false)}
-                >
-                  Book Appointment
-                </Link>
+                    href="/appointments/book"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    Book Appointment
+                  </Link>
                   <Link href="/contact" onClick={() => setIsOpen(false)}>
                     Contact
                   </Link>
@@ -131,7 +134,7 @@ export function Header() {
                     <NavigationMenuLink className={navigationMenuTriggerStyle()}>Home</NavigationMenuLink>
                   </Link>
                 </NavigationMenuItem> */}
-                  <NavigationMenuItem>
+                  {/* <NavigationMenuItem>
                     <Link href="/about" legacyBehavior passHref>
                       <NavigationMenuLink
                         className={navigationMenuTriggerStyle()}
@@ -139,6 +142,22 @@ export function Header() {
                         About Us
                       </NavigationMenuLink>
                     </Link>
+                  </NavigationMenuItem> */}
+
+                  <NavigationMenuItem>
+                    <NavigationMenuTrigger>About</NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <ul className="w-[400px] gap-3 p-4 md:w-[500px]  lg:w-[400px]">
+                        <ListItem
+                          href="/about"
+                          title="About Us"
+                        ></ListItem>
+                        <ListItem
+                          href="/team"
+                          title="Meet the Team"
+                        ></ListItem>
+                      </ul>
+                    </NavigationMenuContent>
                   </NavigationMenuItem>
                   {/* <NavigationMenuItem>
                   <NavigationMenuTrigger>Departments</NavigationMenuTrigger>
@@ -187,34 +206,36 @@ export function Header() {
                   </Link>
                 </NavigationMenuItem> */}
                   {user ? (
-                  <NavigationMenuItem>
-                    <Link href="/appointments/book" legacyBehavior passHref>
-                      <NavigationMenuLink
-                        className={navigationMenuTriggerStyle()}
-                      >
-                        Book Appointment
-                      </NavigationMenuLink>
-                    </Link>
-                  </NavigationMenuItem>
-                ) : (
-                  <>
                     <NavigationMenuItem>
-                      <NavigationMenuTrigger>Appointment</NavigationMenuTrigger>
-                      <NavigationMenuContent>
-                        <ul className="w-[400px] gap-3 p-4 md:w-[500px]  lg:w-[400px]">
-                          <ListItem
-                            href="/appointments/book"
-                            title="Book"
-                          ></ListItem>
-                          <ListItem
-                            href="/appointments/verify"
-                            title="Manage"
-                          ></ListItem>
-                        </ul>
-                      </NavigationMenuContent>
+                      <Link href="/appointments/book" legacyBehavior passHref>
+                        <NavigationMenuLink
+                          className={navigationMenuTriggerStyle()}
+                        >
+                          Book Appointment
+                        </NavigationMenuLink>
+                      </Link>
                     </NavigationMenuItem>
-                  </>
-                )}
+                  ) : (
+                    <>
+                      <NavigationMenuItem>
+                        <NavigationMenuTrigger>
+                          Appointment
+                        </NavigationMenuTrigger>
+                        <NavigationMenuContent>
+                          <ul className="w-[400px] gap-3 p-4 md:w-[500px]  lg:w-[400px]">
+                            <ListItem
+                              href="/appointments/book"
+                              title="Book"
+                            ></ListItem>
+                            <ListItem
+                              href="/appointments/verify"
+                              title="Manage"
+                            ></ListItem>
+                          </ul>
+                        </NavigationMenuContent>
+                      </NavigationMenuItem>
+                    </>
+                  )}
 
                   <NavigationMenuItem>
                     <Link

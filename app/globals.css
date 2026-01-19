@@ -85,9 +85,6 @@
   }
 }
 
-
-
-
 .whatsapp-float {
   position: fixed;
   width: 60px;
@@ -118,4 +115,458 @@
 /* Hide when header menu is open (if you have mobile menu) */
 body.header--menu-open .whatsapp-float {
   display: none !important;
+}
+
+/* -----------------------Packages CSS-------------------- */
+:root {
+  --primary-red: #e30000;
+  --primary-red-hover: #962f2f;
+  --price-bg: #eef6ff;
+  --price-text: #2c7be5;
+  --text-dark: #333;
+  --text-grey: #666;
+  --bg-light: #f8f9fa;
+  --card-radius: 12px;
+  --transition: all 0.3s ease;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+/* body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-light);
+} */
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+.section-title {
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #000;
+  margin-bottom: 40px;
+}
+
+/* FIX: safer min width for small phones */
+.packages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 30px;
+  margin-bottom: 60px;
+}
+
+.card {
+  background: #fff;
+  border-radius: var(--card-radius);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  border: 1px solid #eee;
+  overflow: hidden;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+}
+
+.image-container {
+  width: 100%;
+  background: #ddd;
+  position: relative;
+  overflow: hidden;
+}
+.image-container img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.card:hover .image-container img {
+  transform: scale(1.05);
+}
+
+.price-overlay {
+  position: absolute;
+  bottom: 15px;
+  right: 15px;
+  background: #fff;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 700;
+  color: var(--primary-red);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+}
+
+.health-content {
+  padding: 25px;
+  flex-grow: 1;
+}
+.health-content h3 {
+  margin-top: 0;
+  color: var(--text-dark);
+  font-size: 1.4rem;
+  margin-bottom: 15px;
+}
+
+.feature-list-simple {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  color: var(--text-grey);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.feature-list-simple li::before {
+  content: "•";
+  color: var(--primary-red);
+  font-weight: 700;
+  display: inline-block;
+  width: 1em;
+  margin-left: -1em;
+}
+
+.lab-card {
+  padding: 25px;
+  padding-bottom: 0;
+} /* FIX: replace inline padding */
+
+.lab-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+.lab-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111;
+  margin: 0;
+}
+
+.price-badge {
+  background: var(--price-bg);
+  color: var(--price-text);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.lab-description {
+  font-size: 0.9rem;
+  color: var(--text-grey);
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+.lab-tests-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.test-item {
+  font-size: 0.85rem;
+  color: #444;
+  display: flex;
+  align-items: center;
+}
+.test-item::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--primary-red);
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.book-btn-container {
+  padding: 20px 25px;
+  border-top: 1px solid #eee;
+  background: #fff;
+}
+.book-btn {
+  display: block;
+  width: 100%;
+  background: var(--primary-red);
+  color: #fff;
+  text-align: center;
+  padding: 12px 0;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.3s;
+  border: none;
+  cursor: pointer;
+}
+.book-btn:hover {
+  background: var(--primary-red-hover);
+}
+
+@media (max-width: 768px) {
+  .packages-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Team------------- */
+:root {
+  --bg: #f4f7f9;
+  --surface: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  /* --border: rgba(15, 23, 42, 0.08); */
+
+  --blue-100: #dbeafe;
+  --blue-500: #3b82f6;
+  --indigo-600: #4f46e5;
+  --red-500: #ef4444;
+  --black: #111827;
+
+  --radius: 16px;
+  --shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+  --shadow-hover: 0 16px 40px rgba(0, 0, 0, 0.12);
+
+  --gap: clamp(16px, 2.2vw, 30px);
+  /* --container: 1200px; */
+
+  --card-accent: transparent; /* default, overridden by accent classes */
+  --role-color: var(--muted);
+}
+
+* {
+  box-sizing: border-box;
+}
+/* html,
+body {
+  height: 100%;
+} */
+/* body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  background: var(--bg);
+  color: var(--text);
+  padding: clamp(24px, 3vw, 48px) 16px;
+} */
+
+img {
+  max-width: 100%;
+  display: block;
+}
+a {
+  color: inherit;
+}
+
+/* -----------------------------
+       Layout
+    ------------------------------*/
+.team-section {
+  max-width: var(--container);
+  margin: 100px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: clamp(24px, 3vw, 44px);
+}
+.section-title {
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  line-height: 1.1;
+  margin: 0 0 10px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #243244;
+}
+.section-subtitle {
+  margin: 0 auto;
+  max-width: 60ch;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* One unified, robust grid */
+.team-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(12, 1fr);
+  align-items: stretch;
+}
+
+/* Decorative band behind the CEO card */
+.team-grid::before {
+  content: "";
+  grid-column: 1 / -1;
+  grid-row: 1;
+  height: 200px;
+  align-self: center;
+  background: var(--blue-100);
+  border-radius: 10px;
+  z-index: 0;
+}
+
+/* -----------------------------
+       Cards
+    ------------------------------*/
+.team-card {
+  grid-column: span 4; /* 3 per row on desktop (12/4) */
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px 22px;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  border-bottom: 6px solid var(--card-accent);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+  will-change: transform;
+  min-height: 100%;
+}
+
+.team-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* Featured CEO card */
+.team-card--ceo {
+  grid-column: 3 / 11; /* centered & wider */
+  padding: 36px 28px;
+  border-bottom-color: var(--indigo-600);
+}
+
+/* Make CEO card sit visually above the band */
+.team-card--ceo {
+  grid-row: 1;
+}
+
+/* Profile image */
+.avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  border: 4px solid #fff;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+  margin-bottom: 18px;
+  flex: 0 0 auto;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Text blocks */
+.member-name {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #223042;
+}
+.member-role {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--role-color);
+}
+.member-desc {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 52ch;
+}
+
+/* Optional: keep card bottoms aligned even with varied copy */
+.member-desc {
+  min-height: 3.2em;
+} /* ~2 lines; adjust or remove */
+
+/* -----------------------------
+       Accent Systems
+    ------------------------------*/
+.accent-red {
+  --card-accent: var(--red-500);
+  --role-color: var(--red-500);
+}
+.accent-blue {
+  --card-accent: var(--blue-500);
+  --role-color: var(--blue-500);
+}
+.accent-black {
+  --card-accent: var(--black);
+  --role-color: var(--black);
+}
+
+/* -----------------------------
+       Responsiveness
+    ------------------------------*/
+@media (max-width: 1000px) {
+  .team-section {
+    margin: 60px;
+  }
+  .team-card {
+    grid-column: span 6;
+  } /* 2 per row */
+  .team-card--ceo {
+    grid-column: 2 / 12;
+  }
+}
+
+@media (max-width: 640px) {
+  .team-section {
+    margin: 40px;
+  }
+  .team-grid::before {
+    display: none;
+  }
+  .team-card {
+    grid-column: 1 / -1;
+  } /* 1 per row */
+  .team-card--ceo {
+    grid-column: 1 / -1;
+  }
+  .team-card--ceo {
+    padding: 30px 22px;
+  }
+}
+
+/* Motion safety */
+@media (prefers-reduced-motion: reduce) {
+  .team-card {
+    transition: none;
+  }
+  .team-card:hover {
+    transform: none;
+  }
 }

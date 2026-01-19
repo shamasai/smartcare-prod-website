@@ -1354,7 +1354,7 @@ export default function BookAppointmentPage() {
                             </div>
                           </div>
                         </div>
-                        <div className="flex justify-end">
+                        {/* <div className="flex justify-end">
                           <Button
                             onClick={nextStep}
                             disabled={
@@ -1376,7 +1376,7 @@ export default function BookAppointmentPage() {
                               </>
                             )}
                           </Button>
-                        </div>
+                        </div> */}
                       </div>
                     </CardContent>
                   </Card>
