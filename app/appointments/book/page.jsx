@@ -95,7 +95,7 @@ export default function BookAppointmentPage() {
   const [step, setStep] = useState(1);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedTime, setSelectedTime] = useState(
-    timeParam ? decodeURIComponent(timeParam) : undefined
+    timeParam ? decodeURIComponent(timeParam) : undefined,
   );
   const [selectedDepartment, setSelectedDepartment] = useState();
   const [selectedPaymentMethod, setselectedPaymentMethod] = useState();
@@ -292,7 +292,7 @@ export default function BookAppointmentPage() {
   const filteredDoctors = selectedDepartment ? DoctorssData : [];
 
   const SelectedDepartmentDetail = DepartmentsData?.filter(
-    (item) => String(item.id) === String(selectedDepartment)
+    (item) => String(item.id) === String(selectedDepartment),
   );
 
   // const AddCart = async () => {
@@ -387,7 +387,7 @@ export default function BookAppointmentPage() {
             uid: user?.uid,
             emirate_id: EmtNumber,
           }),
-        }
+        },
       );
       if (!response.ok) {
         throw new Error("Failed to update emergency contact");
@@ -436,14 +436,14 @@ export default function BookAppointmentPage() {
     selectedDepartment && SelectedDepartmentDetail?.[0]?.Doctors
       ? String(
           SelectedDepartmentDetail[0].Doctors.find(
-            (doctor) => String(doctor.id) === String(selectedDoctor)
-          )?.fees || "0"
+            (doctor) => String(doctor.id) === String(selectedDoctor),
+          )?.fees || "0",
         )
       : selectedPackageLocation === "At Home"
-      ? String(selectedPackage?.homePrice ?? "0")
-      : selectedPackageLocation === "In Clinic"
-      ? String(selectedPackage?.clinicPrice ?? "0")
-      : "0";
+        ? String(selectedPackage?.homePrice ?? "0")
+        : selectedPackageLocation === "In Clinic"
+          ? String(selectedPackage?.clinicPrice ?? "0")
+          : "0";
 
   console.log(total_payment);
   const handlePackageConfirmation = async () => {
@@ -597,7 +597,7 @@ export default function BookAppointmentPage() {
         }),
 
         DepartmentName: DepartmentsData.find(
-          (d) => d.departmentId === selectedDepartment
+          (d) => d.departmentId === selectedDepartment,
         )?.department,
         Time:
           format(
@@ -605,9 +605,9 @@ export default function BookAppointmentPage() {
               `1970-01-01T${
                 filteredSlots.find((d) => d.slotId === selectedTime)
                   .available_time
-              }`
+              }`,
             ),
-            "h:mm a"
+            "h:mm a",
           ) || "",
       },
     };
@@ -627,7 +627,7 @@ export default function BookAppointmentPage() {
         DoctorName: DoctorssData.find((d) => d.license === selectedDoctor)
           ?.doctor,
         DepartmentName: DepartmentsData.find(
-          (d) => d.departmentId === selectedDepartment
+          (d) => d.departmentId === selectedDepartment,
         )?.department,
         Time:
           format(
@@ -635,9 +635,9 @@ export default function BookAppointmentPage() {
               `1970-01-01T${
                 filteredSlots.find((d) => d.slotId === selectedTime)
                   .available_time
-              }`
+              }`,
             ),
-            "h:mm a"
+            "h:mm a",
           ) || "",
       },
     };
@@ -670,7 +670,7 @@ export default function BookAppointmentPage() {
             ?.consultationURL,
         }),
         DepartmentName: DepartmentsData.find(
-          (d) => d.departmentId === selectedDepartment
+          (d) => d.departmentId === selectedDepartment,
         )?.department,
         Time:
           format(
@@ -678,9 +678,9 @@ export default function BookAppointmentPage() {
               `1970-01-01T${
                 filteredSlots.find((d) => d.slotId === selectedTime)
                   .available_time
-              }`
+              }`,
             ),
-            "h:mm a"
+            "h:mm a",
           ) || "",
       },
     };
@@ -710,7 +710,7 @@ export default function BookAppointmentPage() {
         DoctorName: DoctorssData.find((d) => d.license === selectedDoctor)
           ?.doctor,
         DepartmentName: DepartmentsData.find(
-          (d) => d.departmentId === selectedDepartment
+          (d) => d.departmentId === selectedDepartment,
         )?.department,
         Time:
           format(
@@ -718,9 +718,9 @@ export default function BookAppointmentPage() {
               `1970-01-01T${
                 filteredSlots.find((d) => d.slotId === selectedTime)
                   .available_time
-              }`
+              }`,
             ),
-            "h:mm a"
+            "h:mm a",
           ) || "",
       },
     };
@@ -759,7 +759,7 @@ export default function BookAppointmentPage() {
       if (selectedPackage) {
         localStorage.setItem(
           "SelectedpackagePrice",
-          selectedPackage?.packagePrice
+          selectedPackage?.packagePrice,
         );
       }
       router.push(`/appointments/confirmation/${orderResponse?.visitId}`);
@@ -817,7 +817,7 @@ export default function BookAppointmentPage() {
       ? DoctorsSlots.find(
           (slot) =>
             slot.available_date.split("T")[0] ===
-            selectedDate.toISOString().split("T")[0]
+            selectedDate.toISOString().split("T")[0],
         )?.availabilityTimes || []
       : [];
 
@@ -839,12 +839,12 @@ export default function BookAppointmentPage() {
 
   // const displayedDepartment=
   const selectedDepartmentName = DepartmentsData.find(
-    (d) => d.departmentId === selectedDepartment
+    (d) => d.departmentId === selectedDepartment,
   )?.department;
 
   // Filter doctors by the selected department name
   const filteredDoctorsData = DoctorssData.filter(
-    (d) => d.doctorDepartment === selectedDepartmentName
+    (d) => d.doctorDepartment === selectedDepartmentName,
   );
 
   // Log the result for debugging
@@ -965,9 +965,11 @@ export default function BookAppointmentPage() {
         <div className="container px-4 md:px-6">
           <div className="bg-[#FDEFEA] md:mx-20 rounded-lg text-[#E3442D] p-[16px] md:p-[32px] font-[600px] text-[16px]">
             <span className="font-bold"> Important Notice </span> <br /> <br />
-            Smart Care Polyclinic does not currently process insurance-based
+            {/* Smart Care Polyclinic does not currently process insurance-based
             appointments. We are working on implementation and it will be
-            available on our platform soon. Thank you for your patience.
+            available on our platform soon. Thank you for your patience. */}
+            Sorry for the inconvenience. We're upgrading our booking system. For
+            quick appointments, book now via WhatsApp chatbot.
           </div>
           <div className="mx-auto max-w-5xl mt-20">
             <div className="mb-8">
@@ -1228,7 +1230,7 @@ export default function BookAppointmentPage() {
                                     ? DepartmentsData.find(
                                         (dept) =>
                                           dept.departmentId ===
-                                          selectedDepartment
+                                          selectedDepartment,
                                       )?.department
                                     : "Select a department"}
                                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -1254,7 +1256,7 @@ export default function BookAppointmentPage() {
                                               selectedDepartment ===
                                                 dept.departmentId
                                                 ? ""
-                                                : dept.departmentId
+                                                : dept.departmentId,
                                             );
                                             setOpen(false);
                                           }}
@@ -1686,7 +1688,7 @@ export default function BookAppointmentPage() {
                               if (date) {
                                 const adjustedDate = new Date(
                                   date.getTime() -
-                                    date.getTimezoneOffset() * 60 * 1000
+                                    date.getTimezoneOffset() * 60 * 1000,
                                 );
                                 setSelectedDate(adjustedDate);
                               } else {
@@ -1697,7 +1699,7 @@ export default function BookAppointmentPage() {
                               const today = new Date().setHours(0, 0, 0, 0); // Start of today
                               const fiveDaysLater = new Date(today);
                               fiveDaysLater.setDate(
-                                fiveDaysLater.getDate() + 4
+                                fiveDaysLater.getDate() + 4,
                               ); // 5 days from today
                               return (
                                 date < new Date(today) ||
@@ -1720,11 +1722,11 @@ export default function BookAppointmentPage() {
                                 new Date(
                                   `1970-01-01T${
                                     filteredSlots.find(
-                                      (d) => d.slotId === selectedTime
+                                      (d) => d.slotId === selectedTime,
                                     ).available_time
-                                  }`
+                                  }`,
                                 ),
-                                "h:mm a"
+                                "h:mm a",
                               )
                             : "Not selected"}
                         </p>
@@ -1769,9 +1771,9 @@ export default function BookAppointmentPage() {
                                     {/* Convert 24-hour time to AM/PM format */}
                                     {format(
                                       new Date(
-                                        `1970-01-01T${time?.available_time}`
+                                        `1970-01-01T${time?.available_time}`,
                                       ),
-                                      "h:mm a"
+                                      "h:mm a",
                                     )}
                                   </Label>
                                 </div>
@@ -2270,7 +2272,7 @@ export default function BookAppointmentPage() {
                               </span>
                               <span className="font-medium">
                                 {DepartmentsData.find(
-                                  (d) => d.departmentId === selectedDepartment
+                                  (d) => d.departmentId === selectedDepartment,
                                 )?.department || "Not selected"}
                               </span>
                             </div>
@@ -2280,7 +2282,7 @@ export default function BookAppointmentPage() {
                               </span>
                               <span className="font-medium">
                                 {DoctorssData.find(
-                                  (d) => d.license === selectedDoctor
+                                  (d) => d.license === selectedDoctor,
                                 )?.doctor || "Not selected"}
                               </span>
                             </div>
@@ -2289,9 +2291,10 @@ export default function BookAppointmentPage() {
                               <span className="text-muted-foreground">
                                 Price:
                               </span>
-                              <span className="font-medium">AED {" "}
+                              <span className="font-medium">
+                                AED{" "}
                                 {DepartmentsData.find(
-                                  (d) => d.departmentId === selectedDepartment
+                                  (d) => d.departmentId === selectedDepartment,
                                 )?.price || ""}
                               </span>
                             </div>
@@ -2310,17 +2313,17 @@ export default function BookAppointmentPage() {
                           <span className="text-muted-foreground">Time:</span>
                           <span className="font-medium">
                             {filteredSlots.find(
-                              (d) => d.slotId === selectedTime
+                              (d) => d.slotId === selectedTime,
                             )?.available_time
                               ? format(
                                   new Date(
                                     `1970-01-01T${
                                       filteredSlots.find(
-                                        (d) => d.slotId === selectedTime
+                                        (d) => d.slotId === selectedTime,
                                       ).available_time
-                                    }`
+                                    }`,
                                   ),
-                                  "h:mm a"
+                                  "h:mm a",
                                 )
                               : "Not selected"}
                           </span>
