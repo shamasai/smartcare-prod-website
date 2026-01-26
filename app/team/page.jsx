@@ -3,7 +3,7 @@ import Image from "next/image";
 import jennyImage from "../../public/Team/jenny.jpeg";
 import mySelf from "../../public/Team/my_self.jpeg";
 import Dr_Amani from "../../public/Team/Dr_amani.jpeg";
-import Dr_Atif from "../../public/Team/Dr_atif.jpeg";
+import Dr_Atif from "../../public/Team/Dr_atif_new.jpeg";
 import Dr_Rabiya from "../../public/Team/Dr_Rabiya.jpeg";
 import Dr_Rasheeda from "../../public/Team/Dr_rasheeda.jpeg";
 import Dr_Sanobar from "../../public/Team/Dr_sanobar.jpeg";
@@ -100,7 +100,7 @@ export default function Team() {
               height={100}
             />
           </div>
-          <h3 className="member-name">Dr Atif Ahmed</h3>
+          <h3 className="member-name">Dr Atif Ahmad</h3>
           <p className="member-role">Digital Director</p>
           <p className="member-desc">
             {/* Provides primary medical care with a compassionate, patient-centered
@@ -188,7 +188,7 @@ export default function Team() {
           </p>
         </article>
 
-        {/* <article className="team-card accent-black">
+        <article className="team-card accent-black">
           <div className="avatar">
             <img
               src="https://i.pravatar.cc/300?img=7"
@@ -201,7 +201,7 @@ export default function Team() {
             Welcomes patients and helps manage appointments so your visit starts
             stress-free.
           </p>
-        </article> */}
+        </article>
 
         <article className="team-card accent-blue">
           <div className="avatar">
@@ -239,6 +239,27 @@ export default function Team() {
             Assists with enquiries and scheduling, keeping your experience
             smooth and efficient.
           </p>
+        </article>
+
+          <article className="team-card accent-blue">
+          <div className="avatar">
+            {/* <img
+              src="https://i.pravatar.cc/300?img=20"
+              alt="Portrait of Iqra"
+            /> */}
+            <Image
+              src={Dr_Amani || "https://i.pravatar.cc/300?img=12"}
+              alt="Portrait of Dr Ammani"
+              width={100}
+              height={100}
+            />
+          </div>
+          <h3 className="member-name">Dr Ammani</h3>
+          {/* <p className="member-role">Front Desk</p>
+          <p className="member-desc">
+            Assists with enquiries and scheduling, keeping your experience
+            smooth and efficient.
+          </p> */}
         </article>
       </div>
     </section>

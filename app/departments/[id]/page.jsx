@@ -13,18 +13,20 @@ import {
 } from "@/components/ui/accordion";
 import { HeartPulse, CheckCircle2 } from "lucide-react";
 import { GetDepartmentsByName, GetDepartmentsNews } from "@/Network/Department";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 
-export default function DepartmentPage({ params }) {
+export default function DepartmentPage() {
+  const params = useParams();
   const router = useRouter();
   const [departmentsDetail, setDepartmentsDetail] = useState();
   const [DepartmentNews, setDepartmentNews] = useState();
   const { id } = params;
 
+  console.log("Raw params.id from URL:", id);
+  console.log("Decoded name:", decodeURIComponent(id || ""));
   const fetchDetparmentDetail = async () => {
     const Name = id ? decodeURIComponent(id) : "";
     console.log(Name);
-    // Encode the Name parameter to handle special characters like &
     const encodedName = encodeURIComponent(Name);
     const response = await GetDepartmentsByName(encodedName);
     setDepartmentsDetail(response?.data);
