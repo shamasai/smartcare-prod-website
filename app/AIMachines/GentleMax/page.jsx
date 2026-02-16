@@ -1,0 +1,166 @@
+export default function SmartAiPage() {
+  return (
+    <>
+      <div className="px-4 sm:px-6 lg:px-8 py-10 mt-[7vh] mx-[3vw]">
+        {/* Hero Section */}
+        <div className="flex flex-wrap -mx-4 lg:-mx-6 mb-12 lg:mb-16">
+          <div className="w-full lg:w-1/2 lg:pr-10 xl:pr-16 mb-8 lg:mb-0">
+            <h1 className="hero-title text-4xl md:text-5xl font-bold mb-6">
+              Candela GentleMax Pro
+            </h1>
+            <p className="hero-desc text-lg text-gray-600 leading-relaxed">
+              Discover the gold standard in laser technology. We proudly use the
+              <strong>state-of-the-art 2025 latest model</strong>, sourced
+              directly from the original distributor to guarantee authenticity
+              and safety. This dual-wavelength system combines power and speed
+              to deliver permanent hair reduction and skin treatments for all
+              skin types with unmatched comfort and precision.
+            </p>
+          </div>
+
+          <div className="w-full lg:w-1/2">
+            <div className="main-machine-placeholder bg-gray-100 h-80 md:h-96 lg:h-[400px] flex items-center justify-center text-gray-400 font-semibold text-xl rounded-xl">
+              Candela GentleMax Pro (2025)
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap -mx-4 lg:-mx-6">
+          {/* Left Sidebar - Key Benefits */}
+          <div className="w-full lg:w-1/3 lg:pr-10 xl:pr-12 mb-10 lg:mb-0 benefits-section">
+            <h3 className="text-2xl font-bold mb-6">Key Benefits</h3>
+            <ul class="benefits-list">
+              <li>
+                <i class="fa-solid fa-wand-magic"></i> Permanent Hair Reduction
+              </li>
+              <li>
+                <i class="fa-solid fa-hand-dots"></i> Pigmentation Removal
+              </li>
+              <li>
+                <i class="fa-solid fa-heart-pulse"></i> Spider Vein Therapy
+              </li>
+              <li>
+                <i class="fa-solid fa-certificate"></i> Authentic 2025
+                Technology
+              </li>
+              <li>
+                <i class="fa-solid fa-snowflake"></i> DCD™ Cooling for Comfort
+              </li>
+              <li>
+                <i class="fa-solid fa-users"></i> Safe for All Skin Types
+              </li>
+            </ul>
+            <button class="btn-book bg-[#7b4ea3] hover:bg-[#643b87]">
+              Book Your RF Session
+            </button>
+          </div>
+
+          {/* Right Content - How It Works + Technology */}
+          <div className="w-full lg:w-2/3 lg:pl-10 xl:pl-12">
+            {/* How It Works */}
+            <div className="mb-12">
+              <h3 className="how-it-works-title text-2xl font-bold mb-8">
+                How It Works
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+                <div>
+                  <div className="step-circle mx-auto w-32 h-32 md:w-36 md:h-36 border-2 border-[#7b4ea3] rounded-full flex flex-col items-center justify-center relative p-3">
+                    <span className="step-number absolute -top-3 bg-[#7b4ea3] text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold">
+                      1
+                    </span>
+                    <div className="step-heading text-sm font-bold leading-tight">
+                      Precision
+                      <br />
+                      Entry
+                    </div>
+                    <div className="step-subtext text-xs text-gray-600 mt-1 leading-tight">
+                      Microneedles
+                      <br />
+                      create channels
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="step-circle mx-auto w-32 h-32 md:w-36 md:h-36 border-2 border-[#7b4ea3] rounded-full flex flex-col items-center justify-center relative p-3">
+                    <span className="step-number absolute -top-3 bg-[#7b4ea3] text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold">
+                      2
+                    </span>
+                    <div className="step-heading text-sm font-bold">
+                      Thermal
+                      <br />
+                      Energy
+                    </div>
+                    <div className="step-subtext text-xs text-gray-600 mt-1 leading-tight">
+                      RF heat
+                      <br />
+                      boosts collagen
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="step-circle mx-auto w-32 h-32 md:w-36 md:h-36 border-2 border-[#7b4ea3] rounded-full flex flex-col items-center justify-center relative p-3">
+                    <span className="step-number absolute -top-3 bg-[#7b4ea3] text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold">
+                      3
+                    </span>
+                    <div className="step-heading text-sm font-bold leading-tight">
+                      Tighten &<br />
+                      Remodel
+                    </div>
+                    <div className="step-subtext text-xs text-gray-600 mt-1 leading-tight">
+                      Skin heals
+                      <br />
+                      firmer & smooth
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Our Technology Section */}
+            <div className="tech-container bg-gray-50 rounded-xl p-8 md:p-10">
+              <h3 className="tech-title text-2xl font-bold mb-10">
+                Our Technology
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
+                <div className="tech-item">
+                  <div className="tech-img-placeholder w-24 h-36 bg-gray-300 mx-auto mb-5 flex items-center justify-center text-gray-600 text-xs rounded">
+                    Candela
+                  </div>
+                  <div className="tech-name text-sm font-bold leading-tight">
+                    Candela
+                    <br />
+                    GentleMax Pro
+                  </div>
+                </div>
+
+                <div className="tech-item">
+                  <div className="tech-img-placeholder w-24 h-36 bg-gray-300 mx-auto mb-5 flex items-center justify-center text-gray-600 text-xs rounded">
+                    RF Microneedle
+                  </div>
+                  <div className="tech-name text-sm font-bold leading-tight">
+                    Fractional RF
+                    <br />
+                    Microneedling
+                  </div>
+                </div>
+
+                <div className="tech-item">
+                  <div className="tech-img-placeholder w-24 h-36 bg-gray-300 mx-auto mb-5 flex items-center justify-center text-gray-600 text-xs rounded">
+                    Hydrafacial
+                  </div>
+                  <div className="tech-name text-sm font-bold leading-tight">
+                    Smart AI
+                    <br />
+                    Hydrafacial
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

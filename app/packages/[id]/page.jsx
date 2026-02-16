@@ -78,7 +78,7 @@ export default function ServicePackageDetail({ params }) {
           <div className="card">
             <div className="image-container">
               <Image src={healthPackageTwo} alt="Smart Total Health package" />
-              <div className="price-overlay">249 AED</div>
+              <div className="price-overlay">299 AED</div>
             </div>
             <div className="health-content">
               <h3>Smart Total Health</h3>
@@ -141,7 +141,7 @@ export default function ServicePackageDetail({ params }) {
           <div className="card lab-card">
             <div className="lab-card-header">
               <h3 className="lab-title">Fatigue Panel</h3>
-              <span className="price-badge">100 AED</span>
+              <span className="price-badge">299 AED</span>
             </div>
             <p className="lab-description">
               Identify nutritional and metabolic causes of chronic tiredness and
@@ -172,7 +172,7 @@ export default function ServicePackageDetail({ params }) {
           <div className="card lab-card">
             <div className="lab-card-header">
               <h3 className="lab-title">Diabetic Panel</h3>
-              <span className="price-badge">100 AED</span>
+              <span className="price-badge">99 AED</span>
             </div>
             <p className="lab-description">
               Assess blood sugar regulation and monitor diabetes risk factors
@@ -201,7 +201,7 @@ export default function ServicePackageDetail({ params }) {
           <div className="card lab-card">
             <div className="lab-card-header">
               <h3 className="lab-title">Hair Loss Panel</h3>
-              <span className="price-badge">100 AED</span>
+              <span className="price-badge">369 AED</span>
             </div>
             <p className="lab-description">
               Investigate deficiencies and hormonal imbalances affecting hair
@@ -231,7 +231,7 @@ export default function ServicePackageDetail({ params }) {
           <div className="card lab-card">
             <div className="lab-card-header">
               <h3 className="lab-title">Well Man Panel</h3>
-              <span className="price-badge">100 AED</span>
+              <span className="price-badge">399 AED</span>
             </div>
             <p className="lab-description">
               Comprehensive health assessment tailored for men's general
@@ -261,7 +261,7 @@ export default function ServicePackageDetail({ params }) {
           <div className="card lab-card">
             <div className="lab-card-header">
               <h3 className="lab-title">Well Woman Panel</h3>
-              <span className="price-badge">100 AED</span>
+              <span className="price-badge">699 AED</span>
             </div>
             <p className="lab-description">
               Comprehensive health assessment tailored for women's specific
@@ -291,7 +291,7 @@ export default function ServicePackageDetail({ params }) {
           <div className="card lab-card">
             <div className="lab-card-header">
               <h3 className="lab-title">Essential Vitamins</h3>
-              <span className="price-badge">100 AED</span>
+              <span className="price-badge">129 AED</span>
             </div>
             <p className="lab-description">
               Check levels of key vitamins vital for immunity and energy.
@@ -317,7 +317,7 @@ export default function ServicePackageDetail({ params }) {
           <div className="card lab-card">
             <div className="lab-card-header">
               <h3 className="lab-title">Obstetrics Panel</h3>
-              <span className="price-badge">100 AED</span>
+              <span className="price-badge">349 AED</span>
             </div>
             <p className="lab-description">
               Essential screening to monitor maternal and fetal health during
@@ -347,7 +347,7 @@ export default function ServicePackageDetail({ params }) {
           <div className="card lab-card">
             <div className="lab-card-header">
               <h3 className="lab-title">Stress Burnout</h3>
-              <span className="price-badge">100 AED</span>
+              <span className="price-badge">249 AED</span>
             </div>
             <p className="lab-description">
               Evaluate the body's physiological response to chronic stress.
@@ -375,7 +375,7 @@ export default function ServicePackageDetail({ params }) {
           <div className="card lab-card">
             <div className="lab-card-header">
               <h3 className="lab-title">Cardiac Panel</h3>
-              <span className="price-badge">100 AED</span>
+              <span className="price-badge">299 AED</span>
             </div>
             <p className="lab-description">
               Analyze heart health and risk factors for cardiovascular disease.

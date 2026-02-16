@@ -89,9 +89,6 @@ export function Header() {
               </SheetTrigger>
               <SheetContent side="right">
                 <nav className="flex flex-col gap-4 mt-8">
-                  {/* <Link href="/" onClick={() => setIsOpen(false)}>
-                  Home
-                </Link> */}
                   <Link href="/about" onClick={() => setIsOpen(false)}>
                     About Us
                   </Link>
@@ -148,14 +145,8 @@ export function Header() {
                     <NavigationMenuTrigger>About</NavigationMenuTrigger>
                     <NavigationMenuContent>
                       <ul className="w-[400px] gap-3 p-4 md:w-[500px]  lg:w-[400px]">
-                        <ListItem
-                          href="/about"
-                          title="About Us"
-                        ></ListItem>
-                        <ListItem
-                          href="/team"
-                          title="Meet the Team"
-                        ></ListItem>
+                        <ListItem href="/about" title="About Us"></ListItem>
+                        <ListItem href="/team" title="Meet the Team"></ListItem>
                       </ul>
                     </NavigationMenuContent>
                   </NavigationMenuItem>
@@ -188,6 +179,29 @@ export function Header() {
                   </NavigationMenuContent>
                 </NavigationMenuItem> */}
                   <NavigationMenuItem>
+                    <NavigationMenuTrigger>Departments</NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <ul className="w-[400px] gap-3 p-4 md:w-[500px]  lg:w-[400px]">
+                        <ListItem
+                          href="/departments"
+                          title="Departments"
+                        ></ListItem>
+                        <ListItem
+                          href="/AIMachines/smart_ai"
+                          title="Smart AI"
+                        ></ListItem>
+                        <ListItem
+                          href="/AIMachines/mnRF"
+                          title="mnRF"
+                        ></ListItem>
+                        <ListItem
+                          href="/AIMachines/GentleMax"
+                          title="Gentle Max Pro"
+                        ></ListItem>
+                      </ul>
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
+                  {/* <NavigationMenuItem>
                     <Link href="/departments" legacyBehavior passHref>
                       <NavigationMenuLink
                         className={navigationMenuTriggerStyle()}
@@ -195,7 +209,7 @@ export function Header() {
                         Departments
                       </NavigationMenuLink>
                     </Link>
-                  </NavigationMenuItem>
+                  </NavigationMenuItem> */}
                   {/* <NavigationMenuItem>
                   <Link href="/doctors" legacyBehavior passHref>
                     <NavigationMenuLink
@@ -318,7 +332,7 @@ const ListItem = React.forwardRef(
             ref={ref}
             className={cn(
               "block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
-              className
+              className,
             )}
             {...props}
           >
@@ -330,6 +344,6 @@ const ListItem = React.forwardRef(
         </NavigationMenuLink>
       </li>
     );
-  }
+  },
 );
 ListItem.displayName = "ListItem";
