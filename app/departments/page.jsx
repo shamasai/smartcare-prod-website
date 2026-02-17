@@ -14,15 +14,25 @@ import {
 } from "lucide-react";
 import { GetDepartments } from "@/Network/Department";
 import department_hero from "../../public/Banners/Departments.jpg";
+import supabase from "../../SupabaseConfig";
 
 export default function DepartmentsPage() {
   const [departmentsData, setDepartmentsData] = useState();
   const [isLoading, setIsLoading] = useState(false);
+  // const fetchDepartments = async () => {
+  //   setIsLoading(true);
+  //   const response = await GetDepartments();
+  //   setDepartmentsData(response?.data);
+  //   setIsLoading(false);
+  // };
   const fetchDepartments = async () => {
-    setIsLoading(true);
-    const response = await GetDepartments();
-    setDepartmentsData(response?.data);
-    setIsLoading(false);
+    const { data, error } = await supabase
+      .from("departments")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) console.error(error);
+    else setDepartmentsData(data || []);
   };
   useEffect(() => {
     fetchDepartments();
@@ -55,13 +65,14 @@ export default function DepartmentsPage() {
                   <div className="relative h-[200px] w-full">
                     <Image
                       src={
-                        department.cover === null || department.cover === ""
+                        department.cover_img === null || department.cover_img === ""
                           ? "/placeholder.svg"
-                          : `https://smartcareuae.s3.ap-southeast-1.amazonaws.com/${department.cover}`
+                          : `${department.cover_img}`
                       }
                       alt={department.name}
                       fill
                       className="object-cover"
+                    
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                     {/* {department.comingSoon && (
@@ -82,9 +93,9 @@ export default function DepartmentsPage() {
                       {department.name}
                     </h3>
                     <p className="text-muted-foreground group-hover:text-gray-700 transition-colors">
-                      {department?.shortDes?.length > 175
-                        ? `${department.shortDes.slice(0, 175)}...`
-                        : department.shortDes}
+                      {department?.short_desc?.length > 175
+                        ? `${department.short_desc.slice(0, 175)}...`
+                        : department.short_desc}
                     </p>
                     <div className="mt-6 pt-4 border-t border-gray-100 group-hover:border-brand-blue/20 transition-colors">
                       <Link

@@ -32,21 +32,41 @@ import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import blogOne from "../public/smartcare_blog1.jpg";
 import ArrowLeft from "../public/ArrowLeft.png";
+import supabase from "../SupabaseConfig";
 export default function Home() {
   const [doctorsData, setDoctorsData] = useState([]);
   const [departmentsData, setDepartmentsData] = useState();
   const [BannersData, setBannersData] = useState();
-  const fetchDepartments = async () => {
-    const response = await GetDepartments();
-    setDepartmentsData(response?.data);
-  };
+  // const fetchDepartments = async () => {
+  //   const response = await GetDepartments();
+  //   setDepartmentsData(response?.data);
+  // };
   const fetchDoctors = async () => {
     const response = await GetDoctors();
     setDoctorsData(response?.data);
   };
+  // const fetchBanners = async () => {
+  //   const response = await GetHomePageCarousel();
+  //   setBannersData(response?.data);
+  // };
+
+  const fetchDepartments = async () => {
+    const { data, error } = await supabase
+      .from("departments")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) console.error(error);
+    else setDepartmentsData(data || []);
+  };
   const fetchBanners = async () => {
-    const response = await GetHomePageCarousel();
-    setBannersData(response?.data);
+    const { data, error } = await supabase
+      .from("carousel")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) console.error(error);
+    else setBannersData(data || []);
   };
   useEffect(() => {
     fetchDepartments();
@@ -93,7 +113,7 @@ export default function Home() {
                       className="flex justify-center md:justify-start"
                     >
                       <img
-                        src={`https://smartcareuae.s3.ap-southeast-1.amazonaws.com/${items?.media}`}
+                        src={items?.image_url}
                         alt="Doctor consulting patient"
                         className="w-full rounded-lg shadow-lg object-cover"
                       />
@@ -190,9 +210,9 @@ export default function Home() {
                       {items?.name}
                     </h3>
                     <p className="text-muted-foreground group-hover:text-white transition-colors">
-                      {items?.shortDes?.length > 175
-                        ? `${items.shortDes.slice(0, 175)}...`
-                        : items.shortDes}
+                      {items?.short_desc?.length > 175
+                        ? `${items.short_desc.slice(0, 175)}...`
+                        : items.short_desc}
                       {/* {items?.shortDes} */}
                     </p>
                     <div className="mt-6 pt-4 border-t border-gray-100 group-hover:border-white/20 transition-colors">

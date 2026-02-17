@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import contact_hero from "../../public/Banners/Contact-Us.jpg";
 import { Base_url } from "@/Network/BaseUrl";
+import supabase from "@/SupabaseConfig";
 
 export default function ContactPage() {
   // State for form inputs
@@ -40,55 +41,85 @@ export default function ContactPage() {
   }, []);
 
   // Handle form submission
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   setIsSubmitting(true);
+  //   setStatus(null);
+
+  //   const formData = {
+  //     // uid: "",
+  //     first_name: firstName,
+  //     last_name: lastName,
+  //     email: email,
+  //     phone: phone,
+  //     subject: subject,
+  //     message: message,
+  //   };
+
+  //   try {
+  //     const response = await fetch(`${Base_url}/v1/contact/add`, {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify(formData),
+  //     });
+
+  //     if (response.ok) {
+  //       setStatus({ type: "success", message: "Message sent successfully!" });
+  //       // Reset form
+  //       setFirstName("");
+  //       setLastName("");
+  //       setEmail("");
+  //       setPhone("");
+  //       setSubject("");
+  //       setMessage("");
+  //     } else {
+  //       const errorData = await response.json();
+  //       setStatus({
+  //         type: "error",
+  //         message:
+  //           errorData.message || "Failed to send message. Please try again.",
+  //       });
+  //     }
+  //   } catch (error) {
+  //     setStatus({
+  //       type: "error",
+  //       message: "An error occurred. Please try again later.",
+  //     });
+  //   } finally {
+  //     setIsSubmitting(false);
+  //   }
+  // };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     setStatus(null);
-
-    const formData = {
-      // uid: "",
-      first_name: firstName,
-      last_name: lastName,
-      email: email,
-      phone: phone,
-      subject: subject,
-      message: message,
-    };
-
-    try {
-      const response = await fetch(`${Base_url}/v1/contact/add`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
-
-      if (response.ok) {
-        setStatus({ type: "success", message: "Message sent successfully!" });
-        // Reset form
-        setFirstName("");
-        setLastName("");
-        setEmail("");
-        setPhone("");
-        setSubject("");
-        setMessage("");
-      } else {
-        const errorData = await response.json();
-        setStatus({
-          type: "error",
-          message:
-            errorData.message || "Failed to send message. Please try again.",
-        });
-      }
-    } catch (error) {
+    const { error } = await supabase.from("contact").insert([
+      {
+        first_name: firstName,
+        last_name: lastName,
+        email: email,
+        phone: phone,
+        subject: subject,
+        message: message,
+      },
+    ]);
+    if (error) {
       setStatus({
         type: "error",
         message: "An error occurred. Please try again later.",
       });
-    } finally {
-      setIsSubmitting(false);
     }
+    setFirstName("");
+    setLastName("");
+    setEmail("");
+    setPhone("");
+    setSubject("");
+    setMessage("");
+
+    setStatus({ type: "success", message: "Message sent successfully!" });
   };
 
   return (
