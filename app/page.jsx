@@ -54,6 +54,7 @@ export default function Home() {
     const { data, error } = await supabase
       .from("departments")
       .select("*")
+      .eq("status", "Active")
       .order("created_at", { ascending: false });
 
     if (error) console.error(error);

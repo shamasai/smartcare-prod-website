@@ -29,6 +29,7 @@ export default function DepartmentsPage() {
     const { data, error } = await supabase
       .from("departments")
       .select("*")
+      .eq("status", "Active")
       .order("created_at", { ascending: false });
 
     if (error) console.error(error);
@@ -65,14 +66,14 @@ export default function DepartmentsPage() {
                   <div className="relative h-[200px] w-full">
                     <Image
                       src={
-                        department.cover_img === null || department.cover_img === ""
+                        department.cover_img === null ||
+                        department.cover_img === ""
                           ? "/placeholder.svg"
                           : `${department.cover_img}`
                       }
                       alt={department.name}
                       fill
                       className="object-cover"
-                    
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                     {/* {department.comingSoon && (
