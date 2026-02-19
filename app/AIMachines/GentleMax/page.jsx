@@ -1,3 +1,9 @@
+import Candle from "../../../public/candle.jpg";
+import Tech1 from "../../../public/tech_1.png";
+import Tech2 from "../../../public/tech_2.png";
+import Tech3 from "../../../public/tech_3.png";
+
+import Image from "next/image";
 export default function SmartAiPage() {
   return (
     <>
@@ -19,8 +25,14 @@ export default function SmartAiPage() {
           </div>
 
           <div className="w-full lg:w-1/2">
-            <div className="main-machine-placeholder bg-gray-100 h-80 md:h-96 lg:h-[400px] flex items-center justify-center text-gray-400 font-semibold text-xl rounded-xl">
-              Candela GentleMax Pro (2025)
+            <div className="main-machine-placeholder h-80 md:h-96 lg:h-[400px] flex items-center justify-center text-gray-400 font-semibold text-xl rounded-xl">
+              {/* Candela GentleMax Pro (2025) */}
+              <Image
+                src={Candle}
+                alt="Candela GentleMax Pro Machine"
+                // fill
+                className="w-full h-full object-contain"
+              />
             </div>
           </div>
         </div>
@@ -125,8 +137,13 @@ export default function SmartAiPage() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
                 <div className="tech-item">
-                  <div className="tech-img-placeholder w-24 h-36 bg-gray-300 mx-auto mb-5 flex items-center justify-center text-gray-600 text-xs rounded">
-                    Candela
+                  <div className="tech-img-placeholder w-24 h-36 mx-auto mb-5 flex items-center justify-center text-gray-600 text-xs rounded">
+                    {/* Candela */}
+                    <Image
+                      src={Tech1}
+                      alt="Candela GentleMax Pro"
+                      className="w-full h-[150px] object-contain"
+                    />
                   </div>
                   <div className="tech-name text-sm font-bold leading-tight">
                     Candela
@@ -136,8 +153,13 @@ export default function SmartAiPage() {
                 </div>
 
                 <div className="tech-item">
-                  <div className="tech-img-placeholder w-24 h-36 bg-gray-300 mx-auto mb-5 flex items-center justify-center text-gray-600 text-xs rounded">
-                    RF Microneedle
+                  <div className="tech-img-placeholder w-24 h-36 mx-auto mb-5 flex items-center justify-center text-gray-600 text-xs rounded">
+                    {/* RF Microneedle */}
+                    <Image
+                      src={Tech2}
+                      alt="Candela GentleMax Pro"
+                      className="w-full h-[150px] object-contain"
+                    />
                   </div>
                   <div className="tech-name text-sm font-bold leading-tight">
                     Fractional RF
@@ -147,8 +169,13 @@ export default function SmartAiPage() {
                 </div>
 
                 <div className="tech-item">
-                  <div className="tech-img-placeholder w-24 h-36 bg-gray-300 mx-auto mb-5 flex items-center justify-center text-gray-600 text-xs rounded">
-                    Hydrafacial
+                  <div className="tech-img-placeholder w-24 h-36 mx-auto mb-5 flex items-center justify-center text-gray-600 text-xs rounded">
+                    {/* Hydrafacial */}
+                    <Image
+                      src={Tech3}
+                      alt="Candela GentleMax Pro"
+                      className="w-full h-[150px] object-contain"
+                    />
                   </div>
                   <div className="tech-name text-sm font-bold leading-tight">
                     Smart AI
