@@ -26,7 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Base_url } from "@/Network/BaseUrl";
-
+import supabase from "@/SupabaseConfig";
 // Client Component to handle useSearchParams and previous route tracking
 function LoginForm() {
   const router = useRouter();
@@ -60,6 +60,8 @@ function LoginForm() {
       terms: "",
     },
   });
+  const [message, setMessage] = useState("");
+  const [activeTab, setActiveTab] = useState("login");
 
   const validateLogin = () => {
     let isValid = true;
@@ -128,83 +130,219 @@ function LoginForm() {
     return isValid;
   };
 
+  // const handleLogin = async (e) => {
+  //   e.preventDefault();
+  //   if (!validateLogin()) return;
+
+  //   setIsLoading(true);
+  //   try {
+  //     const response = await fetch(`${Base_url}/v1/customer/login`, {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({
+  //         email: loginForm.email,
+  //         password: loginForm.password,
+  //       }),
+  //     });
+
+  //     if (!response.ok) {
+  //       throw new Error("Login failed");
+  //     }
+
+  //     const data = await response.json();
+  //     const storage = loginForm.remember ? localStorage : sessionStorage;
+  //     storage.setItem("User", JSON.stringify(data.data));
+
+  //     window.location.href = booking ? "/appointments/book" : "/account";
+  //   } catch (error) {
+  //     setErrors((prev) => ({
+  //       ...prev,
+  //       login: { ...prev.login, password: "Invalid credentials" },
+  //     }));
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+
+  // const handleRegister = async (e) => {
+  //   e.preventDefault();
+  //   if (!validateRegister()) return;
+
+  //   setIsLoading(true);
+  //   try {
+  //     const response = await fetch(`${Base_url}/v1/customer/signup`, {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({
+  //         first_name: registerForm.name,
+  //         last_name: "",
+  //         email: registerForm.email,
+  //         password: registerForm.password,
+  //         emirate_id: IdType === "Emirate ID" ? registerForm?.EmtNumber : "",
+  //         passport_id:
+  //           IdType === "Passport ID" ? registerForm?.PassportNumber : "",
+  //       }),
+  //     });
+
+  //     if (!response.ok) {
+  //       throw new Error("Registration failed");
+  //     }
+
+  //     router.push(`/otp_verify/${registerForm.email}`);
+  //   } catch (error) {
+  //     setErrors((prev) => ({
+  //       ...prev,
+  //       register: { ...prev.register, email: "Registration failed" },
+  //     }));
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+
   const handleLogin = async (e) => {
     e.preventDefault();
     if (!validateLogin()) return;
 
     setIsLoading(true);
-    try {
-      const response = await fetch(
-        `${Base_url}/v1/customer/login`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: loginForm.email,
-            password: loginForm.password,
-          }),
-        }
-      );
 
-      if (!response.ok) {
-        throw new Error("Login failed");
+    // Clear previous errors
+    setErrors((prev) => ({
+      ...prev,
+      login: { email: "", password: "" },
+    }));
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: loginForm.email.trim(),
+        password: loginForm.password,
+      });
+
+      if (error) {
+        throw error;
       }
 
-      const data = await response.json();
-      const storage = loginForm.remember ? localStorage : sessionStorage;
-      storage.setItem("User", JSON.stringify(data.data));
+      // Login successful → Supabase automatically sets the session
+      // (stored in localStorage / cookies depending on your config)
 
-      window.location.href = booking ? "/appointments/book" : "/account";
+      // Optional: save some user info the same way your old code did
+      const storage = loginForm.remember ? localStorage : sessionStorage;
+      storage.setItem("User", JSON.stringify(data?.user));
+
+      // Redirect based on booking param
+      const redirectTo = booking ? "/appointments/book" : "/account";
+
+      router.push(redirectTo);
+      router.refresh(); // Helps refresh server components if using Next.js App Router
     } catch (error) {
+      let errorMessage = "Invalid credentials";
+
+      // Improve error messages based on Supabase common responses
+      if (error?.message?.includes("Invalid login credentials")) {
+        errorMessage = "Invalid email or password";
+      } else if (error?.message?.includes("Email not confirmed")) {
+        errorMessage = "Please confirm your email before logging in";
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+
       setErrors((prev) => ({
         ...prev,
-        login: { ...prev.login, password: "Invalid credentials" },
+        login: {
+          ...prev.login,
+          password: errorMessage,
+        },
       }));
     } finally {
       setIsLoading(false);
     }
   };
-
   const handleRegister = async (e) => {
     e.preventDefault();
     if (!validateRegister()) return;
 
     setIsLoading(true);
+    setErrors((prev) => ({
+      ...prev,
+      register: { ...prev.register, general: "" },
+    }));
+
     try {
-      const response = await fetch(
-        `${Base_url}/v1/customer/signup`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            first_name: registerForm.name,
-            last_name: "",
-            email: registerForm.email,
-            password: registerForm.password,
-            emirate_id: IdType === "Emirate ID" ? registerForm?.EmtNumber : "",
+      const { data, error } = await supabase.auth.signUp({
+        email: registerForm.email.trim(),
+        password: registerForm.password,
+        options: {
+          data: {
+            full_name: registerForm.name.trim(),
+            emirate_id:
+              IdType === "Emirate ID" ? registerForm.EmtNumber.trim() : null,
             passport_id:
-              IdType === "Passport ID" ? registerForm?.PassportNumber : "",
-          }),
+              IdType === "Passport ID"
+                ? registerForm.PassportNumber.trim()
+                : null,
+          },
+        },
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        const { error } = await supabase.from("profiles").insert([
+          {
+            uid: data.user.id,
+            email: registerForm.email.trim(),
+            first_name: registerForm.name.trim(),
+            emirate_id:
+              IdType === "Emirate ID" ? registerForm.EmtNumber.trim() : null,
+            passport_id:
+              IdType === "Passport ID"
+                ? registerForm.PassportNumber.trim()
+                : null,
+          },
+        ]);
+        if (error) {
+          setStatus({
+            type: "error",
+            message: "An error occurred. Please try again later.",
+          });
         }
-      );
 
-      if (!response.ok) {
-        throw new Error("Registration failed");
+        setActiveTab("login");
+        setLoginForm({
+          email: registerForm.email,
+          password: registerForm.password,
+        });
+      } else {
+        setErrors((prev) => ({
+          ...prev,
+          register: {
+            ...prev.register,
+            general: "Please check your email to confirm your account.",
+          },
+        }));
       }
-
-      router.push(`/otp_verify/${registerForm.email}`);
     } catch (error) {
+      let message = error.message || "Registration failed";
+      if (
+        message.includes("duplicate key") ||
+        message.includes("already registered")
+      ) {
+        message = "This email is already registered.";
+      }
       setErrors((prev) => ({
         ...prev,
-        register: { ...prev.register, email: "Registration failed" },
+        register: { ...prev.register, general: message },
       }));
     } finally {
       setIsLoading(false);
     }
   };
-
   return (
-    <Tabs defaultValue="login" className="w-full max-w-md">
+    <Tabs
+      defaultValue="login"
+      value={activeTab}
+      onValueChange={(value) => setActiveTab(value)}
+      className="w-full max-w-md"
+    >
       <TabsList className="grid w-full grid-cols-2">
         <TabsTrigger value="login">Login</TabsTrigger>
         <TabsTrigger value="register">Register</TabsTrigger>

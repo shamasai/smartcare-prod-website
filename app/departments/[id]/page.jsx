@@ -14,24 +14,74 @@ import {
 import { HeartPulse, CheckCircle2 } from "lucide-react";
 import { GetDepartmentsByName, GetDepartmentsNews } from "@/Network/Department";
 import { useRouter, useParams } from "next/navigation";
+import supabase from "@/SupabaseConfig";
 
 export default function DepartmentPage() {
   const params = useParams();
   const router = useRouter();
   const [departmentsDetail, setDepartmentsDetail] = useState();
   const [DepartmentNews, setDepartmentNews] = useState();
+  const [DepartmentWhyChoose, setDepartmentWhyChoose] = useState();
+  const [DepartmentServices, setDepartmentServices] = useState();
+  const [DepartmentFaqs, setDepartmentFaqs] = useState();
   const { id } = params;
 
   console.log("Raw params.id from URL:", id);
   console.log("Decoded name:", decodeURIComponent(id || ""));
+  // const fetchDetparmentDetail = async () => {
+  //   const Name = id ? decodeURIComponent(id) : "";
+  //   console.log(Name);
+  //   const encodedName = encodeURIComponent(Name);
+  //   const response = await GetDepartmentsByName(encodedName);
+  //   setDepartmentsDetail(response?.data);
+  // };
   const fetchDetparmentDetail = async () => {
     const Name = id ? decodeURIComponent(id) : "";
     console.log(Name);
     const encodedName = encodeURIComponent(Name);
-    const response = await GetDepartmentsByName(encodedName);
-    setDepartmentsDetail(response?.data);
+    const { data, error } = await supabase
+      .from("departments")
+      .select("*")
+      .eq("name", Name)
+      .order("created_at", { ascending: false })
+      .single();
+
+    if (error) console.error(error);
+    else setDepartmentsDetail(data || null);
   };
 
+  const fetchDepartmentWhyChoose = async (id) => {
+    const { data, error } = await supabase
+      .from("departments_why_choose")
+      .select("*")
+      .eq("department_id", id)
+      .order("created_at", { ascending: false });
+
+    if (error) console.error(error);
+    else setDepartmentWhyChoose(data || null);
+  };
+
+  const fetchDepartmentServices = async (id) => {
+    const { data, error } = await supabase
+      .from("departments_services")
+      .select("*")
+      .eq("department_id", id)
+      .order("created_at", { ascending: false });
+
+    if (error) console.error(error);
+    else setDepartmentServices(data || null);
+  };
+
+  const fetchDepartmentFaqs = async (id) => {
+    const { data, error } = await supabase
+      .from("departments_faqs")
+      .select("*")
+      .eq("department_id", id)
+      .order("created_at", { ascending: false });
+
+    if (error) console.error(error);
+    else setDepartmentFaqs(data || null);
+  };
   const fetchDepartmentNews = async (id) => {
     const response = await GetDepartmentsNews(id);
     setDepartmentNews(response?.data);
@@ -40,13 +90,15 @@ export default function DepartmentPage() {
   useEffect(() => {
     fetchDetparmentDetail();
   }, []);
+
   useEffect(() => {
     if (departmentsDetail) {
       fetchDepartmentNews(departmentsDetail?.id);
+      fetchDepartmentWhyChoose(departmentsDetail?.department_id);
+      fetchDepartmentServices(departmentsDetail?.department_id);
+      fetchDepartmentFaqs(departmentsDetail?.department_id);
     }
   }, [departmentsDetail]);
-
-  console.log(DepartmentNews);
 
   const handleSerivceClick = async (data) => {
     console.log("Service data:", data);
@@ -56,9 +108,9 @@ export default function DepartmentPage() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <section className="w-full py-12 md:py-24 lg:py-32 bg-primary/5">
+      <section className="w-full py-12 md:py-[20px] bg-primary/5">
         <div className="container px-4 md:px-6">
-          <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
+          <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 xl:grid-cols-[1fr_600px]">
             <div className="flex flex-col justify-center space-y-4">
               <div className="space-y-2">
                 <div className="flex items-center space-x-2">
@@ -67,7 +119,7 @@ export default function DepartmentPage() {
                   </h1>
                 </div>
                 <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                  {departmentsDetail?.des}
+                  {departmentsDetail?.desc}
                 </p>
               </div>
               <div className="flex flex-col gap-2 min-[400px]:flex-row">
@@ -77,17 +129,17 @@ export default function DepartmentPage() {
               </div>
             </div>
             <div className="flex items-center justify-center">
-              <div className="relative h-[300px] w-full md:h-[400px]">
+              <div className="relative h-[300px] w-full md:h-[500px]">
                 <Image
                   src={
-                    departmentsDetail?.cover === null ||
-                    departmentsDetail?.cover === ""
+                    departmentsDetail?.cover_img === null ||
+                    departmentsDetail?.cover_img === ""
                       ? "/placeholder.svg?height=400&width=800"
-                      : `https://smartcareuae.s3.ap-southeast-1.amazonaws.com/${departmentsDetail?.cover}`
+                      : `${departmentsDetail?.cover_img}`
                   }
                   alt={departmentsDetail?.name || "image not found"}
                   fill
-                  className="object-cover rounded-lg"
+                  className="object-contain rounded-lg"
                 />
               </div>
             </div>
@@ -129,7 +181,7 @@ export default function DepartmentPage() {
           )}
         </div>
       </section> */}
-      <section className="w-full py-12 md:py-24 lg:py-32">
+      <section className="w-full py-12 md:py-[20px]">
         <div className="container px-4 md:px-6">
           <Tabs defaultValue="services" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
@@ -141,9 +193,9 @@ export default function DepartmentPage() {
                 <CardContent className="p-6">
                   <h2 className="text-2xl font-bold mb-4">Our Services</h2>
                   <div className="grid gap-4 md:grid-cols-2">
-                    {departmentsDetail?.service?.map((service, index) => (
+                    {DepartmentServices?.map((service, index) => (
                       <div
-                        key={index}
+                        key={service?.id}
                         className="flex items-start space-x-2 cursor-pointer"
                         onClick={() => handleSerivceClick(service)}
                       >
@@ -159,14 +211,14 @@ export default function DepartmentPage() {
               <Card>
                 <CardContent className="p-6">
                   <h2 className="text-2xl font-bold mb-4">Why Choose Us?</h2>
-                  {departmentsDetail?.whyChooseUs?.map((item, index) => (
+                  {DepartmentWhyChoose?.map((item, index) => (
                     <div
-                      key={index}
+                      key={item?.id}
                       className="flex items-start space-x-2 cursor-pointer"
                       // onClick={() => handleSerivceClick(service)}
                     >
                       <CheckCircle2 className="h-5 w-5 text-primary mt-0.5" />
-                      <span>{item}</span>
+                      <span>{item?.des}</span>
                     </div>
                   ))}
                 </CardContent>
@@ -175,14 +227,14 @@ export default function DepartmentPage() {
           </Tabs>
         </div>
       </section>
-      <section className="w-full pb-12 md:pb-24 lg:pb-32">
+      <section className="w-full pb-12 md:pb-[20px]">
         <div className="container px-4 md:px-6">
           <h2 className="text-2xl font-bold mb-6">
             Frequently Asked Questions
           </h2>
           <Accordion type="single" collapsible className="w-full">
-            {departmentsDetail?.faqs?.map((item, index) => (
-              <AccordionItem value={`faq-${index + 1}`} key={index}>
+            {DepartmentFaqs?.map((item, index) => (
+              <AccordionItem value={`faq-${index + 1}`} key={item?.id}>
                 <AccordionTrigger>{item?.question}</AccordionTrigger>
                 <AccordionContent>{item?.answer}</AccordionContent>
               </AccordionItem>

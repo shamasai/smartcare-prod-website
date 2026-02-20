@@ -27,6 +27,7 @@ export function Header() {
   const [user, setUser] = useState(null);
   const [showDropdown, setShowDropdown] = useState(false);
 
+  console.log("User in Header:", user);
   useEffect(() => {
     const userString =
       localStorage.getItem("User") || sessionStorage.getItem("User");
@@ -282,7 +283,7 @@ export function Header() {
                     className="bg-brand-blue hover:bg-brand-blue/90 text-white"
                     onClick={() => setShowDropdown((prev) => !prev)}
                   >
-                    {user?.first_name}{" "}
+                    {user?.user_metadata?.full_name}{" "}
                   </Button>
                   <div className="absolute mt-32 right-8">
                     {showDropdown && (

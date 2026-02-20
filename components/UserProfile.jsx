@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Edit } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
-import axios from "axios";
 import {
   Select,
   SelectContent,
@@ -12,58 +11,99 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { GetNationality } from "@/Network/Department";
+import { GetNationality } from "@/Network/Department"; // keep if still needed
+import supabase from "@/SupabaseConfig";
+import { toast } from "sonner"; // ← optional: better than console.error
 
 const UserProfile = () => {
-  const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [nationalities, setNationalities] = useState();
-  const [loading, setLoading] = useState(false); // Added loading state
+  const [nationalities, setNationalities] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   const [formData, setFormData] = useState({
-    uid: "",
     first_name: "",
     last_name: "",
     email: "",
     phone: "",
     address: "",
     dob: "",
-    emergencyContact: "",
+    emergencyphone: "", // matches your sample → emergencyContact was wrong name
     gender: "",
-    nationality_id: "",
+    nationality: "", // we'll store countryId here
   });
 
+  // 1. Get current authenticated user + load profile
   useEffect(() => {
-    const userString =
-      localStorage.getItem("User") || sessionStorage.getItem("User");
-    const userData = userString ? JSON.parse(userString) : null;
-    setUser(userData);
-    if (userData) {
-      setFormData({
-        uid: userData?.uid || "",
-        first_name: userData.first_name || "",
-        last_name: userData.last_name || "",
-        email: userData.email || "",
-        phone: userData.phone || "",
-        address: userData.address || "",
-        dob: userData?.dob || "",
-        emergencyContact: userData?.emergencyContact || "",
-        nationality_id: userData?.nationality_id || "",
-        gender: userData?.gender || "",
-      });
-    }
+    const loadUserAndProfile = async () => {
+      setLoading(true);
+
+      // Get current authenticated user
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+
+      if (userError || !user) {
+        console.error("No authenticated user:", userError);
+        toast.error("Please log in to view your profile");
+        setLoading(false);
+        return;
+      }
+
+      // Fetch profile from public.profiles
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("uid", user.id) // or .eq("id", user.id) — depending on your column name
+        .single();
+
+      if (error) {
+        console.error("Profile fetch error:", error);
+        toast.error("Could not load profile");
+      } else if (data) {
+        setProfile(data);
+        setFormData({
+          first_name: data.first_name || "",
+          last_name: data.last_name || "",
+          email: data.email || user.email || "",
+          phone: data.phone || "",
+          address: data.address || "",
+          dob: data.dob || "",
+          emergencyphone: data.emergencyphone || "",
+          gender: data.gender || "",
+          nationality: data.nationality || "", // countryId
+        });
+      }
+
+      setLoading(false);
+    };
+
+    loadUserAndProfile();
+
+    // Optional: listen for auth changes (logout / session refresh)
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        setProfile(null);
+      } else if (session?.user) {
+        loadUserAndProfile();
+      }
+    });
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
   }, []);
 
-  const fetchNationality = async () => {
-    try {
-      const response = await GetNationality();
-      setNationalities(response?.data?.countries || []);
-    } catch (error) {
-      console.error("Error fetching nationalities:", error);
-    }
-  };
-
+  // Load nationalities dropdown
   useEffect(() => {
+    const fetchNationality = async () => {
+      try {
+        const response = await GetNationality();
+        setNationalities(response?.data?.countries || []);
+      } catch (error) {
+        console.error("Error fetching nationalities:", error);
+        toast.error("Failed to load nationalities");
+      }
+    };
     fetchNationality();
   }, []);
 
@@ -73,36 +113,71 @@ const UserProfile = () => {
   };
 
   const handleNationalityChange = (value) => {
-    setFormData((prev) => ({ ...prev, nationality_id: value }));
+    setFormData((prev) => ({ ...prev, nationality: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true); // Start loading
+    setSaving(true);
+
     try {
-      const response = await axios.post(
-        "https://backend-9x8p.smartcareclinic.ae/v1/customer/update",
-        formData
-      );
-      const updatedUser = response.data.data; // Adjusted based on original code
-      setUser(updatedUser);
-      localStorage.setItem("User", JSON.stringify(updatedUser));
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          first_name: formData.first_name.trim() || null,
+          last_name: formData.last_name.trim() || null,
+          email: formData.email.trim() || null,
+          phone: formData.phone.trim() || null,
+          address: formData.address.trim() || null,
+          dob: formData.dob || null,
+          emergencyphone: formData.emergencyphone.trim() || null,
+          gender: formData.gender || null,
+          nationality: formData.nationality || null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("uid", profile?.uid); // or .eq("id", profile?.id)
+
+      if (error) throw error;
+
+      // Refresh profile
+      const { data: updatedProfile } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("uid", profile.uid)
+        .single();
+
+      setProfile(updatedProfile);
       setIsModalOpen(false);
-      // window.location.reload();
+      toast.success("Profile updated successfully");
     } catch (error) {
-      console.error("Error updating user:", error);
-      // Handle error (e.g., show toast notification)
+      console.error("Update error:", error);
+      toast.error(error.message || "Failed to update profile");
     } finally {
-      setLoading(false); // Stop loading
+      setSaving(false);
     }
   };
-  const displayCountryName = nationalities?.find(
-    (item) => item.countryId == formData.nationality_id
+
+  const selectedCountry = nationalities.find(
+    (item) => item.countryId === formData.nationality
   )?.country;
+
+  const displayedNationality = nationalities.find(
+    (item) => item.countryId === profile?.nationality
+  )?.country;
+
+  if (loading) {
+    return <div className="p-6">Loading profile...</div>;
+  }
+
+  if (!profile) {
+    return <div className="p-6">No profile found. Please log in.</div>;
+  }
+
   return (
     <>
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold">Personal Information</h2>
+
         <Dialog.Root open={isModalOpen} onOpenChange={setIsModalOpen}>
           <Dialog.Trigger asChild>
             <Button
@@ -113,39 +188,41 @@ const UserProfile = () => {
               Edit Profile
             </Button>
           </Dialog.Trigger>
+
           <Dialog.Portal>
             <Dialog.Overlay className="fixed inset-0 bg-black/50" />
             <Dialog.Content className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-lg shadow-lg w-full max-w-md max-h-[90vh] overflow-y-auto">
-              <Dialog.Title className="text-lg font-bold mt-10">
+              <Dialog.Title className="text-lg font-bold mb-6">
                 Edit Profile
               </Dialog.Title>
-              <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {/* First Name */}
                 <div>
-                  <label className="text-sm text-muted-foreground">
-                    First Name
-                  </label>
+                  <label className="text-sm text-muted-foreground">First Name</label>
                   <input
                     type="text"
                     name="first_name"
                     value={formData.first_name}
                     onChange={handleInputChange}
-                    className="w-full p-2 border rounded"
+                    className="w-full p-2 border rounded mt-1 bg-white text-black"
                     required
                   />
                 </div>
+
+                {/* Last Name */}
                 <div>
-                  <label className="text-sm text-muted-foreground">
-                    Last Name
-                  </label>
+                  <label className="text-sm text-muted-foreground">Last Name</label>
                   <input
                     type="text"
                     name="last_name"
                     value={formData.last_name}
                     onChange={handleInputChange}
-                    className="w-full p-2 border rounded"
-                    required
+                    className="w-full p-2 border rounded mt-1 bg-white text-black"
                   />
                 </div>
+
+                {/* Email – usually read-only, but editable here */}
                 <div>
                   <label className="text-sm text-muted-foreground">Email</label>
                   <input
@@ -153,10 +230,12 @@ const UserProfile = () => {
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="w-full p-2 border rounded"
+                    className="w-full p-2 border rounded mt-1 bg-white text-black"
                     required
                   />
                 </div>
+
+                {/* Phone */}
                 <div>
                   <label className="text-sm text-muted-foreground">Phone</label>
                   <input
@@ -164,124 +243,89 @@ const UserProfile = () => {
                     name="phone"
                     value={formData.phone}
                     onChange={handleInputChange}
-                    className="w-full p-2 border rounded"
+                    className="w-full p-2 border rounded mt-1 bg-white text-black"
                   />
                 </div>
-                <div className="space-y-2 pt-3">
-                  <Label htmlFor="nationality">Select Nationality</Label>
+
+                {/* Nationality */}
+                <div className="space-y-2">
+                  <Label htmlFor="nationality">Nationality</Label>
                   <Select
-                    value={formData.nationality_id}
+                    value={formData.nationality}
                     onValueChange={handleNationalityChange}
                   >
-                    <SelectTrigger
-                      id="nationality"
-                      className="border-brand-blue/30 focus:ring-brand-blue"
-                    >
-                      <SelectValue
-                        placeholder="Select Nationality"
-                        className="text-muted-foreground"
-                      >
-                        {displayCountryName || "Select Nationality"}
+                    <SelectTrigger id="nationality">
+                      <SelectValue placeholder="Select Nationality">
+                        {selectedCountry || "Select..."}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      {nationalities?.map((item) => (
-                        <SelectItem
-                          key={item?.countryId}
-                          value={item?.countryId}
-                        >
-                          {item?.country}
+                      {nationalities.map((item) => (
+                        <SelectItem key={item.countryId} value={item.countryId}>
+                          {item.country}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
+
+                {/* Address, DOB, Emergency, Gender – same pattern */}
                 <div>
-                  <label className="text-sm text-muted-foreground">
-                    Address
-                  </label>
+                  <label className="text-sm text-muted-foreground">Address</label>
                   <input
                     type="text"
                     name="address"
                     value={formData.address}
                     onChange={handleInputChange}
-                    className="w-full p-2 border rounded"
+                    className="w-full p-2 border rounded mt-1 bg-white text-black"
                   />
                 </div>
+
                 <div>
-                  <label className="text-sm text-muted-foreground">
-                    Date of Birth
-                  </label>
+                  <label className="text-sm text-muted-foreground">Date of Birth</label>
                   <input
                     type="date"
                     name="dob"
                     value={formData.dob}
                     onChange={handleInputChange}
-                    className="w-full p-2 border rounded"
+                    className="w-full p-2 border rounded mt-1 bg-white text-black"
                   />
                 </div>
+
                 <div>
-                  <label className="text-sm text-muted-foreground">
-                    Emergency Contact
-                  </label>
+                  <label className="text-sm text-muted-foreground">Emergency Phone</label>
                   <input
                     type="tel"
-                    name="emergencyContact"
-                    value={formData.emergencyContact}
+                    name="emergencyphone"
+                    value={formData.emergencyphone}
                     onChange={handleInputChange}
-                    className="w-full p-2 border rounded"
+                    className="w-full p-2 border rounded mt-1 bg-white text-black"
                   />
                 </div>
+
                 <div>
-                  <label className="text-sm text-muted-foreground">
-                    Gender
-                  </label>
+                  <label className="text-sm text-muted-foreground">Gender</label>
                   <select
                     name="gender"
                     value={formData.gender}
                     onChange={handleInputChange}
-                    className="w-full p-2 border rounded"
+                    className="w-full p-2 border rounded mt-1 bg-white text-black"
                   >
                     <option value="">Select Gender</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
+                    <option value="Other">Other</option>
                   </select>
                 </div>
 
-                <div className="flex justify-end space-x-2">
+                <div className="flex justify-end space-x-3 pt-4">
                   <Dialog.Close asChild>
-                    <Button variant="outline" disabled={loading}>
+                    <Button type="button" variant="outline" disabled={saving}>
                       Cancel
                     </Button>
                   </Dialog.Close>
-                  <Button type="submit" disabled={loading} className="relative">
-                    {loading && (
-                      <span className="absolute inset-0 flex items-center justify-center">
-                        <svg
-                          className="animate-spin h-5 w-5 text-white"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          ></path>
-                        </svg>
-                      </span>
-                    )}
-                    <span className={loading ? "opacity-0" : ""}>
-                      Save Changes
-                    </span>
+                  <Button type="submit" disabled={saving}>
+                    {saving ? "Saving..." : "Save Changes"}
                   </Button>
                 </div>
               </form>
@@ -295,58 +339,50 @@ const UserProfile = () => {
           <CardTitle>Account Settings</CardTitle>
         </CardHeader>
         <CardContent className="p-6">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">First Name</p>
-              <p className="font-medium">
-                {user?.first_name || "Not provided"}
-              </p>
+              <p className="font-medium">{profile.first_name || "—"}</p>
             </div>
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Last Name</p>
-              <p className="font-medium">{user?.last_name || "Not provided"}</p>
+              <p className="font-medium">{profile.last_name || "—"}</p>
             </div>
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Date of Birth</p>
               <p className="font-medium">
-                {user?.dob
-                  ? new Date(user.dob).toLocaleDateString("en-US", {
+                {profile.dob
+                  ? new Date(profile.dob).toLocaleDateString("en-US", {
                       year: "numeric",
                       month: "long",
                       day: "numeric",
-                    }) || "Invalid date"
-                  : "Not provided"}
+                    })
+                  : "—"}
               </p>
             </div>
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Email</p>
-              <p className="font-medium">{user?.email || "Not provided"}</p>
+              <p className="font-medium">{profile.email || "—"}</p>
             </div>
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Phone</p>
-              <p className="font-medium">{user?.phone || "Not provided"}</p>
+              <p className="font-medium">{profile.phone || "—"}</p>
             </div>
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Address</p>
-              <p className="font-medium">{user?.address || "Not provided"}</p>
+              <p className="font-medium">{profile.address || "—"}</p>
             </div>
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Nationality</p>
-              <p className="font-medium">
-                {nationalities?.find(
-                  (item) => item.countryId == user?.nationality_id
-                )?.country || "Not provided"}
-              </p>
+              <p className="font-medium">{displayedNationality || "—"}</p>
             </div>
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Gender</p>
-              <p className="font-medium">{user?.gender || "Not provided"}</p>
+              <p className="font-medium">{profile.gender || "—"}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Emergency Contact</p>
-              <p className="font-medium">
-                {user?.emergencyContact || "Not provided"}
-              </p>
+              <p className="text-sm text-muted-foreground">Emergency Phone</p>
+              <p className="font-medium">{profile.emergencyphone || "—"}</p>
             </div>
           </div>
         </CardContent>

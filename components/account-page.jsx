@@ -37,6 +37,7 @@ import { useSearchParams } from "next/navigation";
 import { GetDoctorSlots } from "@/Network/Doctors";
 import axios from "axios";
 import { GetMedicalRecords } from "@/Network/Department";
+import supabase from "@/SupabaseConfig";
 export default function AccountPage() {
   const searchParams = useSearchParams();
 
@@ -49,7 +50,7 @@ export default function AccountPage() {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [SlotLoading, setSlotLoading] = useState(false);
   const [selectedTime, setSelectedTime] = useState(
-    timeParam ? decodeURIComponent(timeParam) : undefined
+    timeParam ? decodeURIComponent(timeParam) : undefined,
   );
   const [DoctorsSlots, setDoctorsSlots] = useState();
   const [selectedOrderDetail, setselectedOrderDetail] = useState();
@@ -80,14 +81,27 @@ export default function AccountPage() {
     setMedicalRecordsData(response);
   };
 
+  const fetchUserDetail = async (id) => {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("uid", id)
+      .order("created_at", { ascending: false })
+      .single();
+
+    if (error) console.error(error);
+    else setUser(data || null);
+  };
+
   useEffect(() => {
     const userString =
       localStorage.getItem("User") || sessionStorage.getItem("User");
     const UserData = userString ? JSON.parse(userString) : null;
     fetchMedicalRecords(UserData?.softclinic_patient_id);
     // Only call fetchUserOrders if UserData exists
-    if (UserData?.uid) {
-      setUser(UserData);
+    if (UserData?.id) {
+      // setUser(UserData);
+      fetchUserDetail(UserData.id);
       fetchUserOrders(UserData.uid);
     }
   }, [ReScheduleDone]);
@@ -226,7 +240,7 @@ export default function AccountPage() {
       const formattedDate = selectedDate.toISOString().split("T")[0];
       const response = await GetDoctorSlots(
         selectedOrderDetail?.doctor_id,
-        formattedDate
+        formattedDate,
       );
 
       setDoctorsSlots(response?.slots || []);
@@ -263,7 +277,7 @@ export default function AccountPage() {
           headers: {
             "Content-Type": "application/json",
           },
-        }
+        },
       );
 
       const data = response.data;
@@ -281,7 +295,7 @@ export default function AccountPage() {
       setError(
         err.response?.data?.message ||
           err.message ||
-          "An error occurred. Please try again."
+          "An error occurred. Please try again.",
       );
     }
   };
@@ -309,18 +323,20 @@ export default function AccountPage() {
           <div className="grid gap-6 lg:grid-cols-[250px_1fr] lg:gap-12">
             <aside className="flex flex-col space-y-4">
               <div className="flex flex-col items-center space-y-2 border rounded-lg p-4 bg-gradient-to-b from-brand-blue/10 to-white">
-                <div className="relative h-20 w-20 overflow-hidden rounded-full border-4 border-white shadow-md">
+                {/* <div className="relative h-20 w-20 overflow-hidden rounded-full border-4 border-white shadow-md">
                   <Image
                     src="/placeholder.svg?height=80&width=80"
                     alt="Profile"
                     fill
                     className="object-cover"
                   />
-                </div>
+                </div> */}
                 <div className="text-center">
-                  <h2 className="text-xl font-bold">{user?.first_name}</h2>
+                  <h2 className="text-xl font-bold">
+                    {user?.first_name}
+                  </h2>
                   <p className="text-sm text-muted-foreground">
-                    Patient ID: {user?.customer_id}
+                    Patient ID: {user?.patient_id}
                   </p>
                 </div>
               </div>
@@ -533,7 +549,7 @@ export default function AccountPage() {
                                     onClick={() =>
                                       window.open(
                                         appointment?.otherDetails?.VideoLink,
-                                        "_blank"
+                                        "_blank",
                                       )
                                     }
                                     variant="outline"
@@ -570,13 +586,14 @@ export default function AccountPage() {
                     </CardHeader>
                     <CardContent>
                       {Orders?.data?.filter(
-                        (appointment) => appointment.order_status == "Completed"
+                        (appointment) =>
+                          appointment.order_status == "Completed",
                       )?.length > 0 ? (
                         <div className="space-y-4">
                           {Orders?.data
                             ?.filter(
                               (appointment) =>
-                                appointment.order_status == "Completed"
+                                appointment.order_status == "Completed",
                             )
                             ?.map((appointment) => (
                               <div
@@ -945,7 +962,7 @@ export default function AccountPage() {
                               if (date) {
                                 const adjustedDate = new Date(
                                   date.getTime() -
-                                    date.getTimezoneOffset() * 60 * 1000
+                                    date.getTimezoneOffset() * 60 * 1000,
                                 );
                                 setSelectedDate(adjustedDate);
                               } else {
@@ -1012,7 +1029,7 @@ export default function AccountPage() {
                                       className="cursor-pointer"
                                     >
                                       {new Date(
-                                        `1970-01-01T${time[0]}`
+                                        `1970-01-01T${time[0]}`,
                                       ).toLocaleTimeString([], {
                                         hour: "2-digit",
                                         minute: "2-digit",
@@ -1058,7 +1075,7 @@ export default function AccountPage() {
                                       className="cursor-pointer"
                                     >
                                       {new Date(
-                                        `1970-01-01T${time[0]}`
+                                        `1970-01-01T${time[0]}`,
                                       ).toLocaleTimeString([], {
                                         hour: "2-digit",
                                         minute: "2-digit",
