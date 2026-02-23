@@ -189,15 +189,15 @@ export function Header() {
                         ></ListItem>
                         <ListItem
                           href="/AIMachines/smart_ai"
-                          title="Smart AI"
+                          title="Smart AI Hydrafacial"
                         ></ListItem>
                         <ListItem
                           href="/AIMachines/mnRF"
-                          title="mnRF"
+                          title="MicroneedlingRF"
                         ></ListItem>
                         <ListItem
                           href="/AIMachines/GentleMax"
-                          title="Gentle Max Pro"
+                          title="Laser Removal by Candela"
                         ></ListItem>
                       </ul>
                     </NavigationMenuContent>

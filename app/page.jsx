@@ -55,6 +55,7 @@ export default function Home() {
       .from("departments")
       .select("*")
       .eq("status", "Active")
+      .eq("Coming_soon", false)
       .order("created_at", { ascending: false });
 
     if (error) console.error(error);

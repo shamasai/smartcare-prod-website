@@ -63,7 +63,7 @@ export default function SmartAiPage() {
               </li>
             </ul>
             <button class="btn-book bg-[#7b4ea3] hover:bg-[#643b87]">
-              Book Your RF Session
+              Book Your Laser Hair Removal Appointment
             </button>
           </div>
 

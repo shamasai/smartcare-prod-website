@@ -291,6 +291,7 @@ function LoginForm() {
             uid: data.user.id,
             email: registerForm.email.trim(),
             first_name: registerForm.name.trim(),
+            role: "user",
             emirate_id:
               IdType === "Emirate ID" ? registerForm.EmtNumber.trim() : null,
             passport_id:
