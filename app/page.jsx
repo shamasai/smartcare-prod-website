@@ -413,7 +413,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="w-full pb-[60px] md:pb-[100px] bg-white pt-[60px] md:pt-[100px]">
+      <section className="w-full pb-[60px] md:pb-[100px] bg-gradient-to-b from-brand-blue/10 to-brand-blue/5 pt-[60px] md:pt-[100px]">
         <div className="container px-4 md:px-6">
           <div className="flex flex-col items-center justify-center space-y-4 text-center">
             <div className="space-y-2">

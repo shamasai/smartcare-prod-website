@@ -70,6 +70,7 @@ import { parsePhoneNumber } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format } from "date-fns";
+import supabase from "@/SupabaseConfig";
 
 export default function BookAppointmentPage() {
   const router = useRouter();
@@ -125,11 +126,9 @@ export default function BookAppointmentPage() {
   useEffect(() => {
     if (phoneNumber) {
       const parsedPhone = phoneNumber ? parsePhoneNumber(phoneNumber) : null;
-      console.log(parsedPhone);
       const nationalNumber = parsedPhone
         ? parsedPhone.nationalNumber
         : "Not selected";
-      console.log(nationalNumber);
       setPhone(nationalNumber);
     }
   }, [phoneNumber]);
@@ -140,28 +139,87 @@ export default function BookAppointmentPage() {
     const UserData = userString ? JSON.parse(userString) : null;
 
     setUser(UserData);
-    setFirstName(UserData?.first_name);
-    setLastName(UserData?.last_name);
-    setEmail(UserData?.email);
-    setPhone(UserData?.phone || phoneNumber);
-    setEmtNumber(UserData?.emirate_id);
-    setPassportNumber(UserData?.passport_id);
-    setaddress(UserData?.address);
-    setGender(UserData?.gender);
-    const DateOfBirth = UserData?.dob;
-    if (DateOfBirth) {
-      const formattedDate = DateOfBirth?.split("T")[0];
-      const date = formattedDate ? new Date(formattedDate) : null;
-      const month = String(date.getMonth() + 1).padStart(2, "0");
-      const day = String(date.getDate()).padStart(2, "0");
-      const year = String(date.getFullYear());
-      const formattedDateNew = `${year}-${month}-${day}`;
-      setDob(formattedDateNew);
-    }
+    // setFirstName(UserData?.first_name);
+    // setLastName(UserData?.last_name);
+    // setEmail(UserData?.email);
+    // setPhone(UserData?.phone || phoneNumber);
+    // setEmtNumber(UserData?.emirate_id);
+    // setPassportNumber(UserData?.passport_id);
+    // setaddress(UserData?.address);
+    // setGender(UserData?.gender);
+    // const DateOfBirth = UserData?.dob;
+    // if (DateOfBirth) {
+    //   const formattedDate = DateOfBirth?.split("T")[0];
+    //   const date = formattedDate ? new Date(formattedDate) : null;
+    //   const month = String(date.getMonth() + 1).padStart(2, "0");
+    //   const day = String(date.getDate()).padStart(2, "0");
+    //   const year = String(date.getFullYear());
+    //   const formattedDateNew = `${year}-${month}-${day}`;
+    //   setDob(formattedDateNew);
+    // }
   }, []);
 
-  console.log(dob);
-  console.log(phoneNumber);
+  const fetchToken = async () => {
+    try {
+      const rawAppId = "loEc4wvpjIp/2+rnAsmc0w=="; // has / + ==
+      const rawAppKey = "vPSs8hsgi6+GcI8mz8WRUnKYzFlkKvFPnx773clXRM8="; // has + =
+
+      const params = new URLSearchParams({
+        app_id: rawAppId,
+        app_key: rawAppKey,
+      });
+
+      const url = `https://ucexternalapi-test.uniteemr.org/gateway/authorize?${params.toString()}`;
+      const response = await fetch(url, {
+        method: "GET",
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        console.error("Token fetch failed:", data);
+        Alert.alert("Error", data?.title || "Failed to get access token");
+        return null;
+      }
+      return data; // or just return data.access_token if that's all you need
+    } catch (error) {
+      console.error("Network / fetch error:", error);
+      return null;
+    }
+  };
+
+  // Example in React Native / frontend / another edge function
+  async function getUniteemrToken() {
+    const res = await fetch(
+      "https://itelvvaretjpaveepvxd.supabase.co/functions/v1/super-endpoint",
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0ZWx2dmFyZXRqcGF2ZWVwdnhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEzMTIxNTQsImV4cCI6MjA4Njg4ODE1NH0.xkxnatXJr6OhH1HeR1tOeXxlLPRu_-GJIq_bRtenVro`,
+          "Content-Type": "application/json",
+        },
+      },
+    );
+
+    if (!res.ok) throw new Error("Token fetch failed");
+
+    const data = await res.json();
+    if (data.status !== "success") throw new Error(data.message);
+
+    return data.access_token;
+  }
+
+  useEffect(() => {
+    const getToken = async () => {
+      const tokenData = await fetchToken();
+      if (tokenData?.access_token) {
+        // Store it (e.g. AsyncStorage, context, zustand, etc.)
+        localStorage.setItem("access_token", tokenData.access_token);
+        // Use it for subsequent API calls with Authorization: Bearer ${token}
+      }
+    };
+
+    getToken();
+    getUniteemrToken();
+  }, []);
   useEffect(() => {
     const timer = setTimeout(() => {
       setPageLoading(false);
@@ -182,38 +240,40 @@ export default function BookAppointmentPage() {
     }
   }, [doctorId, dateParam, timeParam, step, toast]);
 
-  const fetchDepartments = async () => {
-    const response = await GetSoftClinicDepartments();
-    // const response = await GetDepartments();
-    setDepartmentsData(response?.data?.departments);
-  };
+  // const fetchDepartments = async () => {
+  //   const response = await GetSoftClinicDepartments();
+  //   setDepartmentsData(response?.data?.departments);
+  // };
   const fetchDoctors = async () => {
     // const response = await GetDoctors();
     const response = await GetSoftClinicDoctors();
-    setDoctorssData(response?.data?.doctors);
+    setDoctorssData(response?.Data);
   };
 
-  const fetchNationality = async () => {
-    // const response = await GetDoctors();
-    const response = await GetNationality();
-    setNationalities(response?.data?.countries);
-  };
+  // const fetchNationality = async () => {
+  //   const response = await GetNationality();
+  //   setNationalities(response?.data?.countries);
+  // };
   const fetchDoctorSlots = async () => {
     setSlotLoading(true);
     try {
       const now = new Date();
-      const fromDate = now.toISOString().split("T")[0]; // Current date in YYYY-MM-DD format
-      const toDate = new Date(now.setDate(now.getDate() + 4))
-        .toISOString()
-        .split("T")[0]; // 5 days later
+      // const fromDate = now.toISOString().split("T")[0]; // Current date in YYYY-MM-DD format
+      // const toDate = new Date(now.setDate(now.getDate() + 4))
+      //   .toISOString()
+      //   .split("T")[0]; // 5 days later
+      const yyyymmdd = new Date().toISOString().split("T")[0]; // "2026-02-24"
+
+      const [year, month, day] = yyyymmdd.split("-");
+      const fromDate = `${day}-${month}-${year}`;
 
       const data = {
-        doctor_license: selectedDoctor,
-        from_date: fromDate,
-        to_date: toDate,
+        doctor_id: selectedDoctor,
+        clinic_id: "DHA-F-5803102",
+        date: fromDate,
       };
       const response = await GetSoftClinicDoctorSlots(data);
-      setDoctorsSlots(response?.data?.availability || []);
+      setDoctorsSlots(response?.Data || []);
     } catch (error) {
       console.error("Error fetching doctor slots:", error);
       setDoctorsSlots([]);
@@ -222,15 +282,15 @@ export default function BookAppointmentPage() {
     }
   };
 
-  const fetchPackages = async () => {
-    const response = await GetServicePackages();
+  // const fetchPackages = async () => {
+  //   const response = await GetServicePackages();
 
-    setServicePackagesData(response?.data?.packages);
-  };
-  const fetchLabPackages = async () => {
-    const response = await GetLabPackages();
-    setLabPackagesData(response?.data?.packages);
-  };
+  //   setServicePackagesData(response?.data?.packages);
+  // };
+  // const fetchLabPackages = async () => {
+  //   const response = await GetLabPackages();
+  //   setLabPackagesData(response?.data?.packages);
+  // };
 
   const fetchClinicSlots = async () => {
     setSlotLoading(true);
@@ -250,15 +310,20 @@ export default function BookAppointmentPage() {
     setSlotLoading(true);
     try {
       const now = new Date();
-      const fromDate = now.toISOString().split("T")[0]; // Current date in YYYY-MM-DD format
-      const toDate = new Date(now.setDate(now.getDate() + 4))
-        .toISOString()
-        .split("T")[0]; // 5 days later
+      // const fromDate = now.toISOString().split("T")[0]; // Current date in YYYY-MM-DD format
+      // const toDate = new Date(now.setDate(now.getDate() + 4))
+      //   .toISOString()
+      //   .split("T")[0]; // 5 days later
+
+      const yyyymmdd = new Date().toISOString().split("T")[0]; // "2026-02-24"
+
+      const [year, month, day] = yyyymmdd.split("-");
+      const fromDate = `${day}-${month}-${year}`;
 
       const data = {
         doctor_license: "DHA-P-1234567",
-        from_date: fromDate,
-        to_date: toDate,
+        date: fromDate,
+        // to_date: toDate,
       };
       const response = await GetSoftClinicDoctorSlots(data);
       setDoctorsSlots(response?.data?.availability || []);
@@ -282,13 +347,12 @@ export default function BookAppointmentPage() {
   }, [selectedDoctor, selectedDate]);
 
   useEffect(() => {
-    fetchDepartments();
-    fetchPackages();
-    fetchNationality();
-    fetchLabPackages();
+    // fetchDepartments();
+    // fetchPackages();
+    // fetchNationality();
+    // fetchLabPackages();
   }, []);
 
-  console.log(ServicePackagesData);
   const filteredDoctors = selectedDepartment ? DoctorssData : [];
 
   const SelectedDepartmentDetail = DepartmentsData?.filter(
@@ -393,7 +457,6 @@ export default function BookAppointmentPage() {
         throw new Error("Failed to update emergency contact");
       }
       const updatedCustomer = await response.json();
-      console.log("Updated customer:", updatedCustomer);
     } catch (err) {
       console.log(err);
     }
@@ -424,14 +487,12 @@ export default function BookAppointmentPage() {
         throw new Error("Failed to update customer");
       }
       const updatedCustomer = await response.json();
-      console.log("Updated customer:", updatedCustomer);
       localStorage.setItem("User", JSON.stringify(updatedCustomer.data));
     } catch (err) {
       console.log(err);
     }
   };
 
-  console.log(SelectedDepartmentDetail?.[0]?.Doctors);
   const total_payment =
     selectedDepartment && SelectedDepartmentDetail?.[0]?.Doctors
       ? String(
@@ -445,7 +506,6 @@ export default function BookAppointmentPage() {
           ? String(selectedPackage?.clinicPrice ?? "0")
           : "0";
 
-  console.log(total_payment);
   const handlePackageConfirmation = async () => {
     setIsLoading(true);
     try {
@@ -569,8 +629,41 @@ export default function BookAppointmentPage() {
   //   emirateId: IdType === "Emirate ID" ? EmtNumber : "",
   //   passportId: IdType === "Passport ID" ? PassportNumber : "",
   // },
-  console.log(selectedPackageLocation);
-  console.log(selectedPackage);
+
+  const formatDateTime = (dateObj, timeStr) => {
+    if (!dateObj || !(dateObj instanceof Date) || isNaN(dateObj)) {
+      return ""; // or throw error / return fallback
+    }
+
+    // Clone date to avoid mutating original
+    const combined = new Date(dateObj);
+
+    if (timeStr) {
+      // Parse "02:15 PM" → hour & minute in 24h format
+      const [time, period] = timeStr.split(" ");
+      let [hour, minute] = time.split(":").map(Number);
+
+      // Convert 12-hour → 24-hour
+      if (period?.toUpperCase() === "PM" && hour !== 12) {
+        hour += 12;
+      }
+      if (period?.toUpperCase() === "AM" && hour === 12) {
+        hour = 0;
+      }
+
+      combined.setHours(hour, minute, 0, 0);
+    }
+
+    // Format DD-MM-YYYY HH:MM
+    const day = String(combined.getDate()).padStart(2, "0");
+    const month = String(combined.getMonth() + 1).padStart(2, "0");
+    const year = combined.getFullYear();
+    const hours = String(combined.getHours()).padStart(2, "0");
+    const minutes = String(combined.getMinutes()).padStart(2, "0");
+
+    return `${day}-${month}-${year} ${hours}:${minutes}`;
+  };
+
   const Order = async () => {
     const parsedPhone = phoneNumber ? parsePhoneNumber(phoneNumber) : null;
     const countryCode = parsedPhone
@@ -599,17 +692,40 @@ export default function BookAppointmentPage() {
         DepartmentName: DepartmentsData.find(
           (d) => d.departmentId === selectedDepartment,
         )?.department,
-        Time:
-          format(
-            new Date(
-              `1970-01-01T${
-                filteredSlots.find((d) => d.slotId === selectedTime)
-                  .available_time
-              }`,
-            ),
-            "h:mm a",
-          ) || "",
+        Time: selectedTime || "",
       },
+    };
+
+    const formattedDate = dob?.split("T")[0];
+    const date = formattedDate ? new Date(formattedDate) : null;
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    const year = String(date.getFullYear());
+    const formattedDateNew = `${day}-${month}-${year}`;
+
+    console.log("Selected Date", selectedDate);
+    console.log("Selected Time", selectedTime);
+
+    const formattedDateAndTime = formatDateTime(selectedDate, selectedTime);
+
+    const NewFlowData = {
+      firstname: firstName,
+      middlename: "",
+      lastname: lastName,
+      gender: Gender === "Male" ? "M" : "F",
+      mobileno: phone,
+      emailid: email,
+      dob: formattedDateNew,
+      phototype: "Passport",
+      photoid: "",
+      clinicid: "DHA-F-5803102",
+      doctorid: selectedDoctor,
+      doctorname: DoctorssData.find((d) => d.doctor_id === selectedDoctor)
+        ?.name,
+      startdatetime: formattedDateAndTime,
+      duration: "15",
+      remarks: reason,
+      requestedby: "Self",
     };
 
     const DataWithPackage = {
@@ -629,16 +745,7 @@ export default function BookAppointmentPage() {
         DepartmentName: DepartmentsData.find(
           (d) => d.departmentId === selectedDepartment,
         )?.department,
-        Time:
-          format(
-            new Date(
-              `1970-01-01T${
-                filteredSlots.find((d) => d.slotId === selectedTime)
-                  .available_time
-              }`,
-            ),
-            "h:mm a",
-          ) || "",
+        Time: selectedTime || "",
       },
     };
 
@@ -672,16 +779,7 @@ export default function BookAppointmentPage() {
         DepartmentName: DepartmentsData.find(
           (d) => d.departmentId === selectedDepartment,
         )?.department,
-        Time:
-          format(
-            new Date(
-              `1970-01-01T${
-                filteredSlots.find((d) => d.slotId === selectedTime)
-                  .available_time
-              }`,
-            ),
-            "h:mm a",
-          ) || "",
+        Time: selectedTime || "",
       },
     };
 
@@ -712,30 +810,21 @@ export default function BookAppointmentPage() {
         DepartmentName: DepartmentsData.find(
           (d) => d.departmentId === selectedDepartment,
         )?.department,
-        Time:
-          format(
-            new Date(
-              `1970-01-01T${
-                filteredSlots.find((d) => d.slotId === selectedTime)
-                  .available_time
-              }`,
-            ),
-            "h:mm a",
-          ) || "",
+        Time: selectedTime || "",
       },
     };
     try {
       let response;
-      if (UserType === "Guest" && selectedDoctor) {
-        response = await placeOrder(GuestData);
-        console.log(GuestData);
-      } else if (UserType === "user" && selectedDoctor) {
-        response = await placeOrder(Data);
-      } else if (UserType === "Guest" && selectedPackage) {
-        response = await placeOrder(GuestDataWithPackage);
-      } else if (UserType === "user" && selectedPackage) {
-        response = await placeOrder(DataWithPackage);
-      }
+      // if (UserType === "Guest" && selectedDoctor) {
+      //   response = await placeOrder(GuestData);
+      // } else if (UserType === "user" && selectedDoctor) {
+      //   response = await placeOrder(NewFlowData);
+      // } else if (UserType === "Guest" && selectedPackage) {
+      //   response = await placeOrder(GuestDataWithPackage);
+      // } else if (UserType === "user" && selectedPackage) {
+      //   response = await placeOrder(DataWithPackage);
+      // }
+      response = await placeOrder(NewFlowData);
 
       return response;
     } catch (error) {
@@ -748,7 +837,6 @@ export default function BookAppointmentPage() {
     setIsLoading(true);
     try {
       const orderResponse = await Order();
-      console.log(orderResponse);
       toast({
         title: `Appointment Booked!`,
         description:
@@ -762,7 +850,27 @@ export default function BookAppointmentPage() {
           selectedPackage?.packagePrice,
         );
       }
-      router.push(`/appointments/confirmation/${orderResponse?.visitId}`);
+      if (user) {
+        const { error } = await supabase.from("user_appointments").insert([
+          {
+            uid: user?.id,
+            appointment_id: orderResponse?.Data?.appointmentid,
+          },
+        ]);
+      } else {
+        const { error } = await supabase.from("guest_appointments").insert([
+          {
+            phone: phone,
+            appointment_id: orderResponse?.Data?.appointmentid,
+          },
+        ]);
+      }
+
+      if (orderResponse?.Data?.appointmentid) {
+        router.push(
+          `/appointments/confirmation/${orderResponse?.Data?.appointmentid}`,
+        );
+      }
     } catch (error) {
       console.error("Error in completeBooking:", error);
       toast({
@@ -807,35 +915,76 @@ export default function BookAppointmentPage() {
     },
   ];
 
-  console.log(user?.softclinic_patient_id);
+  // const filteredSlots =
+  //   selectedDate && Array.isArray(DoctorsSlots)
+  //     ? DoctorsSlots.find(
+  //         (slot) =>
+  //           slot.available_date.split("T")[0] ===
+  //           selectedDate.toISOString().split("T")[0],
+  //       )?.availabilityTimes || []
+  //     : [];
 
-  // console.log(selectedDepartment);
-  console.log(SelectedNationality);
+  // const isToday =
+  //   selectedDate && selectedDate.toDateString() === new Date().toDateString();
+  // const now = new Date();
+  // const currentHour = now.getHours();
+  // const currentMinute = now.getMinutes();
+  // const futureSlots = filteredSlots.filter((slot) => {
+  //   if (!isToday) return true;
+  //   const [slotHour, slotMinute] = slot.available_time.split(":").map(Number);
+  //   return !(
+  //     slotHour < currentHour ||
+  //     (slotHour === currentHour && slotMinute <= currentMinute)
+  //   );
+  // });
+
+  // Assuming:
+  // - selectedDate is a Date object (or null/undefined)
+  // - DoctorsSlots is the object shown above (or null/undefined)
+
+  const selectedDateStr = selectedDate
+    ? selectedDate.toISOString().split("T")[0] // "2026-02-24"
+    : null;
 
   const filteredSlots =
-    selectedDate && Array.isArray(DoctorsSlots)
-      ? DoctorsSlots.find(
-          (slot) =>
-            slot.available_date.split("T")[0] ===
-            selectedDate.toISOString().split("T")[0],
-        )?.availabilityTimes || []
+    selectedDateStr && DoctorsSlots && typeof DoctorsSlots === "object"
+      ? DoctorsSlots[selectedDateStr] || [] // directly access by date key
       : [];
 
-  const isToday =
-    selectedDate && selectedDate.toDateString() === new Date().toDateString();
+  // Check if selected date is today
+  const isToday = selectedDate
+    ? selectedDate.toDateString() === new Date().toDateString()
+    : false;
+
   const now = new Date();
   const currentHour = now.getHours();
   const currentMinute = now.getMinutes();
-  const futureSlots = filteredSlots.filter((slot) => {
-    if (!isToday) return true;
-    const [slotHour, slotMinute] = slot.available_time.split(":").map(Number);
+
+  // Filter out past slots **only on today**
+  const futureSlots = filteredSlots.filter((timeStr) => {
+    if (!isToday) return true; // all slots are future on other days
+
+    // Parse "10:30 AM" → hour & minute
+    const [time, period] = timeStr.split(" ");
+    let [hour, minute] = time.split(":").map(Number);
+
+    // Convert 12-hour format to 24-hour
+    if (period.toUpperCase() === "PM" && hour !== 12) {
+      hour += 12;
+    }
+    if (period.toUpperCase() === "AM" && hour === 12) {
+      hour = 0;
+    }
+
+    // Compare
     return !(
-      slotHour < currentHour ||
-      (slotHour === currentHour && slotMinute <= currentMinute)
+      hour < currentHour ||
+      (hour === currentHour && minute <= currentMinute)
     );
   });
   console.log(selectedDate);
   console.log(filteredSlots);
+  console.log(DoctorsSlots);
 
   // const displayedDepartment=
   const selectedDepartmentName = DepartmentsData.find(
@@ -843,13 +992,11 @@ export default function BookAppointmentPage() {
   )?.department;
 
   // Filter doctors by the selected department name
-  const filteredDoctorsData = DoctorssData.filter(
-    (d) => d.doctorDepartment === selectedDepartmentName,
-  );
+  // const filteredDoctorsData = DoctorssData.filter(
+  //   (d) => d.doctorDepartment === selectedDepartmentName,
+  // );
 
   // Log the result for debugging
-  console.log("Selected Department Name:", selectedDepartmentName);
-  console.log("Filtered Doctors:", filteredDoctorsData);
 
   const todayForDOB = new Date().toISOString().split("T")[0];
 
@@ -1193,30 +1340,9 @@ export default function BookAppointmentPage() {
                               </div>
                             </RadioGroup>
                           </div>
-                          <div className="space-y-2 pt-3">
+                          {/* <div className="space-y-2 pt-3">
                             <Label htmlFor="department">Department</Label>
-                            {/* <Select
-                              value={selectedDepartment}
-                              onValueChange={setSelectedDepartment}
-                            >
-                              <SelectTrigger
-                                id="department"
-                                className="border-brand-blue/30 focus:ring-brand-blue"
-                              >
-                                <SelectValue placeholder="Select a department" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {DepartmentsData.map((dept) => (
-                                  <SelectItem
-                                    key={dept.departmentId}
-                                    value={dept.departmentId}
-                                    // disabled={dept.Doctors.length === 0}
-                                  >
-                                    {dept.department}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select> */}
+
                             <br />
                             <Popover open={open} onOpenChange={setOpen}>
                               <PopoverTrigger asChild>
@@ -1269,7 +1395,6 @@ export default function BookAppointmentPage() {
                                                 : "opacity-0"
                                             }`}
                                           />
-                                          {/* {dept.department}(AED {dept.price}) */}
                                           {dept.department}
                                           {dept.price > 0 &&
                                             ` (AED ${dept.price})`}
@@ -1280,37 +1405,37 @@ export default function BookAppointmentPage() {
                                 </Command>
                               </PopoverContent>
                             </Popover>
-                          </div>
+                          </div> */}
                           <div className="space-y-2 pt-3">
-                            {filteredDoctorsData.length > 0 && (
+                            {DoctorssData.length > 0 && (
                               <>
                                 <Label>Select Doctor</Label>
                               </>
                             )}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                              {filteredDoctorsData?.map((items, index) => (
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
+                              {DoctorssData?.map((items, index) => (
                                 <div
                                   key={index}
                                   className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all hover:border-brand-blue hover:shadow-sm ${
-                                    selectedDoctor === items.license
+                                    selectedDoctor === items.doctor_id
                                       ? "border-brand-blue bg-brand-blue/5 ring-2 ring-brand-blue/30"
                                       : ""
                                   }`}
                                   onClick={() =>
-                                    setSelectedDoctor(items.license)
+                                    setSelectedDoctor(items.doctor_id)
                                   }
                                 >
-                                  <div className="relative h-16 w-16 rounded-full overflow-hidden border-2 border-white shadow-sm mr-4">
+                                  {/* <div className="relative h-16 w-16 rounded-full overflow-hidden border-2 border-white shadow-sm mr-4">
                                     <Image
                                       src="/placeholder.svg?height=64&width=64"
-                                      alt={items.doctor}
+                                      alt={items.name}
                                       fill
                                       className="object-cover"
                                     />
-                                  </div>
+                                  </div> */}
                                   <div>
                                     <h3 className="font-medium">
-                                      {items?.doctor}
+                                      {items?.name}
                                     </h3>
                                     {/* <p className="text-sm text-muted-foreground">
                                       FCPS:{" "}
@@ -1318,9 +1443,9 @@ export default function BookAppointmentPage() {
                                       MRCP:{" "}
                                       {doctor?.educationCertifications?.MRCP}
                                     </p> */}
-                                    <p className="text-sm text-muted-foreground">
+                                    {/* <p className="text-sm text-muted-foreground">
                                       {items?.doctorDepartment}
-                                    </p>
+                                    </p> */}
                                     {/* <div className="flex items-center mt-1">
                                       <div className="flex">
                                         {[1, 2, 3, 4, 5].map((star) => (
@@ -1360,10 +1485,7 @@ export default function BookAppointmentPage() {
                           <Button
                             onClick={nextStep}
                             disabled={
-                              !selectedDepartment ||
-                              !selectedDoctor ||
-                              !selectedLocation ||
-                              isLoading
+                              !selectedDoctor || !selectedLocation || isLoading
                             }
                             className="bg-brand-blue hover:bg-brand-blue/90"
                           >
@@ -1716,18 +1838,8 @@ export default function BookAppointmentPage() {
                         </p>
                         <p>
                           Selected Time:{" "}
-                          {filteredSlots.find((d) => d.slotId === selectedTime)
-                            ?.available_time
-                            ? format(
-                                new Date(
-                                  `1970-01-01T${
-                                    filteredSlots.find(
-                                      (d) => d.slotId === selectedTime,
-                                    ).available_time
-                                  }`,
-                                ),
-                                "h:mm a",
-                              )
+                          {filteredSlots.find((d) => d === selectedTime)
+                            ? selectedTime
                             : "Not selected"}
                         </p>
                       </div>
@@ -1760,7 +1872,7 @@ export default function BookAppointmentPage() {
                                   className="flex items-center space-x-2"
                                 >
                                   <RadioGroupItem
-                                    value={time?.slotId}
+                                    value={time}
                                     id={`time-${index}`}
                                     className="text-brand-blue"
                                   />
@@ -1769,12 +1881,13 @@ export default function BookAppointmentPage() {
                                     className="cursor-pointer"
                                   >
                                     {/* Convert 24-hour time to AM/PM format */}
-                                    {format(
+                                    {/* {format(
                                       new Date(
-                                        `1970-01-01T${time?.available_time}`,
+                                        `1970-01-01T${time}`,
                                       ),
                                       "h:mm a",
-                                    )}
+                                    )} */}
+                                    {time}
                                   </Label>
                                 </div>
                               ))}
@@ -1905,7 +2018,7 @@ export default function BookAppointmentPage() {
                               type="text"
                               onChange={(e) => setEmtNumber(e.target.value)}
                               maxLength={15}
-                              readOnly={UserType !== "Guest"}
+                              // readOnly={UserType !== "Guest"}
                             />
                           </div>
                         )}
@@ -1921,7 +2034,7 @@ export default function BookAppointmentPage() {
                               onChange={(e) =>
                                 setPassportNumber(e.target.value)
                               }
-                              readOnly={UserType !== "Guest"}
+                              // readOnly={UserType !== "Guest"}
                             />
                           </div>
                         )}
@@ -1935,7 +2048,7 @@ export default function BookAppointmentPage() {
                             className="border-brand-blue/30 focus:ring-brand-blue"
                             value={firstName}
                             onChange={(e) => setFirstName(e.target.value)}
-                            readOnly={UserType !== "Guest"}
+                            // readOnly={UserType !== "Guest"}
                           />
                         </div>
                         <div className="space-y-2">
@@ -1946,7 +2059,7 @@ export default function BookAppointmentPage() {
                             className="border-brand-blue/30 focus:ring-brand-blue"
                             value={lastName}
                             onChange={(e) => setLastName(e.target.value)}
-                            readOnly={UserType !== "Guest"}
+                            // readOnly={UserType !== "Guest"}
                           />
                         </div>
                       </div>
@@ -1960,7 +2073,7 @@ export default function BookAppointmentPage() {
                             className="border-brand-blue/30 focus:ring-brand-blue"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            readOnly={UserType !== "Guest"}
+                            // readOnly={UserType !== "Guest"}
                           />
                         </div>
                         <div className="space-y-2">
@@ -1971,7 +2084,7 @@ export default function BookAppointmentPage() {
                             className="border-brand-blue/30 focus:ring-brand-blue"
                             value={phone}
                             onChange={(e) => setPhone(e.target.value)}
-                            readOnly
+                            // readOnly
                           />
                         </div>
                       </div>
@@ -1994,11 +2107,11 @@ export default function BookAppointmentPage() {
                               <SelectItem value="Passport ID">
                                 Passport ID
                               </SelectItem> */}
-                            {Nationalities.map((items, index) => (
+                            {/* {Nationalities.map((items, index) => (
                               <SelectItem value={items?.countryId} key={index}>
                                 {items?.country}
                               </SelectItem>
-                            ))}
+                            ))} */}
                           </SelectContent>
                         </Select>
                       </div>
@@ -2031,7 +2144,7 @@ export default function BookAppointmentPage() {
                           <Select
                             value={Gender}
                             onValueChange={setGender}
-                            disabled={UserType !== "Guest"}
+                            // disabled={UserType !== "Guest"}
                           >
                             <SelectTrigger
                               id="id"
@@ -2266,7 +2379,7 @@ export default function BookAppointmentPage() {
                           </div>
                         ) : (
                           <>
-                            <div className="flex justify-between border-b pb-2">
+                            {/* <div className="flex justify-between border-b pb-2">
                               <span className="text-muted-foreground">
                                 Department:
                               </span>
@@ -2275,19 +2388,19 @@ export default function BookAppointmentPage() {
                                   (d) => d.departmentId === selectedDepartment,
                                 )?.department || "Not selected"}
                               </span>
-                            </div>
+                            </div> */}
                             <div className="flex justify-between border-b pb-2">
                               <span className="text-muted-foreground">
                                 Doctor:
                               </span>
                               <span className="font-medium">
                                 {DoctorssData.find(
-                                  (d) => d.license === selectedDoctor,
-                                )?.doctor || "Not selected"}
+                                  (d) => d.doctor_id === selectedDoctor,
+                                )?.name || "Not selected"}
                               </span>
                             </div>
 
-                            <div className="flex justify-between border-b pb-2">
+                            {/* <div className="flex justify-between border-b pb-2">
                               <span className="text-muted-foreground">
                                 Price:
                               </span>
@@ -2297,7 +2410,7 @@ export default function BookAppointmentPage() {
                                   (d) => d.departmentId === selectedDepartment,
                                 )?.price || ""}
                               </span>
-                            </div>
+                            </div> */}
                           </>
                         )}
 
@@ -2312,19 +2425,8 @@ export default function BookAppointmentPage() {
                         <div className="flex justify-between border-b pb-2">
                           <span className="text-muted-foreground">Time:</span>
                           <span className="font-medium">
-                            {filteredSlots.find(
-                              (d) => d.slotId === selectedTime,
-                            )?.available_time
-                              ? format(
-                                  new Date(
-                                    `1970-01-01T${
-                                      filteredSlots.find(
-                                        (d) => d.slotId === selectedTime,
-                                      ).available_time
-                                    }`,
-                                  ),
-                                  "h:mm a",
-                                )
+                            {filteredSlots.find((d) => d === selectedTime)
+                              ? selectedTime
                               : "Not selected"}
                           </span>
                         </div>

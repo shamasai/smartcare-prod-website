@@ -3,7 +3,7 @@ const handleDoctorsResponse = async (response) => {
   if (!response.ok) {
     const error = await response.json();
     throw new Error(
-      error.message || "Something went wrong with the Doctor API"
+      error.message || "Something went wrong with the Doctor API",
     );
   }
   return await response.json();
@@ -34,7 +34,7 @@ export const GetDoctorSlots = async (id, date) => {
         headers: {
           "Content-Type": "application/json",
         },
-      }
+      },
     );
     return await handleDoctorsResponse(response);
   } catch (error) {
@@ -52,7 +52,7 @@ export const GetClinicSlots = async (date) => {
         headers: {
           "Content-Type": "application/json",
         },
-      }
+      },
     );
     return await handleDoctorsResponse(response);
   } catch (error) {
@@ -79,13 +79,17 @@ export const CreateCard = async (data) => {
 
 export const placeOrder = async (data) => {
   try {
-    const response = await fetch(`${Base_url}/v1/order/add`, {
-      method: "post",
-      headers: {
-        "Content-Type": "application/json",
+    const response = await fetch(
+      `https://ucexternalapi-test.uniteemr.org/gateway/createappointment`,
+      {
+        method: "post",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+        },
+        body: JSON.stringify(data),
       },
-      body: JSON.stringify(data),
-    });
+    );
     return await handleDoctorsResponse(response);
   } catch (error) {
     console.log("Place Order Error:", error.message);
@@ -94,15 +98,17 @@ export const placeOrder = async (data) => {
 };
 
 export const GetOrderByUserId = async (id) => {
+  const today = new Date().toISOString().slice(0, 10).split('-').reverse().join('-');
   try {
     const response = await fetch(
-      `${Base_url}/v1/order/customer-order?customer_id=${id}`,
+      `https://ucexternalapi-test.uniteemr.org/gateway/getallappointments?clinic_id=DHA-F-5803102&from_date=01-01-2026&to_date=${today}`,
       {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
         },
-      }
+      },
     );
     return await handleDoctorsResponse(response);
   } catch (error) {

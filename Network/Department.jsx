@@ -45,7 +45,7 @@ export const GetDepartmentsByName = async (name) => {
         headers: {
           "Content-Type": "application/json",
         },
-      }
+      },
     );
     return await handleDepartmentsResponse(response);
   } catch (error) {
@@ -137,7 +137,7 @@ export const GetSoftClinicDepartments = async () => {
         headers: {
           "Content-Type": "application/json",
         },
-      }
+      },
     );
     return await handleDepartmentsResponse(response);
   } catch (error) {
@@ -148,12 +148,16 @@ export const GetSoftClinicDepartments = async () => {
 
 export const GetSoftClinicDoctors = async () => {
   try {
-    const response = await fetch(`${Base_url}/v1/doctor/clinical-doctors`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
+    const response = await fetch(
+      `https://ucexternalapi-test.uniteemr.org/gateway/getdoctors`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+        },
       },
-    });
+    );
     return await handleDepartmentsResponse(response);
   } catch (error) {
     console.log("Department Fetch Error:", error.message);
@@ -161,17 +165,19 @@ export const GetSoftClinicDoctors = async () => {
   }
 };
 export const GetSoftClinicDoctorSlots = async (data) => {
+  
   try {
     // const queryParams = new URLSearchParams(data).toString();
     const response = await fetch(
-      `${Base_url}/v1/doctor/get-clinic-soft-doctors-slots`,
+      `https://ucexternalapi-test.uniteemr.org/gateway/available-slots?doctor_id=${data.doctor_id}&clinic_id=${data.clinic_id}&date=${data.date}`,
       {
-        method: "POST",
+        method: "GET",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
         },
-        body: JSON.stringify(data),
-      }
+        // body: JSON.stringify(data),
+      },
     );
     return await handleDepartmentsResponse(response);
   } catch (error) {
@@ -189,7 +195,7 @@ export const GetMedicalRecords = async (id) => {
         headers: {
           "Content-Type": "application/json",
         },
-      }
+      },
     );
     return await handleDepartmentsResponse(response);
   } catch (error) {

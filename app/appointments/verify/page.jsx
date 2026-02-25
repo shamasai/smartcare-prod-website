@@ -1,4 +1,4 @@
-"use client";
+n"use client";
 import { Suspense } from "react";
 import Verify from "../../../components/VerifyPage";
 export default function VerifyPage() {

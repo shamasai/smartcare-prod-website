@@ -57,6 +57,7 @@ export default function AccountPage() {
   const [message, setMessage] = useState("");
   const [ReScheduleDone, setReScheduleDone] = useState(false);
   const [MedicalRecordsData, setMedicalRecordsData] = useState([]);
+  const [AppointmentIds, setAppointmentIds] = useState();
 
   console.log(selectedOrderDetail);
 
@@ -73,7 +74,7 @@ export default function AccountPage() {
 
   const fetchUserOrders = async (id) => {
     const response = await GetOrderByUserId(id);
-    setOrders(response);
+    setOrders(response?.Data || []);
   };
 
   const fetchMedicalRecords = async (id) => {
@@ -93,6 +94,19 @@ export default function AccountPage() {
     else setUser(data || null);
   };
 
+  const fetchUserAppointmentIds = async (id) => {
+    const { data, error } = await supabase
+      .from("user_appointments")
+      .select("*")
+      .eq("uid", id)
+      .order("created_at", { ascending: false });
+
+    if (error) console.error(error);
+    else setAppointmentIds(data || null);
+  };
+
+  console.log(AppointmentIds);
+
   useEffect(() => {
     const userString =
       localStorage.getItem("User") || sessionStorage.getItem("User");
@@ -103,6 +117,7 @@ export default function AccountPage() {
       // setUser(UserData);
       fetchUserDetail(UserData.id);
       fetchUserOrders(UserData.uid);
+      fetchUserAppointmentIds(UserData.id);
     }
   }, [ReScheduleDone]);
 
@@ -300,6 +315,16 @@ export default function AccountPage() {
     }
   };
 
+  console.log(AppointmentIds);
+  console.log(Orders);
+
+  const matchingOrders = Orders?.filter((order) =>
+    AppointmentIds?.some(
+      (appt) => appt.appointment_id === order?.appointmentid,
+    ),
+  );
+
+  console.log(matchingOrders);
   return (
     <div className="flex flex-col min-h-screen">
       <section className="w-full py-12 md:py-24 lg:py-32 bg-gradient-to-r from-brand-blue/20 to-brand-blue/5">
@@ -332,9 +357,7 @@ export default function AccountPage() {
                   />
                 </div> */}
                 <div className="text-center">
-                  <h2 className="text-xl font-bold">
-                    {user?.first_name}
-                  </h2>
+                  <h2 className="text-xl font-bold">{user?.first_name}</h2>
                   <p className="text-sm text-muted-foreground">
                     Patient ID: {user?.patient_id}
                   </p>
@@ -500,32 +523,32 @@ export default function AccountPage() {
                       <CardTitle>Upcoming Appointments</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      {Orders?.data?.length > 0 ? (
+                      {matchingOrders?.length > 0 ? (
                         <div className="space-y-4">
-                          {Orders?.data?.map((appointment) => (
+                          {matchingOrders?.map((appointment) => (
                             <div
-                              key={appointment.visitId}
+                              key={appointment.appointmentid}
                               className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:border-brand-blue/30 hover:shadow-sm transition-all"
                             >
                               <div className="space-y-1">
                                 <div className="font-medium text-brand-blue">
-                                  {appointment.Doctor?.name}
+                                  {appointment.doctorname}
                                 </div>
                                 <div className="text-sm text-muted-foreground">
                                   {appointment.Doctor?.professionalTitle}
                                 </div>
                                 <div className="text-sm text-muted-foreground">
-                                  VisitId {appointment.visitId}
+                                  Appointment ID {appointment.appointmentid}
                                 </div>
                                 <div className="flex items-center text-sm">
                                   <Calendar className="mr-1 h-4 w-4 text-brand-blue" />
-                                  {appointment?.request_payload?.Date}
-                                </div>
-                                <div className="flex items-center text-sm">
-                                  <Clock className="mr-1 h-4 w-4 text-brand-blue" />
-                                  {appointment?.otherDetails?.Time}
+                                  {appointment?.appointmentendtime}
                                 </div>
                                 {/* <div className="flex items-center text-sm">
+                                  <Clock className="mr-1 h-4 w-4 text-brand-blue" />
+                                  {appointment?.otherDetails?.Time}
+                                </div> */}
+                                <div className="flex items-center text-sm">
                                   {appointment.status === "Confirmed" ? (
                                     <CheckCircle2 className="mr-1 h-4 w-4 text-green-500" />
                                   ) : (
@@ -538,9 +561,9 @@ export default function AccountPage() {
                                         : "text-amber-500"
                                     }`}
                                   >
-                                    {appointment.order_status}
+                                    {appointment.statusdescription}
                                   </span>
-                                </div> */}
+                                </div>
                               </div>
                               {appointment?.otherDetails?.VideoLink && (
                                 <div className="flex space-x-2 mt-4 md:mt-0">
