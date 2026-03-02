@@ -35,6 +35,7 @@ import UserProfile from "./UserProfile";
 import { GetOrderByUserId } from "@/Network/Doctors";
 import { useSearchParams } from "next/navigation";
 import { GetDoctorSlots } from "@/Network/Doctors";
+import { GetSoftClinicDoctorSlots } from "@/Network/Department";
 import axios from "axios";
 import { GetMedicalRecords } from "@/Network/Department";
 import supabase from "@/SupabaseConfig";
@@ -72,8 +73,8 @@ export default function AccountPage() {
 
   console.log(DefaultActiveTab);
 
-  const fetchUserOrders = async (id) => {
-    const response = await GetOrderByUserId(id);
+  const fetchUserOrders = async () => {
+    const response = await GetOrderByUserId();
     setOrders(response?.Data || []);
   };
 
@@ -116,7 +117,7 @@ export default function AccountPage() {
     if (UserData?.id) {
       // setUser(UserData);
       fetchUserDetail(UserData.id);
-      fetchUserOrders(UserData.uid);
+      fetchUserOrders();
       fetchUserAppointmentIds(UserData.id);
     }
   }, [ReScheduleDone]);
@@ -253,12 +254,18 @@ export default function AccountPage() {
     setSlotLoading(true);
     try {
       const formattedDate = selectedDate.toISOString().split("T")[0];
-      const response = await GetDoctorSlots(
-        selectedOrderDetail?.doctor_id,
-        formattedDate,
-      );
 
-      setDoctorsSlots(response?.slots || []);
+      const [year, month, day] = formattedDate.split("-");
+      const fromDate = `${day}-${month}-${year}`;
+      const data = {
+        doctor_id: selectedOrderDetail?.doctor_id,
+        clinic_id: selectedOrderDetail?.clinic_id,
+        date: fromDate,
+      };
+
+      const response = await GetSoftClinicDoctorSlots(data);
+
+      setDoctorsSlots(response?.Data || []);
     } catch (error) {
       console.error("Error fetching doctor slots:", error);
       setDoctorsSlots([]);
@@ -268,6 +275,40 @@ export default function AccountPage() {
     }
   };
 
+  const formatDateTime = (dateObj, timeStr) => {
+    if (!dateObj || !(dateObj instanceof Date) || isNaN(dateObj)) {
+      return ""; // or throw error / return fallback
+    }
+
+    // Clone date to avoid mutating original
+    const combined = new Date(dateObj);
+
+    if (timeStr) {
+      // Parse "02:15 PM" → hour & minute in 24h format
+      const [time, period] = timeStr.split(" ");
+      let [hour, minute] = time.split(":").map(Number);
+
+      // Convert 12-hour → 24-hour
+      if (period?.toUpperCase() === "PM" && hour !== 12) {
+        hour += 12;
+      }
+      if (period?.toUpperCase() === "AM" && hour === 12) {
+        hour = 0;
+      }
+
+      combined.setHours(hour, minute, 0, 0);
+    }
+
+    // Format DD-MM-YYYY HH:MM
+    const day = String(combined.getDate()).padStart(2, "0");
+    const month = String(combined.getMonth() + 1).padStart(2, "0");
+    const year = combined.getFullYear();
+    const hours = String(combined.getHours()).padStart(2, "0");
+    const minutes = String(combined.getMinutes()).padStart(2, "0");
+
+    return `${day}-${month}-${year} ${hours}:${minutes}`;
+  };
+
   useEffect(() => {
     if (selectedOrderDetail) {
       fetchDoctorSlots();
@@ -275,34 +316,43 @@ export default function AccountPage() {
   }, [selectedOrderDetail, selectedDate]);
 
   const handLeReSechedule = async () => {
+    const formattedDateAndTime = formatDateTime(selectedDate, selectedTime);
     try {
       setIsLoading(true);
       const response = await axios.post(
-        "https://backend-9x8p.smartcareclinic.ae/v1/order/reschedule-slot",
+        "https://ucexternalapi-test.uniteemr.org/gateway/updateappointment",
         {
-          order_id: selectedOrderDetail?.order_id,
-          delete_slot_id:
-            selectedOrderDetail?.cart?.slotReservations[0]?.slot_reservation_id,
-          doctor_id: selectedOrderDetail?.doctor_id,
-          slotTiming: selectedTime,
-          slotDate: selectedDate,
-          slotDay: "Friday",
+          appointmentid: selectedOrderDetail?.appointmentid,
+          // delete_slot_id:
+          //   selectedOrderDetail?.cart?.slotReservations[0]?.slot_reservation_id,
+          // doctor_id: selectedOrderDetail?.doctor_id,
+          // slotTiming: selectedTime,
+          // slotDate: selectedDate,
+          // slotDay: "Friday",
+          startdatetime: formattedDateAndTime,
+          gender: "M",
+          clinicid: selectedOrderDetail?.clinic_id,
+          doctorid: selectedOrderDetail?.doctor_id,
+          lastname: selectedOrderDetail?.patientfullname,
+          mobileno: selectedOrderDetail?.patientmobilephone,
+          firstname: selectedOrderDetail?.patientfullname,
         },
         {
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("access_token")}`,
           },
         },
       );
-
-      const data = response.data;
+      setReScheduleDone(!ReScheduleDone);
+      // const data = response?.Data;
+      console.log(response);
       if (response) {
         setIsLoading(true);
         console.log("Reschedule Done");
         setMessage("Reschedule Done");
         setIsLoading(false);
         closeModal();
-        setReScheduleDone(true);
       }
     } catch (err) {
       setIsLoading(false);
@@ -324,7 +374,50 @@ export default function AccountPage() {
     ),
   );
 
+  // --------------------Slots---------------------
+  const selectedDateStr = selectedDate
+    ? selectedDate.toISOString().split("T")[0] // "2026-02-24"
+    : null;
+  const filteredSlots =
+    selectedDateStr && DoctorsSlots && typeof DoctorsSlots === "object"
+      ? DoctorsSlots[selectedDateStr] || []
+      : [];
+
+  console.log(filteredSlots);
+
+  const isToday = selectedDate
+    ? selectedDate.toDateString() === new Date().toDateString()
+    : false;
+
+  const now = new Date();
+  const currentHour = now.getHours();
+  const currentMinute = now.getMinutes();
+
+  // Filter out past slots **only on today**
+  const futureSlots = filteredSlots.filter((timeStr) => {
+    if (!isToday) return true; // all slots are future on other days
+
+    // Parse "10:30 AM" → hour & minute
+    const [time, period] = timeStr.split(" ");
+    let [hour, minute] = time.split(":").map(Number);
+
+    // Convert 12-hour format to 24-hour
+    if (period.toUpperCase() === "PM" && hour !== 12) {
+      hour += 12;
+    }
+    if (period.toUpperCase() === "AM" && hour === 12) {
+      hour = 0;
+    }
+
+    // Compare
+    return !(
+      hour < currentHour ||
+      (hour === currentHour && minute <= currentMinute)
+    );
+  });
+
   console.log(matchingOrders);
+  console.log(futureSlots);
   return (
     <div className="flex flex-col min-h-screen">
       <section className="w-full py-12 md:py-24 lg:py-32 bg-gradient-to-r from-brand-blue/20 to-brand-blue/5">
@@ -565,31 +658,31 @@ export default function AccountPage() {
                                   </span>
                                 </div>
                               </div>
-                              {appointment?.otherDetails?.VideoLink && (
-                                <div className="flex space-x-2 mt-4 md:mt-0">
-                                  <Button
-                                    // onClick={() => openModal(appointment)}
-                                    onClick={() =>
-                                      window.open(
-                                        appointment?.otherDetails?.VideoLink,
-                                        "_blank",
-                                      )
-                                    }
-                                    variant="outline"
-                                    size="sm"
-                                    className="border-brand-blue text-brand-blue hover:bg-brand-blue/10"
-                                  >
-                                    Open Call Link
-                                  </Button>
-                                  {/* <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="text-brand-red border-brand-red hover:bg-brand-red/10"
-                                  >
-                                    Cancel
-                                  </Button> */}
-                                </div>
-                              )}
+                              {/* {appointment?.otherDetails?.VideoLink && ( */}
+                              <div className="flex space-x-2 mt-4 md:mt-0">
+                                <Button
+                                  onClick={() => openModal(appointment)}
+                                  // onClick={() =>
+                                  //   window.open(
+                                  //     appointment?.otherDetails?.VideoLink,
+                                  //     "_blank",
+                                  //   )
+                                  // }
+                                  variant="outline"
+                                  size="sm"
+                                  className="border-brand-blue text-brand-blue hover:bg-brand-blue/10"
+                                >
+                                  Reschedule
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="text-brand-red border-brand-red hover:bg-brand-red/10"
+                                >
+                                  Cancel
+                                </Button>
+                              </div>
+                              {/* )} */}
                             </div>
                           ))}
                         </div>
@@ -1017,53 +1110,45 @@ export default function AccountPage() {
                         <div className="space-y-2">
                           <Label>Select Time</Label>
                           <div className="h-[350px] overflow-y-auto border rounded-md p-4 border-brand-blue/30">
-                            <div className="mb-2 pb-2 border-b">
+                            {/* <div className="mb-2 pb-2 border-b">
                               <h3 className="text-sm font-medium text-brand-blue">
                                 Morning
                               </h3>
-                            </div>
+                            </div> */}
                             <RadioGroup
                               value={selectedTime}
                               onValueChange={setSelectedTime}
                               className="grid grid-cols-2 gap-2 mb-4"
                               disabled={isLoading}
                             >
-                              {DoctorsSlots?.slots
-                                ?.filter((time) => {
-                                  const [startTime] = time;
-                                  const [hours] = startTime
-                                    .split(":")
-                                    .map(Number);
-                                  return hours < 12;
-                                })
-                                .map((time, index) => (
-                                  <div
-                                    key={index}
-                                    className="flex items-center space-x-2"
+                              {futureSlots?.map((time, index) => (
+                                <div
+                                  key={index}
+                                  className="flex items-center space-x-2"
+                                >
+                                  <RadioGroupItem
+                                    value={time}
+                                    id={`time-${index}`}
+                                    className="text-brand-blue"
+                                  />
+                                  <Label
+                                    htmlFor={`time-${index}`}
+                                    className="cursor-pointer"
                                   >
-                                    <RadioGroupItem
-                                      value={`${time[0]}`}
-                                      id={`time-${index}`}
-                                      className="text-brand-blue"
-                                      disabled={isLoading}
-                                    />
-                                    <Label
-                                      htmlFor={`time-${index}`}
-                                      className="cursor-pointer"
-                                    >
-                                      {new Date(
-                                        `1970-01-01T${time[0]}`,
-                                      ).toLocaleTimeString([], {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                        hour12: true,
-                                      })}
-                                    </Label>
-                                  </div>
-                                ))}
+                                    {/* Convert 24-hour time to AM/PM format */}
+                                    {/* {format(
+                                      new Date(
+                                        `1970-01-01T${time}`,
+                                      ),
+                                      "h:mm a",
+                                    )} */}
+                                    {time}
+                                  </Label>
+                                </div>
+                              ))}
                             </RadioGroup>
 
-                            <div className="mb-2 pb-2 border-b">
+                            {/* <div className="mb-2 pb-2 border-b">
                               <h3 className="text-sm font-medium text-brand-blue">
                                 Afternoon
                               </h3>
@@ -1107,7 +1192,7 @@ export default function AccountPage() {
                                     </Label>
                                   </div>
                                 ))}
-                            </RadioGroup>
+                            </RadioGroup> */}
                           </div>
                         </div>
                       )}

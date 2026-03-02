@@ -1,3 +1,5 @@
+"use client";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -5,8 +7,31 @@ import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import heroImage1 from "../public/smartCare_hero.jpg";
+import supabase from "@/SupabaseConfig";
 
 export function HeroSection() {
+  const [CarouselImgData, setCarouselImgData] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchCarouselImages = async () => {
+    setIsLoading(true);
+    const { data, error } = await supabase.from("web_main_carousel").select("*");
+
+    if (error) {
+      console.error("Error fetching Members:", error);
+      setIsLoading(false);
+      return;
+    }
+
+    setCarouselImgData(data || []);
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    fetchCarouselImages();
+  }, []);
+
+  console.log(CarouselImgData)
   const sliderSettings = {
     dots: true,
     infinite: true,
@@ -28,7 +53,7 @@ export function HeroSection() {
   };
   const slides = [
     {
-      src: heroImage1,
+      src: CarouselImgData[0]?.image_url,
       alt: "Dubai Smartcare Polyclinic 1",
       // title: "Smarter Diagnostics with AI Technology",
       title: (
@@ -57,7 +82,7 @@ export function HeroSection() {
       ],
     },
     {
-      src: heroImage1,
+      src: CarouselImgData[1]?.image_url,
       alt: "Dubai Smartcare Polyclinic 2",
       // title: "SmartCare Health Checks — Prevention is Smarter than Cure",
       title: (
@@ -87,7 +112,7 @@ export function HeroSection() {
       ],
     },
     {
-      src: heroImage1,
+      src: CarouselImgData[2]?.image_url,
       alt: "Dubai Smartcare Polyclinic 3",
       // title: "Your Doctor. Your Schedule. Your Choice.",
       title: (

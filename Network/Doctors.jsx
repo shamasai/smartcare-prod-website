@@ -97,11 +97,11 @@ export const placeOrder = async (data) => {
   }
 };
 
-export const GetOrderByUserId = async (id) => {
+export const GetOrderByUserId = async () => {
   const today = new Date().toISOString().slice(0, 10).split('-').reverse().join('-');
   try {
     const response = await fetch(
-      `https://ucexternalapi-test.uniteemr.org/gateway/getallappointments?clinic_id=DHA-F-5803102&from_date=01-01-2026&to_date=${today}`,
+      `https://ucexternalapi-test.uniteemr.org/gateway/getallappointments?clinic_id=DHA-F-0000015&from_date=01-01-2026&to_date=04-04-2026`,
       {
         method: "GET",
         headers: {

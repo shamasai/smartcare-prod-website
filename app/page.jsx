@@ -36,6 +36,7 @@ import supabase from "../SupabaseConfig";
 export default function Home() {
   const [doctorsData, setDoctorsData] = useState([]);
   const [departmentsData, setDepartmentsData] = useState();
+  const [BlogsData, setBlogsData] = useState();
   const [BannersData, setBannersData] = useState();
   // const fetchDepartments = async () => {
   //   const response = await GetDepartments();
@@ -61,6 +62,13 @@ export default function Home() {
     if (error) console.error(error);
     else setDepartmentsData(data || []);
   };
+
+  const fetchBlogs = async () => {
+    const { data, error } = await supabase.from("blogs").select("*");
+
+    if (error) console.error(error);
+    else setBlogsData(data || []);
+  };
   const fetchBanners = async () => {
     const { data, error } = await supabase
       .from("carousel")
@@ -74,6 +82,7 @@ export default function Home() {
     fetchDepartments();
     fetchDoctors();
     fetchBanners();
+    fetchBlogs();
   }, []);
 
   const NewsliderSettings = {
@@ -96,6 +105,33 @@ export default function Home() {
     ),
   };
   console.log(BannersData);
+  console.log("Blogs Data is", BlogsData);
+
+  async function getUniteemrToken() {
+    const res = await fetch(
+      "https://itelvvaretjpaveepvxd.supabase.co/functions/v1/unite-token",
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0ZWx2dmFyZXRqcGF2ZWVwdnhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEzMTIxNTQsImV4cCI6MjA4Njg4ODE1NH0.xkxnatXJr6OhH1HeR1tOeXxlLPRu_-GJIq_bRtenVro`,
+          "Content-Type": "application/json",
+        },
+      },
+    );
+
+    if (!res.ok) throw new Error("Token fetch failed");
+
+    const data = await res.json();
+    // if (data.status !== "success") throw new Error(data.message);
+    console.log(data);
+    localStorage.setItem("access_token", data.access_token);
+
+    return data.access_token;
+  }
+
+  useEffect(() => {
+    getUniteemrToken();
+  }, []);
   return (
     <div className="flex flex-col min-h-screen">
       <HeroSection />
@@ -412,8 +448,115 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       <section className="w-full pb-[60px] md:pb-[100px] bg-gradient-to-b from-brand-blue/10 to-brand-blue/5 pt-[60px] md:pt-[100px]">
+        <div className="container px-4 md:px-6">
+          <div className="flex flex-col items-center justify-center space-y-4 text-center">
+            <div className="space-y-2">
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
+                Blogs
+              </h2>
+            </div>
+          </div>
+
+          {!BlogsData ? (
+            <div className="text-center py-12 text-gray-500">
+              Loading blogs...
+            </div>
+          ) : BlogsData.length === 0 ? (
+            <div className="text-center py-12 text-gray-500">
+              No blog posts available at the moment.
+            </div>
+          ) : (
+            <div className="container mx-auto mt-[60px]">
+              <div className="flex flex-col md:flex-row gap-6 md:gap-8">
+                {/* Latest (Featured) Blog – first item */}
+                {BlogsData[0] && (
+                  <div
+                    className="w-full md:w-[66%] h-auto md:h-[555px] p-6 rounded-2xl"
+                    style={{
+                      border: "1px solid #00000024",
+                      boxShadow: "0px 0px 8px 1px #0c002014",
+                    }}
+                  >
+                    <div className="relative h-[200px] md:h-[365px] w-full rounded-lg overflow-hidden">
+                      <Image
+                        src={BlogsData[0].img || "/placeholder-blog.jpg"}
+                        alt={BlogsData[0].title || "Blog image"}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+
+                    <div className="mt-6 flex justify-between">
+                      <div>
+                        <span className="text-[16px] font-medium text-[#EC5C35]">
+                          Latest
+                        </span>
+                        <h2 className="mt-3 text-2xl md:text-[28px] font-semibold leading-tight text-[#292219] line-clamp-1">
+                          {BlogsData[0].title}
+                        </h2>
+                        <p className="mt-4 text-[16px] font-normal leading-relaxed text-[#292219] line-clamp-1 ">
+                          {BlogsData[0].short_desc}
+                        </p>
+                      </div>
+
+                      <div className="mt-[20px] flex justify-end">
+                        <Link
+                          href={`/blogs/${BlogsData[0].id}`}
+                          className="inline-flex items-center text-brand-blue hover:text-brand-red font-medium"
+                        >
+                          <div className="w-[20px] h-[20px]">
+                            <Image
+                              src={ArrowLeft}
+                              alt="New image"
+                              width={30}
+                              height={20}
+                            />
+                          </div>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Previous Blogs – rest of the list */}
+                <div
+                  className="w-full md:w-[34%] rounded-2xl p-6"
+                  style={{
+                    border: "1px solid #00000024",
+                    boxShadow: "0px 0px 8px 1px #0c002014",
+                  }}
+                >
+                  <span className="text-[16px] font-medium text-[#EC5C35] block mb-4">
+                    Previous Posts
+                  </span>
+
+                  {BlogsData.slice(1).map((item) => (
+                    <div key={item.id}>
+                      <Link href={`/blogs/${item.id}`} className="block group">
+                        <h3 className="font-semibold text-[20px] leading-tight text-[#292219] group-hover:text-brand-blue transition-colors line-clamp-1">
+                          {item.title}
+                        </h3>
+                        <p className="mt-3 text-[15px] leading-relaxed text-[#292219]/90 line-clamp-2">
+                          {item.short_desc}
+                        </p>
+                      </Link>
+                      <hr className="my-[18px] border-gray-200" />
+                    </div>
+                  ))}
+
+                  {BlogsData.length <= 1 && (
+                    <p className="text-gray-500 text-center py-8">
+                      No previous posts available
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+      {/* <section className="w-full pb-[60px] md:pb-[100px] bg-gradient-to-b from-brand-blue/10 to-brand-blue/5 pt-[60px] md:pt-[100px]">
         <div className="container px-4 md:px-6">
           <div className="flex flex-col items-center justify-center space-y-4 text-center">
             <div className="space-y-2">
@@ -433,7 +576,7 @@ export default function Home() {
               >
                 <div className="relative h-[200px] md:h-[365px] w-full rounded-[6px] overflow-hidden">
                   <Image
-                    src={blogOne}
+                    src={BlogsData[0]?.img}
                     alt="New image"
                     fill
                     className="object-cover"
@@ -446,15 +589,11 @@ export default function Home() {
                       Latest
                     </span>
                     <h2 className="mt-[10px] text-[28px] font-[600] leading-[110%] text-[#292219]">
-                      Can AI Really Diagnose Me?
+                      {BlogsData[0]?.title}
                     </h2>
                     <p className="mt-[10px] text-[16px] font-[400] leading-[120%] text-[#292219]">
-                      Target Keywords: AI clinic Dubai / Smart Care Polyclinic
-                      Deira,
+                      {BlogsData[0]?.short_desc}
                     </p>
-                    {/* <p className="mt-[10px] text-[14px] font-[400] leading-[100%] text-[#94908C]">
-                      May 28, 2025
-                    </p> */}
                   </div>
 
                   <Link href="/blogs/blog_one">
@@ -480,70 +619,29 @@ export default function Home() {
                 <span className="text-[16px] font-[500] leading-[100%] text-[#EC5C35]">
                   Previous
                 </span>
-
-                <div className="mt-[16px]">
-                  <Link href="/blogs/blog_two">
-                    <h3 className="font-[600] text-[20px] leading-[100%] text-[#292219]">
-                      Why Am I So Tired?
-                    </h3>
-                    <p className="newText font-[400] text-[16px] leading-[120%] text-[#292219] mt-[12px]">
-                      Target Keywords: Fatigue treatment Dubai, Blood tests
-                      Deira....
-                    </p>
-                    {/* <p className="font-[400] text-[14px] leading-[100%] text-[#94908C] mt-[12px]">
-                      May 14, 2025
-                    </p> */}
-                  </Link>
-                </div>
-                <hr className="my-[28px]" />
-                <div>
-                  <Link href="/blogs/blog_three">
-                    <h3 className="font-[600] text-[20px] leading-[100%] text-[#292219]">
-                      Is It a Cold, the Flu
-                    </h3>
-                    <p className="newText font-[400] text-[16px] leading-[120%] text-[#292219] mt-[12px]">
-                      Target Keywords: GP doctor Deira, flu treatment Dubai...
-                    </p>
-                    {/* <p className="font-[400] text-[14px] leading-[100%] text-[#94908C] mt-[12px]">
-                      May 8, 2025
-                    </p> */}
-                  </Link>
-                </div>
-                <hr className="my-[28px]" />
-                <div>
-                  <Link href="/blogs/blog_four">
-                    <h3 className="font-[600] text-[20px] leading-[100%] text-[#292219]">
-                      Vitamin D Deficiency in Dubai.
-                    </h3>
-                    <p className="newText font-[400] text-[16px] leading-[120%] text-[#292219] mt-[12px]">
-                      Vitamin D Deficiency in Dubai...
-                    </p>
-                    {/* <p className="font-[400] text-[14px] leading-[100%] text-[#94908C] mt-[12px]">
-                      April 30, 2025
-                    </p> */}
-                  </Link>
-                </div>
-                <hr className="my-[28px]" />
-
-                <div>
-                  <Link href="/blogs/blog_five">
-                    <h3 className="font-[600] text-[20px] leading-[100%] text-[#292219]">
-                      Your Skin is Your
-                    </h3>
-                    <p className="newText font-[400] text-[16px] leading-[120%] text-[#292219] mt-[12px]">
-                      We often treat our skin as a separate entity—something to
-                      ...
-                    </p>
-                    {/* <p className="font-[400] text-[14px] leading-[100%] text-[#94908C] mt-[12px]">
-                      April 30, 2025
-                    </p> */}
-                  </Link>
-                </div>
+                {BlogsData?.slice(1)?.map((items, index) => {
+                  return (
+                    <>
+                      <div className="mt-[16px]" key={index}>
+                        <Link href="/blogs/blog_two">
+                          <h3 className="font-[600] text-[20px] leading-[100%] text-[#292219] truncate">
+                            {items?.title}
+                          </h3>
+                          <p className="newText font-[400] text-[16px] leading-[120%] text-[#292219] mt-[12px] line-clamp-2">
+                            {items?.short_desc}
+                          </p>
+                        </Link>
+                      </div>
+                      <hr className="my-[28px]" />
+                    </>
+                  );
+                })}
+                
               </div>
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
       <TestimonialSection />
 

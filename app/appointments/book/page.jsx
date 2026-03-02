@@ -122,7 +122,6 @@ export default function BookAppointmentPage() {
   const [showPackageConfirmation, setShowPackageConfirmation] = useState(false);
   const [Nationalities, setNationalities] = useState();
   const [SelectedNationality, setSelectedNationality] = useState();
-
   useEffect(() => {
     if (phoneNumber) {
       const parsedPhone = phoneNumber ? parsePhoneNumber(phoneNumber) : null;
@@ -159,67 +158,38 @@ export default function BookAppointmentPage() {
     // }
   }, []);
 
-  const fetchToken = async () => {
-    try {
-      const rawAppId = "loEc4wvpjIp/2+rnAsmc0w=="; // has / + ==
-      const rawAppKey = "vPSs8hsgi6+GcI8mz8WRUnKYzFlkKvFPnx773clXRM8="; // has + =
+  // const fetchToken = async () => {
+  //   try {
+  //     const rawAppId = "loEc4wvpjIp/2+rnAsmc0w=="; // has / + ==
+  //     const rawAppKey = "vPSs8hsgi6+GcI8mz8WRUnKYzFlkKvFPnx773clXRM8="; // has + =
 
-      const params = new URLSearchParams({
-        app_id: rawAppId,
-        app_key: rawAppKey,
-      });
+  //     const params = new URLSearchParams({
+  //       app_id: rawAppId,
+  //       app_key: rawAppKey,
+  //     });
 
-      const url = `https://ucexternalapi-test.uniteemr.org/gateway/authorize?${params.toString()}`;
-      const response = await fetch(url, {
-        method: "GET",
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        console.error("Token fetch failed:", data);
-        Alert.alert("Error", data?.title || "Failed to get access token");
-        return null;
-      }
-      return data; // or just return data.access_token if that's all you need
-    } catch (error) {
-      console.error("Network / fetch error:", error);
-      return null;
-    }
-  };
+  //     const url = `https://ucexternalapi-test.uniteemr.org/gateway/authorize?app_id=loEc4wvpjIp/2%2BrnAsmc0w%3D%3D&app_key=vPSs8hsgi6%2BGcI8mz8WRUnKYzFlkKvFPnx773clXRM8%3D`;
+  //     const response = await fetch(url, {
+  //       method: "GET",
+  //       headers: {
+  //         Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJlNGZmMGEyNC00MTFkLTQxYzAtYmJmMi1mYThiZWQ0ZWQ4ZDUiLCJJZCI6IjQwMDI5IiwibWFwcGluZ0lkIjoiMTQ5MSIsInZhbGlkVG8iOiIyLzI2LzIwMjYgMjoyMTo1OSBQTSIsIm1vZHVsZU5hbWUiOiJBbGwiLCJleHAiOjE3NzIxMDEzMTksImlzcyI6Imh0dHBzOi8vdWNleHRlcm5hbGFwaS10ZXN0LnVuaXRlZW1yLm9yZyIsImF1ZCI6Imh0dHBzOi8vdWNleHRlcm5hbGFwaS10ZXN0LnVuaXRlZW1yLm9yZyJ9.bcEm86KH805VESLxOwMLJhF-2Uah_i4Z7cYwTMHcWbU`,
+  //       },
+  //     });
+  //     const data = await response.json();
+  //     if (!response.ok) {
+  //       console.error("Token fetch failed:", data);
+  //       Alert.alert("Error", data?.title || "Failed to get access token");
+  //       return null;
+  //     }
+  //     return data; // or just return data.access_token if that's all you need
+  //   } catch (error) {
+  //     console.error("Network / fetch error:", error);
+  //     return null;
+  //   }
+  // };
 
   // Example in React Native / frontend / another edge function
-  async function getUniteemrToken() {
-    const res = await fetch(
-      "https://itelvvaretjpaveepvxd.supabase.co/functions/v1/super-endpoint",
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0ZWx2dmFyZXRqcGF2ZWVwdnhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEzMTIxNTQsImV4cCI6MjA4Njg4ODE1NH0.xkxnatXJr6OhH1HeR1tOeXxlLPRu_-GJIq_bRtenVro`,
-          "Content-Type": "application/json",
-        },
-      },
-    );
 
-    if (!res.ok) throw new Error("Token fetch failed");
-
-    const data = await res.json();
-    if (data.status !== "success") throw new Error(data.message);
-
-    return data.access_token;
-  }
-
-  useEffect(() => {
-    const getToken = async () => {
-      const tokenData = await fetchToken();
-      if (tokenData?.access_token) {
-        // Store it (e.g. AsyncStorage, context, zustand, etc.)
-        localStorage.setItem("access_token", tokenData.access_token);
-        // Use it for subsequent API calls with Authorization: Bearer ${token}
-      }
-    };
-
-    getToken();
-    getUniteemrToken();
-  }, []);
   useEffect(() => {
     const timer = setTimeout(() => {
       setPageLoading(false);
@@ -269,7 +239,7 @@ export default function BookAppointmentPage() {
 
       const data = {
         doctor_id: selectedDoctor,
-        clinic_id: "DHA-F-5803102",
+        clinic_id: "DHA-F-0000015",
         date: fromDate,
       };
       const response = await GetSoftClinicDoctorSlots(data);
@@ -718,7 +688,7 @@ export default function BookAppointmentPage() {
       dob: formattedDateNew,
       phototype: "Passport",
       photoid: "",
-      clinicid: "DHA-F-5803102",
+      clinicid: "DHA-F-0000015",
       doctorid: selectedDoctor,
       doctorname: DoctorssData.find((d) => d.doctor_id === selectedDoctor)
         ?.name,
@@ -948,10 +918,9 @@ export default function BookAppointmentPage() {
 
   const filteredSlots =
     selectedDateStr && DoctorsSlots && typeof DoctorsSlots === "object"
-      ? DoctorsSlots[selectedDateStr] || [] // directly access by date key
+      ? DoctorsSlots[selectedDateStr] || []
       : [];
 
-  // Check if selected date is today
   const isToday = selectedDate
     ? selectedDate.toDateString() === new Date().toDateString()
     : false;
@@ -1481,7 +1450,7 @@ export default function BookAppointmentPage() {
                             </div>
                           </div>
                         </div>
-                        {/* <div className="flex justify-end">
+                       <div className="flex justify-end">
                           <Button
                             onClick={nextStep}
                             disabled={
@@ -1500,7 +1469,7 @@ export default function BookAppointmentPage() {
                               </>
                             )}
                           </Button>
-                        </div> */}
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
@@ -1987,7 +1956,7 @@ export default function BookAppointmentPage() {
                       </p>
                     </div>
                     <div className="space-y-4">
-                      <div className="grid gap-4 md:grid-cols-1">
+                      {/* <div className="grid gap-4 md:grid-cols-1">
                         <div className="space-y-2 pt-3">
                           <Label htmlFor="id">Select ID Type</Label>
                           <Select value={IdType} onValueChange={setIdType}>
@@ -2038,7 +2007,7 @@ export default function BookAppointmentPage() {
                             />
                           </div>
                         )}
-                      </div>
+                      </div> */}
                       <div className="grid gap-4 md:grid-cols-2">
                         <div className="space-y-2">
                           <Label htmlFor="firstName">First Name*</Label>
@@ -2088,7 +2057,7 @@ export default function BookAppointmentPage() {
                           />
                         </div>
                       </div>
-                      <div className="space-y-2 pt-3">
+                      {/* <div className="space-y-2 pt-3">
                         <Label htmlFor="id">Select Nationality</Label>
                         <Select
                           value={SelectedNationality}
@@ -2101,20 +2070,10 @@ export default function BookAppointmentPage() {
                             <SelectValue placeholder="Select Nationality" />
                           </SelectTrigger>
                           <SelectContent>
-                            {/* <SelectItem value="Emirate ID">
-                                Emirate ID
-                              </SelectItem>
-                              <SelectItem value="Passport ID">
-                                Passport ID
-                              </SelectItem> */}
-                            {/* {Nationalities.map((items, index) => (
-                              <SelectItem value={items?.countryId} key={index}>
-                                {items?.country}
-                              </SelectItem>
-                            ))} */}
+                          
                           </SelectContent>
                         </Select>
-                      </div>
+                      </div> */}
                       <div className="grid gap-4 md:grid-cols-2">
                         <div className="space-y-2">
                           <Label htmlFor="dob">Date of Birth*</Label>
@@ -2195,7 +2154,7 @@ export default function BookAppointmentPage() {
                         onClick={nextStep}
                         disabled={
                           isLoading ||
-                          (!EmtNumber && !PassportNumber) ||
+                          // (!EmtNumber && !PassportNumber) ||
                           !firstName ||
                           !lastName ||
                           !email ||

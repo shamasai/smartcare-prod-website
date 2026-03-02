@@ -19,20 +19,15 @@ export default function DepartmentsPage() {
   const [departmentsData, setDepartmentsData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const priorityOrder = [
-    "Dermatology",
-    "Obstetrics and Gynaecology",
-    "Dentistry",
-    "General Practitioner",
-  ];
-
   const fetchDepartments = async () => {
     setIsLoading(true);
+
     const { data, error } = await supabase
       .from("departments")
       .select("*")
       .eq("status", "Active")
-      .order("created_at", { ascending: false });
+      .order("sort_number", { ascending: true, nullsLast: true })   // ← main sorting
+      .order("name", { ascending: true });                           // fallback sort
 
     if (error) {
       console.error("Error fetching departments:", error);
@@ -40,24 +35,7 @@ export default function DepartmentsPage() {
       return;
     }
 
-    const sortedData = [...(data || [])].sort((a, b) => {
-      const aIndex = priorityOrder.indexOf(a.name);
-      const bIndex = priorityOrder.indexOf(b.name);
-
-      if (aIndex !== -1 && bIndex !== -1) {
-        return aIndex - bIndex;
-      }
-
-      // If only a is priority → a comes first
-      if (aIndex !== -1) return -1;
-      // If only b is priority → b comes first
-      if (bIndex !== -1) return 1;
-
-      // Neither in priority → keep original created_at descending order
-      return new Date(b.created_at) - new Date(a.created_at);
-    });
-
-    setDepartmentsData(sortedData);
+    setDepartmentsData(data || []);
     setIsLoading(false);
   };
 
