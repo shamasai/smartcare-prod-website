@@ -13,25 +13,38 @@ export function HeroSection() {
   const [CarouselImgData, setCarouselImgData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  // const fetchCarouselImages = async () => {
+  //   setIsLoading(true);
+  //   const { data, error } = await supabase
+  //     .from("web_main_carousel")
+  //     .order("sort_number", { ascending: true, nullsLast: true })
+  //     .select("*")
+  //     .order("created_at", { ascending: false });
+  //   if (error) {
+  //     console.error("Error fetching Members:", error);
+  //     setIsLoading(false);
+  //     return;
+  //   }
+
+  //   setCarouselImgData(data || []);
+  //   setIsLoading(false);
+  // };
+
   const fetchCarouselImages = async () => {
-    setIsLoading(true);
-    const { data, error } = await supabase.from("web_main_carousel").select("*");
+    const { data, error } = await supabase
+      .from("web_main_carousel")
+      .select("*")
+      .order("slide_number", { ascending: true, nullsLast: true })
+      .order("created_at", { ascending: false });
 
-    if (error) {
-      console.error("Error fetching Members:", error);
-      setIsLoading(false);
-      return;
-    }
-
-    setCarouselImgData(data || []);
-    setIsLoading(false);
+    if (error) console.error(error);
+    else setCarouselImgData(data || []);
   };
-
   useEffect(() => {
     fetchCarouselImages();
   }, []);
 
-  console.log(CarouselImgData)
+  console.log(CarouselImgData);
   const sliderSettings = {
     dots: true,
     infinite: true,
