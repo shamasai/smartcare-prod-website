@@ -108,7 +108,7 @@ export function Footer() {
                   href="/departments/General%20Practitioner"
                   className="text-muted-foreground hover:text-foreground"
                 >
-                  General Practitioner
+                  General Practitioner (GP)
                 </Link>
               </li>
               <li>
