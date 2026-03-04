@@ -99,6 +99,18 @@ export function Header() {
                   <Link href="/departments" onClick={() => setIsOpen(false)}>
                     Departments
                   </Link>
+
+                  <Link href="/AIMachines/smart_ai" onClick={() => setIsOpen(false)}>
+                    Smart AI Hydrafacial
+                  </Link>
+
+                  <Link href="/AIMachines/mnRF" onClick={() => setIsOpen(false)}>
+                    MicroneedlingRF
+                  </Link>
+
+                  <Link href="/AIMachines/GentleMax" onClick={() => setIsOpen(false)}>
+                    Laser Removal by Candela
+                  </Link>
                   {/* <Link href="/doctors" onClick={() => setIsOpen(false)}>
                   Doctors
                 </Link> */}

@@ -105,10 +105,18 @@ export function Footer() {
             <ul className="space-y-2 text-sm">
               <li>
                 <Link
-                  href="/departments/General%20Practitioner%20(GP)"
+                  href="/departments/General%20Practitioner"
                   className="text-muted-foreground hover:text-foreground"
                 >
-                  Smart GP
+                  General Practitioner
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/departments/Obstetrics%20and%20Gynaecology"
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  Obstetrics and Gynaecology
                 </Link>
               </li>
               <li>
@@ -117,14 +125,6 @@ export function Footer() {
                   className="text-muted-foreground hover:text-foreground"
                 >
                   Dentistry
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/departments/IV%20Infusion%20Therapy"
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  IV Infusion
                 </Link>
               </li>
             </ul>
