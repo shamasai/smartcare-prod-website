@@ -74,14 +74,14 @@ export function Footer() {
                   Departments
                 </Link>
               </li>
-              <li>
+              {/* <li>
                 <Link
                   href="/doctors"
                   className="text-muted-foreground hover:text-foreground"
                 >
                   Doctors
                 </Link>
-              </li>
+              </li> */}
               <li>
                 <Link
                   href="/appointments/book"
@@ -96,6 +96,24 @@ export function Footer() {
                   className="text-muted-foreground hover:text-foreground"
                 >
                   Refund Policy
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  href="/privacy"
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  Privacy Policy
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  href="/terms"
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  Terms and Conditions
                 </Link>
               </li>
             </ul>

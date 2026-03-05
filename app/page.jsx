@@ -672,7 +672,7 @@ export default function Home() {
                 </div>
                 <div className="flex items-center space-x-2">
                   <CalendarDays className="h-5 w-5 text-primary" />
-                  <span>Mon-Fri: 8am-8pm, Sat: 9am-5pm, Sun: Closed</span>
+                  <span>Mon-Thur: 8am-10pm, Fri:1pm-9pm, Sat: 8am-10pm, Sun: 12pm-8pm</span>
                 </div>
               </div>
             </div>
