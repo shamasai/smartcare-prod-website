@@ -670,9 +670,18 @@ export default function Home() {
                     Arab Emirates
                   </span>
                 </div>
-                <div className="flex items-center space-x-2">
+                <div className="flex space-x-2">
                   <CalendarDays className="h-5 w-5 text-primary" />
-                  <span>Mon-Thur: 8am-10pm, Fri:1pm-9pm, Sat: 8am-10pm, Sun: 12pm-8pm</span>
+                  {/* <span>Mon-Thur: 8am-10pm, Fri:1pm-9pm, Sat: 8am-10pm, Sun: 12pm-8pm</span> */}
+                  <p className="text-muted-foreground text-[#020817]">
+                    Monday - Thursday: 8:00 AM - 10:00 PM
+                    <br />
+                    Friday: 1:00 PM - 9:00 PM
+                    <br />
+                    Saturday: 8:00 AM - 10:00 PM
+                    <br />
+                    Sunday: 12:00 PM - 8:00 PM
+                  </p>
                 </div>
               </div>
             </div>

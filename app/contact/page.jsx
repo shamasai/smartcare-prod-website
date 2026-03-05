@@ -323,11 +323,13 @@ export default function ContactPage() {
                       <div>
                         <h3 className="font-bold">Working Hours</h3>
                         <p className="text-muted-foreground">
-                          Monday - Friday: 8:00 AM - 8:00 PM
+                          Monday - Thursday: 8:00 AM - 10:00 PM
                           <br />
-                          Saturday: 9:00 AM - 5:00 PM
+                          Friday: 1:00 PM - 9:00 PM
                           <br />
-                          Sunday: Closed
+                          Saturday: 8:00 AM - 10:00 PM
+                          <br />
+                          Sunday: 12:00 PM - 8:00 PM
                         </p>
                       </div>
                     </div>
