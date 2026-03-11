@@ -71,10 +71,11 @@ import "react-phone-number-input/style.css";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format } from "date-fns";
 import supabase from "@/SupabaseConfig";
+import { toast } from "sonner";
 
 export default function BookAppointmentPage() {
   const router = useRouter();
-  const { toast } = useToast();
+  // const { toast } = useToast();
   const searchParams = useSearchParams();
   const doctorId = searchParams.get("doctor");
   const dateParam = searchParams.get("date");
@@ -199,11 +200,11 @@ export default function BookAppointmentPage() {
 
   useEffect(() => {
     if (doctorId && dateParam && timeParam && step === 1) {
-      toast({
-        title: "Information pre-filled",
-        description:
-          "We've pre-filled your appointment details from the doctor's page",
-      });
+      // toast({
+      //   title: "Information pre-filled",
+      //   description:
+      //     "We've pre-filled your appointment details from the doctor's page",
+      // });
       setTimeout(() => {
         setStep(2);
       }, 500);
@@ -487,18 +488,18 @@ export default function BookAppointmentPage() {
       }
       setStep(step + 1);
       window.scrollTo(0, 0);
-      toast({
-        title: "Package selected",
-        description: `You've selected ${selectedPackage?.name}`,
-      });
+      // toast({
+      //   title: "Package selected",
+      //   description: `You've selected ${selectedPackage?.name}`,
+      // });
     } catch (error) {
       console.error("Error in handlePackageConfirmation:", error);
-      toast({
-        title: "Error",
-        description:
-          "Failed to proceed with package selection. Please try again.",
-        variant: "destructive",
-      });
+      // toast({
+      //   title: "Error",
+      //   description:
+      //     "Failed to proceed with package selection. Please try again.",
+      //   variant: "destructive",
+      // });
     } finally {
       setIsLoading(false);
       setShowPackageConfirmation(false);
@@ -525,20 +526,20 @@ export default function BookAppointmentPage() {
       setStep(step + 1);
       window.scrollTo(0, 0);
       if (step === 1) {
-        toast({
-          title: "Doctor selected",
-          description: `You've selected ${
-            DoctorssData.find((d) => d.id === selectedDoctor)?.name
-          }`,
-        });
+        // toast({
+        //   title: "Doctor selected",
+        //   description: `You've selected ${
+        //     DoctorssData.find((d) => d.id === selectedDoctor)?.name
+        //   }`,
+        // });
       } else if (step === 2) {
-        toast({
-          title: "Appointment time selected",
-          description: `${selectedDate?.toLocaleDateString()} at ${selectedTime
-            ?.split("-")
-            .map((time) => time.slice(0, 5))
-            .join(" - ")}`,
-        });
+        // toast({
+        //   title: "Appointment time selected",
+        //   description: `${selectedDate?.toLocaleDateString()} at ${selectedTime
+        //     ?.split("-")
+        //     .map((time) => time.slice(0, 5))
+        //     .join(" - ")}`,
+        // });
       } else if (step === 3) {
         if (user?.emirate_id !== EmtNumber) {
           handleUpdateEmtId();
@@ -548,18 +549,18 @@ export default function BookAppointmentPage() {
           handleUpdateCustomer();
         }
 
-        toast({
-          title: "Patient information saved",
-          description: "Your information has been saved successfully",
-        });
+        // toast({
+        //   title: "Patient information saved",
+        //   description: "Your information has been saved successfully",
+        // });
       }
     } catch (error) {
       console.error("Error in nextStep:", error);
-      toast({
-        title: "Error",
-        description: "Failed to book appointment. Please try again.",
-        variant: "destructive",
-      });
+      // toast({
+      //   title: "Error",
+      //   description: "Failed to book appointment. Please try again.",
+      //   variant: "destructive",
+      // });
     } finally {
       setIsLoading(false);
     }
@@ -807,12 +808,13 @@ export default function BookAppointmentPage() {
     setIsLoading(true);
     try {
       const orderResponse = await Order();
-      toast({
-        title: `Appointment Booked!`,
-        description:
-          "Your appointment has been confirmed. Check your email for details.",
-        variant: "success",
-      });
+      
+      //   {
+      //   title: `Appointment Booked!`,
+      //   description:
+      //     "Your appointment has been confirmed. Check your email for details.",
+      //   variant: "success",
+      // });
       localStorage.setItem("payment", selectedPaymentMethod);
       if (selectedPackage) {
         localStorage.setItem(
@@ -837,9 +839,14 @@ export default function BookAppointmentPage() {
       }
 
       if (orderResponse?.Data?.appointmentid) {
+        toast.success("Appointment Booked!")
         router.push(
           `/appointments/confirmation/${orderResponse?.Data?.appointmentid}`,
         );
+      }else{
+        
+         toast.error(orderResponse?.Message)
+          toast.error("Booking Failed")
       }
     } catch (error) {
       console.error("Error in completeBooking:", error);
