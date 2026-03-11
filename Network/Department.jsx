@@ -1,4 +1,5 @@
 import { Base_url } from "./BaseUrl";
+import { unite_Base_url } from "./BaseUrl";
 const handleDepartmentsResponse = async (response) => {
   if (!response.ok) {
     const error = await response.json();
@@ -149,7 +150,7 @@ export const GetSoftClinicDepartments = async () => {
 export const GetSoftClinicDoctors = async () => {
   try {
     const response = await fetch(
-      `https://ucexternalapi-test.uniteemr.org/gateway/getdoctors`,
+      `${unite_Base_url}/gateway/getdoctors`,
       {
         method: "GET",
         headers: {
@@ -169,7 +170,7 @@ export const GetSoftClinicDoctorSlots = async (data) => {
   try {
     // const queryParams = new URLSearchParams(data).toString();
     const response = await fetch(
-      `https://ucexternalapi-test.uniteemr.org/gateway/available-slots?doctor_id=${data.doctor_id}&clinic_id=${data.clinic_id}&date=${data.date}`,
+      `${unite_Base_url}/gateway/available-slots?doctor_id=${data.doctor_id}&clinic_id=${data.clinic_id}&date=${data.date}`,
       {
         method: "GET",
         headers: {

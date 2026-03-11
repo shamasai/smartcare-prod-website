@@ -16,6 +16,8 @@ import { GetDoctorSlots } from "@/Network/Doctors";
 import supabase from "../SupabaseConfig";
 import { GetOrderByUserId } from "../Network/Doctors";
 import { GetSoftClinicDoctorSlots } from "../Network/Department";
+import { unite_Base_url } from "../Network/BaseUrl";
+import { toast } from "sonner";
 
 export default function Verify() {
   const searchParams = useSearchParams();
@@ -62,10 +64,13 @@ export default function Verify() {
   // };
 
   const handleVerify = async () => {
+    console.log("verfied click");
+    console.log("phoneNumber", phoneNumber);
     if (!phoneNumber) return;
 
     const parsedPhone = parsePhoneNumber(phoneNumber);
-    if (!parsedPhone?.isValid()) {
+
+    if (!parsedPhone) {
       setError("Please enter a valid phone number");
       return;
     }
@@ -312,7 +317,7 @@ export default function Verify() {
 
     try {
       const response = await axios.post(
-        "https://ucexternalapi-test.uniteemr.org/gateway/updateappointment",
+        `${unite_Base_url}/gateway/updateappointment`,
         {
           // order_id: orderResult?.order_id,
           // delete_slot_id:
@@ -339,11 +344,13 @@ export default function Verify() {
       );
 
       const data = response.data;
+
+      toast.success("Appointment Update Successfully");
       if (response) {
         console.log("Reschedule Done");
         setMessage("Reschedule Done");
         setIsModalOpen(false);
-        setOrderResult(null)
+        setOrderResult(null);
         await fetchUserOrders();
       }
     } catch (err) {
@@ -495,7 +502,7 @@ export default function Verify() {
               >
                 Reschedule
               </Button>
-              <Button
+              {/* <Button
                 variant="outline"
                 size="sm"
                 className="text-brand-red border-brand-red hover:bg-brand-red/10"
@@ -503,7 +510,7 @@ export default function Verify() {
                 disabled={isLoading || isOrderDeleted}
               >
                 Cancel
-              </Button>
+              </Button> */}
             </div>
           </div>
         )}

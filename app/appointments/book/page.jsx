@@ -239,7 +239,7 @@ export default function BookAppointmentPage() {
 
       const data = {
         doctor_id: selectedDoctor,
-        clinic_id: "DHA-F-0000015",
+        clinic_id: "DHA-F-4955456",
         date: fromDate,
       };
       const response = await GetSoftClinicDoctorSlots(data);
@@ -688,7 +688,7 @@ export default function BookAppointmentPage() {
       dob: formattedDateNew,
       phototype: "Passport",
       photoid: "",
-      clinicid: "DHA-F-0000015",
+      clinicid: "DHA-F-4955456",
       doctorid: selectedDoctor,
       doctorname: DoctorssData.find((d) => d.doctor_id === selectedDoctor)
         ?.name,
@@ -1451,7 +1451,7 @@ export default function BookAppointmentPage() {
                           </div>
                         </div>
                        <div className="flex justify-end">
-                          {/*<Button
+                        <Button
                             onClick={nextStep}
                             disabled={
                               !selectedDoctor || !selectedLocation || isLoading
@@ -1468,7 +1468,7 @@ export default function BookAppointmentPage() {
                                 Continue <ArrowRight className="ml-2 h-4 w-4" />
                               </>
                             )}
-                          </Button>*/}
+                          </Button>
                         </div>
                       </div>
                     </CardContent>

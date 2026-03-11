@@ -39,6 +39,8 @@ import { GetSoftClinicDoctorSlots } from "@/Network/Department";
 import axios from "axios";
 import { GetMedicalRecords } from "@/Network/Department";
 import supabase from "@/SupabaseConfig";
+import { unite_Base_url } from "@/Network/BaseUrl";
+import { toast } from "sonner";
 export default function AccountPage() {
   const searchParams = useSearchParams();
 
@@ -320,7 +322,7 @@ export default function AccountPage() {
     try {
       setIsLoading(true);
       const response = await axios.post(
-        "https://ucexternalapi-test.uniteemr.org/gateway/updateappointment",
+        `${unite_Base_url}/gateway/updateappointment`,
         {
           appointmentid: selectedOrderDetail?.appointmentid,
           // delete_slot_id:
@@ -346,6 +348,8 @@ export default function AccountPage() {
       );
       setReScheduleDone(!ReScheduleDone);
       // const data = response?.Data;
+      toast.success("Appointment Update Successfully");
+
       console.log(response);
       if (response) {
         setIsLoading(true);
@@ -674,13 +678,13 @@ export default function AccountPage() {
                                 >
                                   Reschedule
                                 </Button>
-                                <Button
+                                {/* <Button
                                   variant="outline"
                                   size="sm"
                                   className="text-brand-red border-brand-red hover:bg-brand-red/10"
                                 >
                                   Cancel
-                                </Button>
+                                </Button> */}
                               </div>
                               {/* )} */}
                             </div>

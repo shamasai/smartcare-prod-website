@@ -1,4 +1,5 @@
 import { Base_url } from "./BaseUrl";
+import { unite_Base_url } from "./BaseUrl";
 const handleDoctorsResponse = async (response) => {
   if (!response.ok) {
     const error = await response.json();
@@ -80,7 +81,7 @@ export const CreateCard = async (data) => {
 export const placeOrder = async (data) => {
   try {
     const response = await fetch(
-      `https://ucexternalapi-test.uniteemr.org/gateway/createappointment`,
+      `${unite_Base_url}/gateway/createappointment`,
       {
         method: "post",
         headers: {
@@ -101,7 +102,7 @@ export const GetOrderByUserId = async () => {
   const today = new Date().toISOString().slice(0, 10).split('-').reverse().join('-');
   try {
     const response = await fetch(
-      `https://ucexternalapi-test.uniteemr.org/gateway/getallappointments?clinic_id=DHA-F-0000015&from_date=01-01-2026&to_date=04-04-2026`,
+      `${unite_Base_url}/gateway/getallappointments?clinic_id=DHA-F-4955456&from_date=01-01-2026&to_date=04-04-2026`,
       {
         method: "GET",
         headers: {

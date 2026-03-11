@@ -248,7 +248,7 @@ const UserProfile = () => {
                 </div>
 
                 {/* Nationality */}
-                <div className="space-y-2">
+                {/* <div className="space-y-2">
                   <Label htmlFor="nationality">Nationality</Label>
                   <Select
                     value={formData.nationality}
@@ -267,7 +267,7 @@ const UserProfile = () => {
                       ))}
                     </SelectContent>
                   </Select>
-                </div>
+                </div> */}
 
                 {/* Address, DOB, Emergency, Gender – same pattern */}
                 <div>
@@ -372,10 +372,10 @@ const UserProfile = () => {
               <p className="text-sm text-muted-foreground">Address</p>
               <p className="font-medium">{profile.address || "—"}</p>
             </div>
-            <div className="space-y-1">
+            {/* <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Nationality</p>
               <p className="font-medium">{displayedNationality || "—"}</p>
-            </div>
+            </div> */}
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Gender</p>
               <p className="font-medium">{profile.gender || "—"}</p>
