@@ -125,44 +125,44 @@ export default function AccountPage() {
   }, [ReScheduleDone]);
 
   // Mock data for upcoming appointments
-  const upcomingAppointments = [
-    {
-      id: 1,
-      doctor: "Dr. Sarah Johnson",
-      department: "Cardiology",
-      date: "April 15, 2024",
-      time: "10:30 AM",
-      status: "Confirmed",
-    },
-    {
-      id: 2,
-      doctor: "Dr. Michael Chen",
-      department: "Neurology",
-      date: "May 3, 2024",
-      time: "2:00 PM",
-      status: "Pending",
-    },
-  ];
+  // const upcomingAppointments = [
+  //   {
+  //     id: 1,
+  //     doctor: "Dr. Sarah Johnson",
+  //     department: "Cardiology",
+  //     date: "April 15, 2024",
+  //     time: "10:30 AM",
+  //     status: "Confirmed",
+  //   },
+  //   {
+  //     id: 2,
+  //     doctor: "Dr. Michael Chen",
+  //     department: "Neurology",
+  //     date: "May 3, 2024",
+  //     time: "2:00 PM",
+  //     status: "Pending",
+  //   },
+  // ];
 
   // Mock data for past appointments
-  const pastAppointments = [
-    {
-      id: 3,
-      doctor: "Dr. Emily Rodriguez",
-      department: "Pediatrics",
-      date: "March 10, 2024",
-      time: "9:00 AM",
-      status: "Completed",
-    },
-    {
-      id: 4,
-      doctor: "Dr. Sarah Johnson",
-      department: "Cardiology",
-      date: "January 22, 2024",
-      time: "11:30 AM",
-      status: "Completed",
-    },
-  ];
+  // const pastAppointments = [
+  //   {
+  //     id: 3,
+  //     doctor: "Dr. Emily Rodriguez",
+  //     department: "Pediatrics",
+  //     date: "March 10, 2024",
+  //     time: "9:00 AM",
+  //     status: "Completed",
+  //   },
+  //   {
+  //     id: 4,
+  //     doctor: "Dr. Sarah Johnson",
+  //     department: "Cardiology",
+  //     date: "January 22, 2024",
+  //     time: "11:30 AM",
+  //     status: "Completed",
+  //   },
+  // ];
 
   // Mock data for medical records
   const medicalRecords = [
@@ -422,6 +422,30 @@ export default function AccountPage() {
 
   console.log(matchingOrders);
   console.log(futureSlots);
+
+  // Upcoming Appointments
+  const upcomingAppointments = matchingOrders?.filter((appointment) => {
+    if (!appointment?.appointmentendtime) return false;
+
+    const [datePart, timePart] = appointment.appointmentendtime.split(" ");
+    const [day, month, year] = datePart.split("-");
+
+    const appointmentDate = new Date(`${year}-${month}-${day}T${timePart}:00`);
+
+    return appointmentDate > new Date(); // future appointments
+  });
+
+  // Passed Appointments
+  const pastAppointments = matchingOrders?.filter((appointment) => {
+    if (!appointment?.appointmentendtime) return false;
+
+    const [datePart, timePart] = appointment.appointmentendtime.split(" ");
+    const [day, month, year] = datePart.split("-");
+
+    const appointmentDate = new Date(`${year}-${month}-${day}T${timePart}:00`);
+
+    return appointmentDate <= new Date(); // already passed
+  });
   return (
     <div className="flex flex-col min-h-screen">
       <section className="w-full py-12 md:py-24 lg:py-32 bg-gradient-to-r from-brand-blue/20 to-brand-blue/5">
@@ -620,9 +644,9 @@ export default function AccountPage() {
                       <CardTitle>Upcoming Appointments</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      {matchingOrders?.length > 0 ? (
+                      {upcomingAppointments?.length > 0 ? (
                         <div className="space-y-4">
-                          {matchingOrders?.map((appointment) => (
+                          {upcomingAppointments?.map((appointment) => (
                             <div
                               key={appointment.appointmentid}
                               className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:border-brand-blue/30 hover:shadow-sm transition-all"
@@ -704,76 +728,77 @@ export default function AccountPage() {
                     <CardHeader className="bg-gradient-to-r from-brand-blue/20 to-brand-blue/5">
                       <CardTitle>Past Appointments</CardTitle>
                     </CardHeader>
-                    <CardContent>
-                      {Orders?.data?.filter(
-                        (appointment) =>
-                          appointment.order_status == "Completed",
-                      )?.length > 0 ? (
+                   <CardContent>
+                      {pastAppointments?.length > 0 ? (
                         <div className="space-y-4">
-                          {Orders?.data
-                            ?.filter(
-                              (appointment) =>
-                                appointment.order_status == "Completed",
-                            )
-                            ?.map((appointment) => (
-                              <div
-                                key={appointment.id}
-                                className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:border-brand-blue/30 hover:shadow-sm transition-all"
-                              >
-                                <div className="space-y-1">
-                                  <div className="font-medium text-brand-blue">
-                                    {appointment.Doctor?.name}
-                                  </div>
-                                  <div className="text-sm text-muted-foreground">
-                                    {appointment.Doctor?.professionalTitle}
-                                  </div>
-                                  <div className="text-sm text-muted-foreground">
-                                    {appointment.orderID}
-                                  </div>
-                                  <div className="flex items-center text-sm">
-                                    <Calendar className="mr-1 h-4 w-4 text-brand-blue" />
-                                    {
-                                      appointment?.cart?.slotReservations[0]
-                                        ?.slotDate
-                                    }
-                                  </div>
-                                  <div className="flex items-center text-sm">
-                                    <Clock className="mr-1 h-4 w-4 text-brand-blue" />
-                                    {
-                                      appointment?.cart?.slotReservations[0]
-                                        ?.slotTiming
-                                    }
-                                  </div>
-                                  <div className="flex items-center text-sm">
-                                    <CheckCircle2 className="mr-1 h-4 w-4 text-green-500" />
-                                    <span className="text-green-500">
-                                      {appointment.order_status}
-                                    </span>
-                                  </div>
+                          {pastAppointments?.map((appointment) => (
+                            <div
+                              key={appointment.appointmentid}
+                              className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:border-brand-blue/30 hover:shadow-sm transition-all"
+                            >
+                              <div className="space-y-1">
+                                <div className="font-medium text-brand-blue">
+                                  {appointment.doctorname}
                                 </div>
-                                {/* <div className="flex space-x-2 mt-4 md:mt-0">
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="border-brand-blue text-brand-blue hover:bg-brand-blue/10"
-                                  >
-                                    View Details
-                                  </Button>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="border-brand-blue text-brand-blue hover:bg-brand-blue/10"
-                                  >
-                                    Book Again
-                                  </Button>
+                                <div className="text-sm text-muted-foreground">
+                                  {appointment.Doctor?.professionalTitle}
+                                </div>
+                                <div className="text-sm text-muted-foreground">
+                                  Appointment ID {appointment.appointmentid}
+                                </div>
+                                <div className="flex items-center text-sm">
+                                  <Calendar className="mr-1 h-4 w-4 text-brand-blue" />
+                                  {appointment?.appointmentendtime}
+                                </div>
+                                {/* <div className="flex items-center text-sm">
+                                  <Clock className="mr-1 h-4 w-4 text-brand-blue" />
+                                  {appointment?.otherDetails?.Time}
                                 </div> */}
+                                <div className="flex items-center text-sm">
+                                  {appointment.status === "Confirmed" ? (
+                                    <CheckCircle2 className="mr-1 h-4 w-4 text-green-500" />
+                                  ) : (
+                                    <Clock className="mr-1 h-4 w-4 text-amber-500" />
+                                  )}
+                                  <span
+                                    className={`${
+                                      appointment.status === "Confirmed"
+                                        ? "text-green-500"
+                                        : "text-amber-500"
+                                    }`}
+                                  >
+                                    {appointment.statusdescription}
+                                  </span>
+                                </div>
                               </div>
-                            ))}
+                              {/* {appointment?.otherDetails?.VideoLink && ( */}
+                              <div className="flex space-x-2 mt-4 md:mt-0">
+                                {/* <Button
+                                  onClick={() => openModal(appointment)}
+                                
+                                  // }
+                                  variant="outline"
+                                  size="sm"
+                                  className="border-brand-blue text-brand-blue hover:bg-brand-blue/10"
+                                >
+                                  Reschedule
+                                </Button> */}
+                                {/* <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="text-brand-red border-brand-red hover:bg-brand-red/10"
+                                >
+                                  Cancel
+                                </Button> */}
+                              </div>
+                              {/* )} */}
+                            </div>
+                          ))}
                         </div>
                       ) : (
                         <div className="text-center py-4">
                           <p className="text-muted-foreground">
-                            No past appointments
+                            No Past appointments
                           </p>
                         </div>
                       )}
