@@ -1,18 +1,33 @@
 import Image from "next/image";
-import BlogOne from "../../../public/blog_four.jpg";
+import BlogFour from "../../../public/blog_four.jpg";
+import { SITE_URL } from "@/lib/site";
+
+export const metadata = {
+  title: "Vitamin D Deficiency in Dubai: The Sun Paradox",
+  description:
+    "Living in sunny Dubai but still Vitamin D deficient? Learn why this happens and get tested at Smart Care Polyclinic in Deira.",
+  alternates: {
+    canonical: `${SITE_URL}/blogs/blog_four`,
+  },
+  openGraph: {
+    title: "Vitamin D Deficiency in Dubai: The Sun Paradox",
+    description:
+      "Living in sunny Dubai but still Vitamin D deficient? Learn why this happens and get tested at Smart Care Polyclinic in Deira.",
+    url: `${SITE_URL}/blogs/blog_four`,
+    type: "article",
+    images: [{ url: `${SITE_URL}/blog_four.jpg` }],
+  },
+};
 
 export default function BlogDetail() {
   return (
     <div className="mx-[7vw] mt-[50px]">
-      <h2 className="text-[44px] font-[600]">
+      <h1 className="text-[44px] font-[600]">
         Vitamin D Deficiency in Dubai (The "Sun Paradox") <br />
         The Dubai Paradox: Why We Are Low on "The Sunshine Vitamin"
-      </h2>
-      {/* <p className="text-[16px] font-[400] leading-[130%] text-[#5D6161] mt-[16px]">
-        April 23, 2025
-      </p> */}
+      </h1>
       <div className="relative h-[400px] md:h-[600px] mt-[24px] w-full rounded-[12px] overflow-hidden">
-        <Image src={BlogOne} alt="" fill className="object-contain" />
+        <Image src={BlogFour} alt="" fill className="object-contain" />
       </div>
 
       <div className="my-[60px] md:my-[150px]">
@@ -81,7 +96,7 @@ export default function BlogDetail() {
           3. Monitor: We re-check your levels after 3 months to ensure you are
           back in the "Safe Zone." <br /> <br />
           <b>
-            Don’t let a hidden deficiency slow you down. Book your Vitamin D
+            Don't let a hidden deficiency slow you down. Book your Vitamin D
             screening at Smart Care Polyclinic today and get your energy back.
           </b>
         </p>

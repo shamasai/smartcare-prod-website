@@ -2,6 +2,13 @@
 User-agent: *
 Allow: /
 
-# Sitemap location
-Sitemap: https://smartcarepolyclinic.com/sitemap.xml
+# Disallow private/sensitive paths
+Disallow: /login
+Disallow: /account
+Disallow: /otp_verify/
+Disallow: /payment/
+Disallow: /appointments/verify
+Disallow: /appointments/confirmation/
 
+# Sitemap location
+Sitemap: https://www.smartcareclinic.ae/sitemap.xml

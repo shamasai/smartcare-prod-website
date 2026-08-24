@@ -1,17 +1,32 @@
 import Image from "next/image";
-import BlogOne from "../../../public/blog_five.jpg";
+import BlogFive from "../../../public/blog_five.jpg";
+import { SITE_URL } from "@/lib/site";
+
+export const metadata = {
+  title: "Your Skin is Your Body's Billboard",
+  description:
+    "Persistent skin issues may signal internal health problems. Our GP doctors at Smart Care Polyclinic Deira can find the root cause.",
+  alternates: {
+    canonical: `${SITE_URL}/blogs/blog_five`,
+  },
+  openGraph: {
+    title: "Your Skin is Your Body's Billboard",
+    description:
+      "Persistent skin issues may signal internal health problems. Our GP doctors at Smart Care Polyclinic Deira can find the root cause.",
+    url: `${SITE_URL}/blogs/blog_five`,
+    type: "article",
+    images: [{ url: `${SITE_URL}/blog_five.jpg` }],
+  },
+};
 
 export default function BlogDetail() {
   return (
     <div className="mx-[7vw] mt-[50px]">
-      <h2 className="text-[44px] font-[600]">
-        Your Skin is Your Body’s Billboard
-      </h2>
-      {/* <p className="text-[16px] font-[400] leading-[130%] text-[#5D6161] mt-[16px]">
-        April 23, 2025
-      </p> */}
+      <h1 className="text-[44px] font-[600]">
+        Your Skin is Your Body's Billboard
+      </h1>
       <div className="relative h-[400px] md:h-[600px] mt-[24px] w-full rounded-[12px] overflow-hidden">
-        <Image src={BlogOne} alt="" fill className="object-contain" />
+        <Image src={BlogFive} alt="" fill className="object-contain" />
       </div>
 
       <div className="my-[60px] md:my-[150px]">

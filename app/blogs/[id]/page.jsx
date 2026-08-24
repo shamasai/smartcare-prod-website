@@ -1,117 +1,138 @@
-"use client";
-import { useState, useEffect } from "react";
 import Image from "next/image";
-import supabase from "../../../SupabaseConfig";
-import { useParams } from "next/navigation";
+import { notFound } from "next/navigation";
+import { getSupabaseServer } from "@/lib/supabase-server";
+import { SITE_URL, SITE_NAME } from "@/lib/site";
 
-export default function BlogDetail() {
-  const params = useParams();
-  const { id } = params;
+export const revalidate = 3600; // ISR - revalidate every hour
 
-  const [blogDetail, setBlogDetail] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const supabase = getSupabaseServer();
 
-  const fetchBlogDetail = async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
+  const { data: blog } = await supabase
+    .from("blogs")
+    .select("title, des, img")
+    .eq("id", id)
+    .single();
 
-      const { data, error } = await supabase
-        .from("blogs")
-        .select("*")
-        .eq("id", id)
-        .single();
+  if (!blog) {
+    return {
+      title: "Blog Not Found",
+    };
+  }
 
-      if (error) {
-        console.error("Error fetching blog:", error);
-        setError("Failed to load blog post. Please try again later.");
-        return;
-      }
+  const description = blog.des ? blog.des.slice(0, 155).trim() + "..." : "";
 
-      setBlogDetail(data);
-    } catch (err) {
-      console.error(err);
-      setError("Something went wrong while loading the blog.");
-    } finally {
-      setIsLoading(false);
-    }
+  return {
+    title: blog.title,
+    description,
+    alternates: {
+      canonical: `${SITE_URL}/blogs/${id}`,
+    },
+    openGraph: {
+      title: blog.title,
+      description,
+      url: `${SITE_URL}/blogs/${id}`,
+      type: "article",
+      images: blog.img
+        ? [
+            {
+              url: blog.img,
+              alt: blog.title,
+            },
+          ]
+        : [],
+    },
+  };
+}
+
+export async function generateStaticParams() {
+  try {
+    const supabase = getSupabaseServer();
+    const { data: blogs } = await supabase.from("blogs").select("id");
+
+    if (!blogs) return [];
+
+    return blogs.map((blog) => ({
+      id: blog.id,
+    }));
+  } catch (error) {
+    console.error("generateStaticParams failed:", error);
+    return [];
+  }
+}
+
+export default async function BlogDetail({ params }) {
+  const { id } = await params;
+  const supabase = getSupabaseServer();
+
+  const { data: blogDetail, error } = await supabase
+    .from("blogs")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error || !blogDetail) {
+    notFound();
+  }
+
+  // BlogPosting JSON-LD structured data
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: blogDetail.title,
+    image: blogDetail.img || undefined,
+    datePublished: blogDetail.created_at,
+    dateModified: blogDetail.updated_at || blogDetail.created_at,
+    author: {
+      "@type": "Organization",
+      name: SITE_NAME,
+    },
+    publisher: {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#clinic`,
+      name: SITE_NAME,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/smartcare_logo.png`,
+      },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/blogs/${id}`,
+    },
   };
 
-  useEffect(() => {
-    if (id) {
-      fetchBlogDetail();
-    }
-  }, [id]);
-
-  // ────────────────────────────────────────────────
-  // Loading UI
-  // ────────────────────────────────────────────────
-  if (isLoading) {
-    return (
-      <div className="mx-[7vw] mt-[80px] min-h-[70vh] flex flex-col items-center justify-center">
-        <div className="flex flex-col items-center gap-6">
-          <div className="w-16 h-16 border-4 border-t-4 border-gray-200 border-t-blue-500 rounded-full animate-spin"></div>
-          <p className="text-gray-600 text-lg font-medium">Loading blog post...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // ────────────────────────────────────────────────
-  // Error UI
-  // ────────────────────────────────────────────────
-  if (error || !blogDetail) {
-    return (
-      <div className="mx-[7vw] mt-[80px] min-h-[70vh] flex flex-col items-center justify-center text-center">
-        <div className="max-w-md">
-          <h2 className="text-2xl font-semibold text-red-600 mb-4">Oops!</h2>
-          <p className="text-gray-700 mb-6">{error || "Blog post not found."}</p>
-          <button
-            onClick={fetchBlogDetail}
-            className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-          >
-            Try Again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // ────────────────────────────────────────────────
-  // Main Content
-  // ────────────────────────────────────────────────
   return (
-    <div className="mx-[7vw] mt-[50px] mb-20">
-      <h2 className="text-[36px] md:text-[44px] font-[600] leading-tight">
-        {blogDetail?.title}
-      </h2>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <div className="mx-[7vw] mt-[50px] mb-20">
+        <h1 className="text-[36px] md:text-[44px] font-[600] leading-tight">
+          {blogDetail?.title}
+        </h1>
 
-      {blogDetail?.img && (
-        <div className="relative h-[300px] sm:h-[400px] md:h-[500px] lg:h-[600px] mt-[24px] w-full rounded-[12px] overflow-hidden shadow-xl">
-          <Image
-            src={blogDetail.img}
-            alt={blogDetail.title || "Blog image"}
-            fill
-            className="object-cover"
-            priority
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 85vw, 80vw"
-          />
-        </div>
-      )}
+        {blogDetail?.img && (
+          <div className="relative h-[300px] sm:h-[400px] md:h-[500px] lg:h-[600px] mt-[24px] w-full rounded-[12px] overflow-hidden shadow-xl">
+            <Image
+              src={blogDetail.img}
+              alt={blogDetail.title || "Blog image"}
+              fill
+              className="object-cover"
+              priority
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 85vw, 80vw"
+            />
+          </div>
+        )}
 
-      <div className="my-[40px] md:my-[80px] lg:my-[120px]">
-        {/* <div 
-          className="prose prose-lg md:prose-xl max-w-none text-gray-800 leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: blogDetail?.des || "" }}
-        /> */}
-        
-          {/* If your `des` field contains plain text (not HTML), use this instead: */}
+        <div className="my-[40px] md:my-[80px] lg:my-[120px]">
           <p className="text-[20px] md:text-[24px] leading-[38px] md:leading-[44px] whitespace-pre-line">
             {blogDetail?.des}
           </p>
-       
+        </div>
       </div>
-    </div>
+    </>
   );
 }

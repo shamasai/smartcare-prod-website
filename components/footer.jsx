@@ -74,6 +74,14 @@ export function Footer() {
                   Departments
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/blogs"
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  Blogs
+                </Link>
+              </li>
               {/* <li>
                 <Link
                   href="/doctors"
