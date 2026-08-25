@@ -6,6 +6,7 @@ import { getSupabaseServer } from "@/lib/supabase-server";
 import { SITE_URL, SITE_NAME, NAP } from "@/lib/site";
 import { whatsappHref } from "@/lib/whatsapp";
 import { DepartmentPanels } from "./department-panels";
+import { DepartmentRelated } from "@/components/department-related";
 
 export const revalidate = 3600; // ISR - revalidate every hour
 
@@ -198,6 +199,8 @@ export default async function DepartmentPage({ params }) {
           <DepartmentPanels services={services} whyChoose={whyChoose} />
         </div>
       </section>
+
+      <DepartmentRelated departmentName={department.name} />
 
       {faqs.length > 0 && (
         <section className="w-full pb-12 md:pb-[20px]">

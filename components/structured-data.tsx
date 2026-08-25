@@ -1,4 +1,4 @@
-import Script from "next/script";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   SITE_URL,
   SITE_NAME,
@@ -63,9 +63,8 @@ export function StructuredData() {
     },
   };
 
-  return (
-    <Script id="structured-data" type="application/ld+json">
-      {JSON.stringify(structuredData)}
-    </Script>
-  );
+  // Rendered into the server HTML rather than injected by next/script, so
+  // crawlers that do not execute JavaScript still see the clinic node every
+  // other page's schema references by @id.
+  return <JsonLd data={structuredData} id="clinic-schema" />;
 }

@@ -15,6 +15,11 @@ import { placeOrder } from "@/Network/Doctors";
 import { Base_url } from "@/Network/BaseUrl";
 import supabase from "@/SupabaseConfig";
 import { ensureUniteToken } from "@/lib/unite-token";
+import {
+  DEFAULT_COUNTRY_CODE,
+  displayPhone,
+  uniteMobile,
+} from "@/lib/mobile";
 import { whatsappHref } from "@/lib/whatsapp";
 import {
   DEPARTMENT_ORDER,
@@ -104,6 +109,7 @@ export default function BookAppointmentPage() {
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [countryCode, setCountryCode] = useState(DEFAULT_COUNTRY_CODE);
   const [dob, setDob] = useState("");
   const [reason, setReason] = useState("");
   const [address, setaddress] = useState("");
@@ -144,6 +150,12 @@ export default function BookAppointmentPage() {
         ? parsedPhone.nationalNumber
         : "Not selected";
       setPhone(nationalNumber);
+      // Kept alongside the national number so the country code survives into
+      // the Unite payload — sending the national part alone is what the
+      // gateway rejects as "Invalid Mobile Number".
+      if (parsedPhone?.countryCallingCode) {
+        setCountryCode(parsedPhone.countryCallingCode);
+      }
     }
   }, [phoneNumber]);
 
@@ -426,7 +438,9 @@ export default function BookAppointmentPage() {
       middlename: "",
       lastname: lastName,
       gender: Gender === "Male" ? "M" : "F",
-      mobileno: phone,
+      // "971-551484235". The bare national number is what Unite answered
+      // "Invalid Mobile Number" to.
+      mobileno: uniteMobile(phone, countryCode),
       emailid: email,
       dob: formattedDateNew,
       phototype: "Passport",
@@ -466,7 +480,10 @@ export default function BookAppointmentPage() {
       } else {
         await supabase.from("guest_appointments").insert([
           {
-            phone: phone,
+            // Same "971-551484235" key /otp_verify looks guests up by. The
+            // national number alone was written here before, so guests could
+            // never find the appointment they had just made.
+            phone: uniteMobile(phone, countryCode),
             appointment_id: orderResponse?.Data?.appointmentid,
           },
         ]);
@@ -1330,7 +1347,9 @@ export default function BookAppointmentPage() {
                       </div>
                       <div>
                         <div className="k">Phone</div>
-                        <div className="v">{phone || "—"}</div>
+                        <div className="v">
+                          {displayPhone(phone, countryCode) || "—"}
+                        </div>
                       </div>
                       <div>
                         <div className="k">Doctor</div>

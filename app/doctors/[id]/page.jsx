@@ -5,8 +5,9 @@ import { CalendarDays, MapPin, Phone, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SITE_URL, NAP, OG_IMAGE } from "@/lib/site";
 import { whatsappHref } from "@/lib/whatsapp";
+import { DoctorProfileExtras } from "@/components/doctor-profile-extras";
 import { getDoctorDirectory, findDirectoryDoctor } from "@/lib/doctor-directory";
-import { formatFee, initials } from "@/lib/doctors-catalogue";
+import { findDoctorProfile, formatFee, initials } from "@/lib/doctors-catalogue";
 
 export const revalidate = 3600; // ISR - revalidate every hour
 
@@ -21,7 +22,11 @@ export async function generateMetadata({ params }) {
   if (!doctor) return { title: "Doctor not found" };
 
   const role = doctor.designation || doctor.specialty || "Doctor";
+  // The catalogue's `focus` is written for search — it names the conditions
+  // people actually type — so it outranks the CMS bio as a description.
+  const profile = findDoctorProfile(doctor.name);
   const description =
+    profile?.focus ||
     doctor.bio ||
     `${doctor.name}, ${role} at Smart Care Polyclinic, Deira, Dubai. Book an appointment online or on WhatsApp.`;
 
@@ -52,6 +57,8 @@ export default async function DoctorPage({ params }) {
 
   const bookHref = `/appointments/book?doctor=${encodeURIComponent(doctor.id)}`;
   const feeLabel = formatFee(doctor.fee);
+  // Qualifications and practice areas for the Physician schema.
+  const profile = findDoctorProfile(doctor.name);
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -62,6 +69,14 @@ export default async function DoctorPage({ params }) {
     ...(doctor.photo && { image: doctor.photo }),
     ...(doctor.bio && { description: doctor.bio }),
     medicalSpecialty: doctor.specialty || undefined,
+    ...(profile?.credentials?.length && {
+      hasCredential: profile.credentials.map((credential) => ({
+        "@type": "EducationalOccupationalCredential",
+        name: credential,
+      })),
+    }),
+    ...(profile?.treats?.length && { knowsAbout: profile.treats }),
+    ...(profile?.languages?.length && { knowsLanguage: profile.languages }),
     worksFor: { "@id": `${SITE_URL}/#clinic` },
     address: {
       "@type": "PostalAddress",
@@ -202,6 +217,8 @@ export default async function DoctorPage({ params }) {
           </div>
         </div>
       </section>
+
+      <DoctorProfileExtras doctor={doctor} />
 
       <section className="w-full py-12 md:py-16">
         <div className="container px-4 md:px-6 text-center">

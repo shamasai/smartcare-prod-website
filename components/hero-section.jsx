@@ -271,7 +271,12 @@ export function HeroSection() {
                 <div className="absolute inset-0 hidden bg-[linear-gradient(100deg,rgba(10,22,34,0.92)_0%,rgba(10,22,34,0.6)_52%,rgba(10,22,34,0.08)_100%)] md:block" />
 
                 <div className="relative z-10 flex h-full max-w-[640px] flex-col justify-end gap-3 px-6 pb-20 md:justify-center md:gap-4 md:px-12 md:pb-11">
-                  <div className="self-start rounded-full bg-white/[0.14] px-3.5 py-[5px] text-[11px] font-semibold tracking-[0.08em] text-[#cfe8f7] backdrop-blur-sm md:text-[12.5px]">
+                  {/* Solid white chip so the label can be brand red at full
+                      strength — 4.8:1, which the same red cannot reach
+                      against the scrim. */}
+                  {/* Montserrat, not the body Poppins: Poppins only ships up
+                      to 700 here, so 800 would be a synthesised fake bold. */}
+                  <div className="self-start rounded-full bg-white px-3.5 py-[5px] font-montserrat text-[11px] font-extrabold tracking-[0.08em] text-brand-red md:text-[12.5px]">
                     {slide.eyebrow}
                   </div>
                   {/* h2, not h1: react-slick clones slides for the infinite

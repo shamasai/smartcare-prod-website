@@ -1,12 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
-import doctors_hero from "../../public/Banners/Our-Doctors.jpg";
 import { SITE_URL, OG_IMAGE } from "@/lib/site";
 import { getDoctorDirectory } from "@/lib/doctor-directory";
 import { formatFee, initials } from "@/lib/doctors-catalogue";
-import { whatsappHref } from "@/lib/whatsapp";
-import { PageBanner } from "@/components/page-banner";
+import { whatsappHref, TELEPHONE_DISPLAY, TELEPHONE_HREF } from "@/lib/whatsapp";
+import { NAP } from "@/lib/site";
 
 export const revalidate = 3600; // ISR - revalidate every hour
 
@@ -57,22 +56,51 @@ export default async function DoctorsPage() {
         />
       )}
 
-      <PageBanner
-        src={doctors_hero}
-        alt="Our doctors at Smart Care Polyclinic"
-      />
-
-      <section className="w-full pt-10 pb-12 md:pt-12 md:pb-16 bg-gradient-to-b from-brand-blue/10 to-brand-blue/5">
-        <div className="container !py-0 px-4 md:px-6">
-          <div className="mb-10 text-center">
-            <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
-              Our Doctors
-            </h1>
-            <p className="mx-auto mt-3 max-w-[700px] text-muted-foreground md:text-lg">
-              DHA-licensed doctors and specialists at Smart Care Polyclinic,
-              Deira. Book with any of them in under a minute.
-            </p>
+      {/* The old banner image had "Our Doctors" and a subtitle baked into the
+          pixels, which the page then repeated as real text below — the same
+          words twice, and unreadable to a screen reader in the image half.
+          This is the hero the rest of the site uses. */}
+      <div className="sa">
+        <section className="treatment-head" aria-labelledby="doctors-title">
+          <div className="sa-shell sa-shell--narrow">
+            <div className="hero hero--treatment">
+              <div className="hero__rule" aria-hidden="true" />
+              <div className="hero__glow" aria-hidden="true" />
+              <div className="hero__body">
+                <p className="eyebrow eyebrow--on-dark eyebrow--wide">
+                  SMART CARE POLYCLINIC · DEIRA, DUBAI
+                </p>
+                <h1 className="hero__title" id="doctors-title">
+                  Our <span className="hero__accent">Doctors</span>
+                </h1>
+                <p className="hero__lede">
+                  DHA-licensed doctors and specialists in Deira. Every profile
+                  shows the consultation fee before you book, and booking takes
+                  under a minute.
+                </p>
+                <div className="hero__actions">
+                  <Link className="btn btn--primary" href="/appointments/book">
+                    Book an appointment
+                  </Link>
+                  <a className="btn btn--ghost" href={TELEPHONE_HREF}>
+                    Call {TELEPHONE_DISPLAY}
+                  </a>
+                </div>
+                <p className="hero__trust">
+                  <span>DHA-licensed</span>
+                  <i aria-hidden="true">◆</i>
+                  <span>{NAP.streetAddress}, {NAP.addressLocality}</span>
+                  <i aria-hidden="true">◆</i>
+                  <span>Same-day appointments</span>
+                </p>
+              </div>
+            </div>
           </div>
+        </section>
+      </div>
+
+      <section className="w-full pt-12 pb-12 md:pb-16">
+        <div className="container !py-0 px-4 md:px-6">
 
           {doctors.length === 0 ? (
             <div className="mx-auto max-w-xl rounded-lg border bg-white p-8 text-center">

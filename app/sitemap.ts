@@ -1,11 +1,16 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL, STATIC_BLOGS } from "@/lib/site";
-import { TREATMENT_SLUGS } from "@/lib/aesthetics-data";
+import { STATIC_BLOGS, getSiteUrl } from "@/lib/site";
+import { SERVICES } from "@/lib/services";
+import { MACHINE_LIST, machineHref } from "@/lib/machines";
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { getDoctorDirectory } from "@/lib/doctor-directory";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const currentDate = new Date();
+
+  // Resolved once per generation; every URL below is built from it, so the
+  // whole map follows NEXT_PUBLIC_SITE_URL with no other edits.
+  const SITE_URL = getSiteUrl();
 
   // Static pages
   const staticPages: MetadataRoute.Sitemap = [
@@ -69,25 +74,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.8,
     },
-    // Treatment-technology pages: real content, previously absent from the map.
-    {
-      url: `${SITE_URL}/AIMachines/smart_ai`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${SITE_URL}/AIMachines/mnRF`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${SITE_URL}/AIMachines/GentleMax`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
     {
       url: `${SITE_URL}/privacy`,
       lastModified: currentDate,
@@ -108,15 +94,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // Smart Aesthetics treatments — one static page per catalogue entry
-  const aestheticsRoutes: MetadataRoute.Sitemap = TREATMENT_SLUGS.map(
-    (slug) => ({
-      url: `${SITE_URL}/aesthetics/${slug}`,
-      lastModified: currentDate,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    })
-  );
+  // Every service page, from the SEO catalogue — the twelve treatments and
+  // the twelve health/lab packages, which lib/services.ts maps in alongside
+  // them. Adding a separate package block here would duplicate all twelve.
+  //
+  // lastModified is the service's own lastUpdated, so a content change is what
+  // moves the date — not the build clock, which would otherwise tell Google
+  // every page changed on every deploy.
+  const serviceRoutes: MetadataRoute.Sitemap = SERVICES.map((service) => ({
+    url: `${SITE_URL}${service.path}`,
+    lastModified: new Date(service.lastUpdated),
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
+  // The devices those treatments are delivered on.
+  const machineRoutes: MetadataRoute.Sitemap = MACHINE_LIST.map((machine) => ({
+    url: `${SITE_URL}${machineHref(machine.id)}`,
+    lastModified: currentDate,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
 
   // Static blog routes
   const staticBlogRoutes: MetadataRoute.Sitemap = STATIC_BLOGS.map((blog) => ({
@@ -182,7 +180,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticPages,
-    ...aestheticsRoutes,
+    ...serviceRoutes,
+    ...machineRoutes,
     ...staticBlogRoutes,
     ...dynamicBlogRoutes,
     ...departmentRoutes,

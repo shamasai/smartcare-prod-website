@@ -43,6 +43,35 @@ export interface Faq {
   a: string;
 }
 
+/**
+ * The wording that must appear under any results or illustrative image.
+ *
+ * Held here as a constant and rendered by the component rather than typed per
+ * treatment, so it cannot be edited away, shortened, or forgotten on one page.
+ */
+export const RESULTS_DISCLAIMER =
+  "There is no guarantee that the result will be the same, as it might vary " +
+  "from one individual to another. Results and risks vary depending on the " +
+  "patient and treatment. A consultation is required to determine suitability.";
+
+/**
+ * A before-and-after pair for a treatment.
+ *
+ * `note` is for the specifics of the pair — how long after, how many sessions.
+ * The disclaimer above is rendered underneath regardless of what is set here.
+ */
+export interface BeforeAfter {
+  /** Path under /public, e.g. "/results/profhilo-before.jpg". */
+  before: string;
+  after: string;
+  /** Describes what is shown; required for the images to be accessible. */
+  alt: string;
+  /** Timeframe and number of sessions. Optional — the disclaimer is not. */
+  note?: string;
+  /** Who supplied the images, and under what permission. */
+  credit?: string;
+}
+
 export interface Treatment {
   slug: string;
   name: string;
@@ -62,6 +91,22 @@ export interface Treatment {
   aftercare: string[];
   faqs: Faq[];
   related: string[];
+  /**
+   * Before-and-after imagery for this treatment.
+   *
+   * Deliberately empty on every treatment right now, for two reasons:
+   *
+   *   1. No such photographs exist in /public — there is nothing to point at.
+   *   2. DHA advertising rules restrict before-and-after imagery in medical
+   *      advertising, and a DHA-licensed clinic publishing it without written
+   *      clearance is taking a real regulatory risk. Consent from every
+   *      pictured patient is a separate requirement on top.
+   *
+   * The rendering is built and wired (components/before-after.tsx), so adding
+   * a `beforeAfter` block here is all that is needed once the clinic has
+   * cleared both. Nothing renders while it is absent.
+   */
+  beforeAfter?: BeforeAfter;
 }
 
 export interface Concern {

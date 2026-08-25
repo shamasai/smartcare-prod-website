@@ -1,0 +1,237 @@
+/* ==========================================================================
+   Device pages (/AIMachines/*).
+
+   These pages run on the Smart Aesthetics design system — the layout, hero,
+   stat strip, cards and buttons all come from app/aesthetics/aesthetics.css.
+   Only the pieces that system has no equivalent for live here: the machine
+   photograph, the numbered session flow, the spec list and the device rail.
+
+   Same two rules as that file: everything is scoped under `.sa`, and every
+   custom property is `--sa-`-prefixed and inherited from it.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   The machine photograph
+   -------------------------------------------------------------------------- */
+
+.sa .machine-shot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-line);
+  border-radius: 16px;
+  box-shadow: var(--sa-shadow-card);
+  padding: 26px;
+  overflow: hidden;
+}
+
+/* A soft tint behind the device so cut-out product shots do not float on flat
+   white — the same sky-to-white wash the treatment cards use. */
+.sa .machine-shot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, var(--sa-surface-tint), transparent 62%);
+  pointer-events: none;
+}
+
+.sa .machine-shot img {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  object-fit: contain;
+}
+
+.sa .machine-shot__caption {
+  position: relative;
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sa-ink-ghost);
+}
+
+/* --------------------------------------------------------------------------
+   How a session runs — numbered flow
+   -------------------------------------------------------------------------- */
+
+.sa .flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  counter-reset: flow;
+}
+
+.sa .flow__step {
+  position: relative;
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-line);
+  border-radius: 12px;
+  padding: 22px 20px 20px;
+  box-shadow: var(--sa-shadow-card);
+}
+
+/* The step number sits on the top edge rather than inside the padding, so the
+   three cards read as a sequence and not as three unrelated boxes. */
+.sa .flow__step::before {
+  counter-increment: flow;
+  content: counter(flow);
+  position: absolute;
+  top: -14px;
+  left: 20px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sa-grad-band);
+  color: #fff;
+  font-family: var(--sa-font-display);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.sa .flow__title {
+  font-family: var(--sa-font-display);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--sa-ink);
+  margin: 6px 0 6px;
+}
+
+.sa .flow__detail {
+  color: var(--sa-ink-body);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.65;
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Hardware specs
+   -------------------------------------------------------------------------- */
+
+.sa .spec-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--sa-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.sa .spec {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--sa-line-faint);
+}
+
+.sa .spec:first-child {
+  border-top: 0;
+}
+
+.sa .spec__label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sa-ink-ghost);
+  white-space: nowrap;
+}
+
+.sa .spec__value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sa-ink);
+  text-align: right;
+}
+
+/* --------------------------------------------------------------------------
+   The other devices
+   -------------------------------------------------------------------------- */
+
+.sa .device-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.sa .device {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-line);
+  border-radius: 12px;
+  padding: 18px 20px;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.sa .device:hover {
+  transform: translateY(-2px);
+  border-color: var(--sa-line-blue);
+  box-shadow: var(--sa-shadow-card);
+}
+
+.sa .device__name {
+  font-family: var(--sa-font-display);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--sa-ink);
+}
+
+.sa .device__tagline {
+  color: var(--sa-ink-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.sa .device__more {
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--sa-blue);
+}
+
+.sa .device:hover .device__more {
+  color: var(--sa-rose-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive — mirrors the breakpoints in aesthetics.css
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .sa .machine-shot img {
+    height: 260px;
+  }
+}
+
+@media (max-width: 640px) {
+  .sa .machine-shot {
+    padding: 18px;
+  }
+
+  .sa .machine-shot img {
+    height: 220px;
+  }
+
+  .sa .spec {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sa .spec__value {
+    text-align: left;
+  }
+}

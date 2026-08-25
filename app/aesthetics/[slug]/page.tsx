@@ -1,7 +1,16 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SITE_URL, NAP, OG_IMAGE } from "@/lib/site";
+import { machineForTreatment, machineHref } from "@/lib/machines";
+import { SITE_URL, SITE_NAME, NAP, OG_IMAGE, getSiteUrl } from "@/lib/site";
+import { getService } from "@/lib/services";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { FaqSection } from "@/components/seo/FaqSection";
+import { BeforeAfter } from "@/components/before-after";
+import { TreatmentIllustration } from "@/components/treatment-illustration";
+import { getTreatmentPhoto, TreatmentTeam } from "@/components/treatment-team";
+import { getTreatmentBanner } from "@/lib/treatment-banner";
 import {
   TREATMENT_LIST,
   TREATMENT_SLUGS,
@@ -12,7 +21,6 @@ import {
   treatmentHref,
   waHref,
 } from "@/lib/aesthetics-data";
-import { FaqAccordion } from "./faq-accordion";
 import { Amount } from "../aed";
 import { getTreatmentPricing } from "@/lib/pricing";
 
@@ -26,41 +34,41 @@ export function generateStaticParams(): Params[] {
 /** An unknown slug is a 404, not a silent fallback to another treatment. */
 export const dynamicParams = false;
 
+/**
+ * Every field comes from lib/services.ts — nothing about the page's search
+ * appearance is written here, so the audit in /api/seo-audit proposes changes
+ * against one file rather than twelve page components.
+ */
 export async function generateMetadata({
   params,
 }: {
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const treatment = getTreatment(slug);
+  const service = getService(slug);
 
-  if (!treatment) return {};
+  if (!service) return {};
 
-  const title = `${treatment.name} in Dubai`;
-  const description =
-    `${treatment.name} in Dubai at Smart Care Polyclinic, Deira. ${treatment.tagline}. ` +
-    `DHA-licensed doctors, consultation first. Book online or via WhatsApp.`;
+  const canonical = service.path;
 
   return {
-    title,
-    description,
-    keywords: [
-      `${treatment.name} Dubai`,
-      `${treatment.name} Deira`,
-      ...treatment.helpsWith.map((concern) => `${concern} treatment Dubai`),
-    ].join(", "),
-    alternates: { canonical: treatmentHref(treatment.slug) },
+    title: service.seoTitle,
+    description: service.metaDescription,
+    keywords: service.keywords.join(", "),
+    alternates: { canonical },
     openGraph: {
       type: "article",
-      url: `${SITE_URL}${treatmentHref(treatment.slug)}`,
-      title: `${title} | Smart Care Polyclinic Dubai`,
-      description,
+      url: `${getSiteUrl()}${canonical}`,
+      title: `${service.seoTitle} | ${SITE_NAME}`,
+      description: service.metaDescription,
+      locale: "en_AE",
+      siteName: SITE_NAME,
       images: OG_IMAGE,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | Smart Care Polyclinic Dubai`,
-      description,
+      title: `${service.seoTitle} | ${SITE_NAME}`,
+      description: service.metaDescription,
     },
   };
 }
@@ -103,6 +111,20 @@ export default async function TreatmentPage({
   // lookup in lib/pricing.ts, so they cannot disagree with each other.
   const pricing = getTreatmentPricing(treatment.slug);
 
+  // undefined for anything we don't own a device for — injectables, IV.
+  const machine = machineForTreatment(treatment.slug);
+
+  const faqs = treatment.faqs.map((faq) => ({ question: faq.q, answer: faq.a }));
+
+  // Sits inside the hero rather than in a band of its own — the crop's empty
+  // left third is exactly where the copy goes.
+  const photo = getTreatmentPhoto(treatment.slug);
+  const banner = getTreatmentBanner(treatment.slug);
+
+  // The SEO record for this treatment. Present for every catalogue entry; the
+  // guard keeps the page rendering if one is ever added without SEO fields.
+  const service = getService(treatment.slug);
+
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -110,30 +132,36 @@ export default async function TreatmentPage({
         "@type": "MedicalProcedure",
         "@id": `${url}#procedure`,
         name: treatment.name,
-        description: treatment.what,
+        description: service?.longDescription ?? treatment.what,
         howPerformed: treatment.how,
         url,
         procedureType: "https://schema.org/NoninvasiveProcedure",
-        ...(pricing && {
-          offers: {
-            "@type": "Offer",
-            priceCurrency: "AED",
-            price: pricing.from,
-            availability: "https://schema.org/InStock",
-            url,
-          },
-        }),
+        // Offer is omitted entirely when we publish no price — an Offer
+        // without a price is invalid, and a price of 0 would be a lie.
+        ...(service?.priceAED !== null && service?.priceAED !== undefined
+          ? {
+              offers: {
+                "@type": "Offer",
+                priceCurrency: "AED",
+                price: service.priceAED,
+                availability: "https://schema.org/InStock",
+                url,
+              },
+            }
+          : {}),
         bodyLocation: treatment.areas,
         followup: treatment.aftercare.join(" "),
         provider: { "@id": `${SITE_URL}/#clinic` },
       },
+      // Built from the same array FaqSection renders below, so the markup and
+      // the schema cannot describe different questions.
       {
         "@type": "FAQPage",
         "@id": `${url}#faq`,
-        mainEntity: treatment.faqs.map((faq) => ({
+        mainEntity: faqs.map((faq) => ({
           "@type": "Question",
-          name: faq.q,
-          acceptedAnswer: { "@type": "Answer", text: faq.a },
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
         })),
       },
       {
@@ -160,10 +188,7 @@ export default async function TreatmentPage({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+      <JsonLd data={structuredData} id="treatment-schema" />
 
       {/* Breadcrumb, switcher, hero, stat strip */}
       <section className="treatment-head">
@@ -191,7 +216,15 @@ export default async function TreatmentPage({
             ))}
           </div>
 
-          <div className="hero hero--treatment">
+          <div
+            className={`hero hero--treatment${
+              photo
+                ? photo.cutout
+                  ? " hero--with-cutout"
+                  : " hero--with-photo"
+                : ""
+            }`}
+          >
             <div className="hero__rule" aria-hidden="true" />
             <div className="hero__glow" aria-hidden="true" />
             <div className="hero__body">
@@ -201,10 +234,19 @@ export default async function TreatmentPage({
               <h1 className="hero__title">
                 {treatment.name} <span className="hero__accent">in Dubai</span>
               </h1>
-              <p className="hero__hook">&ldquo;{treatment.hook}&rdquo;</p>
+              {banner ? (
+                <p className="hero__strap">{banner.strapline}</p>
+              ) : (
+                <p className="hero__hook">&ldquo;{treatment.hook}&rdquo;</p>
+              )}
+              {/* The device is named up here as well as in the callout below:
+                  for these three treatments the machine is the first thing
+                  people compare between clinics. */}
               <p className="hero__tagline">
-                {treatment.tagline} — assessed and delivered under DHA-licensed
-                medical supervision at Smart Care Polyclinic, Deira.
+                {treatment.tagline} —{" "}
+                {machine ? `performed on the ${machine.device} ` : "assessed and delivered "}
+                under DHA-licensed medical supervision at Smart Care
+                Polyclinic, Deira.
               </p>
               <div className="hero__actions">
                 <Link className="btn btn--primary" href={booking}>
@@ -219,7 +261,32 @@ export default async function TreatmentPage({
                   Ask on WhatsApp
                 </a>
               </div>
+
+              {banner && (
+                <ul className="hero__features">
+                  {banner.features.map((feature) => (
+                    <li key={feature}>{feature}</li>
+                  ))}
+                </ul>
+              )}
             </div>
+
+            {photo && (
+              <div
+                className={`hero__media${
+                  photo.cutout ? " hero__media--cutout" : ""
+                }`}
+              >
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  fill
+                  sizes="(max-width: 900px) 100vw, 440px"
+                  priority
+                  className="hero__media-img"
+                />
+              </div>
+            )}
           </div>
 
           <div className="stat-strip">
@@ -261,6 +328,48 @@ export default async function TreatmentPage({
               <h2>How it works</h2>
               <p className="prose">{treatment.how}</p>
             </div>
+
+            {/* The device this treatment runs on, when we own one. Named here
+                because the machine is most of what separates one clinic's
+                version of these treatments from another's. */}
+            {machine && (
+              <div>
+                <h2>The machine we use</h2>
+                <div className="device-callout">
+                  <div className="device-callout__media">
+                    <Image
+                      src={machine.photo}
+                      alt={machine.photoAlt}
+                      sizes="(max-width: 900px) 100vw, 280px"
+                    />
+                  </div>
+                  <div className="device-callout__body">
+                    <p className="device-callout__label">PERFORMED ON</p>
+                    <h3>{machine.device}</h3>
+                    <p className="device-callout__note">{machine.shortNote}</p>
+                    <ul className="device-callout__points">
+                      {machine.whyItMatters.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                    <Link
+                      className="btn btn--sm"
+                      href={machineHref(machine.id)}
+                    >
+                      See the machine
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Renders only when a treatment declares beforeAfter — see the
+                note on that field in lib/aesthetics-data.ts. */}
+            <TreatmentIllustration slug={treatment.slug} />
+
+            <BeforeAfter data={treatment.beforeAfter} />
+
+            <TreatmentTeam slug={treatment.slug} />
 
             <div>
               <h2>Benefits</h2>
@@ -363,7 +472,7 @@ export default async function TreatmentPage({
 
             <div>
               <h2>Frequently asked questions</h2>
-              <FaqAccordion faqs={treatment.faqs} />
+              <FaqSection faqs={faqs} />
             </div>
 
             <div>

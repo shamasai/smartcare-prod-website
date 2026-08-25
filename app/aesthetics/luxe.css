@@ -1,0 +1,224 @@
+/* ==========================================================================
+   Smart Aesthetics — the premium palette.
+
+   The `.sa` design system in aesthetics.css is now shared by four sections:
+   Smart Aesthetics, the device pages, About, and the package detail pages.
+   That is what makes the site feel coherent — and it also meant Aesthetics
+   looked exactly like everything else, when it is the part of the clinic that
+   should feel like a different room.
+
+   So this file changes nothing structural. It re-declares the `--sa-` tokens
+   under a single extra class, `.sa--luxe`, which only the /aesthetics layout
+   applies. Every rule in aesthetics.css reads those tokens, so the whole
+   section re-skins without a single selector being duplicated — and the other
+   three sections, which never carry the class, are untouched.
+
+   Selectors are written `.sa.sa--luxe` rather than `.sa--luxe`: both would
+   otherwise have the same specificity as the `.sa` block they override, and
+   which one won would depend on the order Next happens to bundle the two
+   stylesheets in — which changed once other sections started importing
+   aesthetics.css, silently reverting this section to the standard blue.
+
+   The palette: near-black ink and a deep aubergine ground in place of navy,
+   champagne gold in place of the blue accent, and a muted rose that reads as
+   warm rather than clinical.
+   ========================================================================== */
+
+.sa.sa--luxe {
+  /* Surfaces — warm off-white rather than the cool blue-grey. */
+  --sa-bg: #faf8f6;
+  --sa-surface: #ffffff;
+  --sa-surface-tint: #f6f1ea;
+  --sa-surface-muted: #f8f5f2;
+
+  /* Ink — near-black with a warm cast, not navy. */
+  --sa-ink: #1a1218;
+  --sa-ink-strong: #0d0a0c;
+  --sa-ink-body: #4a3f46;
+  --sa-ink-soft: #5c4f57;
+  --sa-ink-muted: #6b5d66;
+  --sa-ink-faint: #7d6f77;
+  --sa-ink-ghost: #a2949c;
+  --sa-ink-on-tint: #2b2028;
+
+  /* Brand — champagne gold leads, aubergine grounds, rose accents. */
+  --sa-blue: #9a7b3f;
+  --sa-blue-deep: #07153a;
+  --sa-sky: #e7c56a;
+  --sa-sky-pale: #f0d896;
+  --sa-rose: #b4657a;
+  --sa-rose-ink: #97455c;
+  --sa-rose-light: #c98a9c;
+  --sa-rose-pale: #e2c3cc;
+  --sa-rose-bright: #c07589;
+  --sa-gold: #d4af5a;
+
+  /* On-dark text, against the aubergine hero. */
+  --sa-on-dark-soft: #f4efe7;
+  --sa-on-dark-muted: #e6dccc;
+  --sa-on-dark-faint: #d3c7b6;
+  --sa-on-dark-tint: #f4efe7;
+
+  /* Lines — warm, and finer in feel than the cool greys. */
+  --sa-line: #ebe3db;
+  --sa-line-cool: #e8dfd6;
+  --sa-line-blue: #e0d3c2;
+  --sa-line-faint: #f3ede7;
+
+  /* Recipes. The hero runs aubergine into a warm plum with a gold lift, so
+     white type stays comfortably above contrast on every stop. */
+  --sa-grad-hero: linear-gradient(135deg, #1f1119 0%, #3d2130 55%, #6b4a3f 130%);
+  --sa-grad-band: linear-gradient(135deg, #1f1119 0%, #3a1f2d 65%, #5c3a44 130%);
+  --sa-grad-cta: linear-gradient(135deg, #b4657a, #8c3a52);
+  --sa-grad-card-top: linear-gradient(90deg, #c9a227, #e2cd94 55%, #b4657a);
+  --sa-grad-rule: linear-gradient(90deg, transparent, #c9a227, #e2cd94, transparent);
+  --sa-glow-rose: radial-gradient(circle, rgba(201, 162, 39, 0.28), transparent 70%);
+  --sa-shadow-cta: 0 10px 26px rgba(140, 58, 82, 0.34);
+  --sa-shadow-cta-sm: 0 6px 16px rgba(140, 58, 82, 0.26);
+  --sa-shadow-card: 0 8px 20px rgba(31, 17, 25, 0.07);
+  --sa-shadow-lift: 0 22px 46px rgba(31, 17, 25, 0.14);
+}
+
+/* The hairline above each treatment card is the clearest "premium" signal in
+   the layout, so it goes gold rather than tricolour. */
+.sa.sa--luxe .t-card::before {
+  background: linear-gradient(90deg, #c9a227, #e2cd94 60%, #b4657a);
+}
+
+/* The accent word in a hero title: gold, letter-spaced a touch wider. */
+.sa.sa--luxe .hero__accent {
+  color: var(--sa-gold);
+}
+
+/* Cormorant is already loaded for the card hooks — the section's h1s take it
+   here too, which is most of what separates "premium" from "corporate". */
+.sa.sa--luxe .hero__title {
+  font-family: var(--sa-font-accent);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sa.sa--luxe .section-head h2 {
+  font-family: var(--sa-font-accent);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Gold focus ring, so keyboard focus matches the palette instead of flashing
+   the old sky blue. */
+.sa.sa--luxe :focus-visible {
+  outline-color: var(--sa-gold);
+}
+
+
+/* ==========================================================================
+   The hero banner.
+
+   Transcribed from the supplied artwork: midnight navy on the left, falling
+   through a near-black plum, into burgundy on the right, with a warm gold
+   sweep from the top-right corner. Built as layered gradients rather than an
+   image so it stays sharp at any width, weighs nothing, and the type on top
+   is real text.
+
+   Palette, as supplied:
+     navy        #07153a - #0b1f4f
+     black plum  #12070d - #1a0d14
+     burgundy    #6e001a - #9b0f2e
+     gold        #d4af5a - #e7c56a
+     ivory       #f4efe7
+   ========================================================================== */
+
+.sa.sa--luxe {
+  /* Read bottom-up: the linear base sets the navy-to-burgundy sweep, then the
+     radials push navy into the left, burgundy into the right, and the gold
+     bloom into the top-right corner. */
+  --sa-grad-hero:
+    radial-gradient(58% 78% at 86% 6%, rgba(231, 197, 106, 0.5) 0%, rgba(231, 197, 106, 0.14) 34%, rgba(231, 197, 106, 0) 62%),
+    radial-gradient(75% 130% at 104% 62%, #9b0f2e 0%, #6e001a 40%, rgba(110, 0, 26, 0) 76%),
+    radial-gradient(70% 110% at -4% 38%, #0b1f4f 0%, #07153a 46%, rgba(7, 21, 58, 0) 80%),
+    linear-gradient(102deg, #07153a 0%, #12070d 44%, #1a0d14 56%, #5c0018 84%, #6e001a 100%);
+
+  --sa-grad-band:
+    linear-gradient(102deg, #07153a 0%, #1a0d14 52%, #6e001a 100%);
+
+  /* Gold, not rose — the CTA in the artwork is the brightest thing on it. */
+  --sa-grad-cta: linear-gradient(135deg, #e7c56a 0%, #d4af5a 100%);
+  --sa-shadow-cta: 0 10px 26px rgba(212, 175, 90, 0.32);
+  --sa-shadow-cta-sm: 0 6px 16px rgba(212, 175, 90, 0.26);
+
+  --sa-grad-rule: linear-gradient(90deg, transparent, #d4af5a, #e7c56a, transparent);
+  --sa-glow-rose: radial-gradient(circle, rgba(231, 197, 106, 0.3), transparent 70%);
+}
+
+/* Gold pill with dark ink, as drawn. */
+.sa.sa--luxe .btn--primary {
+  color: #1a0d14;
+}
+
+.sa.sa--luxe .btn--primary:hover {
+  color: #1a0d14;
+}
+
+/* The outlined button is a gold hairline on the dark ground, not white. */
+.sa.sa--luxe .btn--ghost {
+  border: 1.5px solid rgba(212, 175, 90, 0.85);
+  color: #e7c56a;
+  background: rgba(9, 6, 12, 0.35);
+}
+
+.sa.sa--luxe .btn--ghost:hover {
+  background: rgba(231, 197, 106, 0.14);
+  color: #f0d896;
+}
+
+/* "Aesthetics" carries the metallic sweep the artwork gives it. */
+.sa.sa--luxe .hero__accent {
+  background: linear-gradient(96deg, #d4af5a 0%, #e7c56a 42%, #f0d896 62%, #d4af5a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sa.sa--luxe .eyebrow--on-dark {
+  color: #d4af5a;
+}
+
+.sa.sa--luxe .hero__lede,
+.sa.sa--luxe .hero__tagline {
+  color: #f4efe7;
+}
+
+.sa.sa--luxe .hero__trust {
+  color: #f4efe7;
+}
+
+/* The separators are hairlines in the artwork, not diamonds. The glyph stays
+   in the markup for the non-luxe heroes; here it is collapsed to zero and the
+   rule is drawn with a border. */
+.sa.sa--luxe .hero__trust i {
+  /* inline-block, or width/height on an <i> would do nothing. */
+  display: inline-block;
+  font-size: 0;
+  line-height: 0;
+  width: 1px;
+  height: 18px;
+  background: rgba(212, 175, 90, 0.45);
+}
+
+/* Each claim is icon + label, as drawn. */
+.sa.sa--luxe .hero__trust span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sa.sa--luxe .hero__trust svg {
+  color: var(--sa-gold);
+  flex-shrink: 0;
+}
+
+/* The gold corner bloom is already in the gradient, so the separate glow
+   element would double it. */
+.sa.sa--luxe .hero__glow {
+  display: none;
+}

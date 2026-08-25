@@ -1,7 +1,36 @@
 // Single source of truth for site configuration
 // All URLs, NAP data, and constants must be imported from here
 
-export const SITE_URL = "https://www.smartcareclinic.ae";
+/**
+ * The site's own origin, no trailing slash.
+ *
+ * Resolution order:
+ *   1. NEXT_PUBLIC_SITE_URL — set this to https://smartcareclinic.ae once the
+ *      custom domain is live. See SEO_SETUP.md, step (b).
+ *   2. VERCEL_URL — the deployment's own hostname, so preview builds and the
+ *      current .vercel.app deployment emit their own URLs rather than claiming
+ *      to be the production domain.
+ *   3. localhost, for `next dev`.
+ *
+ * Every absolute URL on the site resolves through this function. It is read at
+ * module load, so statically generated pages bake the value in at build time —
+ * changing the env var therefore requires a redeploy, not just a restart.
+ */
+export function getSiteUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+
+  const vercel = process.env.VERCEL_URL?.trim();
+  if (vercel) return `https://${vercel.replace(/\/+$/, "")}`;
+
+  return "http://localhost:3000";
+}
+
+/**
+ * Kept as a const so the ~20 existing importers are untouched; it is now
+ * whatever getSiteUrl() resolves to rather than a hardcoded domain.
+ */
+export const SITE_URL = getSiteUrl();
 export const SITE_NAME = "Smart Care Polyclinic Dubai";
 export const SITE_DESCRIPTION =
   "DHA-licensed doctors in Deira Dubai offering AI-powered diagnostics, GP consultations, dentistry, and gynecology. Health packages from AED 199. Book online today.";
@@ -52,8 +81,8 @@ export const NAP = {
     {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Friday"],
-      opens: "13:00",
-      closes: "21:00",
+      opens: "12:00",
+      closes: "20:00",
     },
     {
       "@type": "OpeningHoursSpecification",
@@ -81,7 +110,7 @@ export const STATIC_BLOGS = [
     slug: "blog_one",
     title: "Can AI Really Diagnose Me? The Future of Healthcare at Smart Care Polyclinic",
     description:
-      "Is AI safe for medical diagnosis? At Smart Care Polyclinic in Deira, we combine advanced AI technology with expert human doctors for 100% accuracy.",
+      "Is AI safe for diagnosis? At Smart Care Polyclinic, Deira, AI-assisted tools support our DHA-licensed doctors — a clinician reviews every result.",
     image: "/smartcare_blog1.jpg",
   },
   {

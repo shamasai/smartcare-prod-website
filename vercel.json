@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "comment": "Monthly SEO audit. NOTE: on the Vercel Hobby plan cron jobs are limited to two per project and are only guaranteed to fire once per day — a monthly expression is accepted but may be invoked more often, and the exact hour is not guaranteed. The endpoint is idempotent apart from opening a GitHub issue, so if it does fire daily on Hobby you will get daily issues: either upgrade to Pro (where this schedule is honoured) or remove this entry and call the endpoint manually. Vercel sends CRON_SECRET as the Authorization bearer token automatically.",
+      "path": "/api/seo-audit",
+      "schedule": "0 6 1 * *"
+    }
+  ]
+}

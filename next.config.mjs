@@ -9,6 +9,11 @@ const nextConfig = {
   images: {
     // Next 16 only serves qualities declared here.
     qualities: [70, 75, 80],
+    // Treatment photographs carry a ?v= content stamp so that replacing a file
+    // never leaves a stale picture cached. Next 16 rejects a query string on a
+    // local image unless the path is declared here; omitting `search` permits
+    // any query, and `/**` keeps every other local image working as before.
+    localPatterns: [{ pathname: "/**" }],
     remotePatterns: [
       {
         protocol: "https",

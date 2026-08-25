@@ -1178,6 +1178,541 @@
   border-radius: 9999px;
 }
 
+/* --------------------------------------------------------------------------
+   The device a treatment runs on — links through to its page under /AIMachines
+   -------------------------------------------------------------------------- */
+
+.sa .device-callout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 28px;
+  align-items: center;
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-line-blue);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: var(--sa-shadow-card);
+}
+
+.sa .device-callout__media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(160deg, var(--sa-surface-tint), transparent 70%);
+  padding: 16px;
+  overflow: hidden;
+}
+
+.sa .device-callout__media img {
+  width: 100%;
+  height: 210px;
+  object-fit: contain;
+}
+
+.sa .device-callout__label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--sa-blue);
+  margin: 0 0 4px;
+}
+
+.sa .device-callout__body h3 {
+  font-family: var(--sa-font-display);
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0 0 10px;
+}
+
+.sa .device-callout__note {
+  color: var(--sa-ink-body);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.65;
+  margin: 0 0 14px;
+}
+
+.sa .device-callout__points {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.sa .device-callout__points li {
+  position: relative;
+  padding-left: 22px;
+  color: var(--sa-ink-body);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.65;
+}
+
+.sa .device-callout__points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sa-grad-band);
+}
+
+/* The struck-through original price, where one is advertised. */
+.sa .stat__was {
+  margin-left: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sa-ink-ghost);
+  text-decoration: line-through;
+}
+
+/* Before & after, when a treatment carries clearance to show it. */
+.sa .ba-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.sa .ba-shot {
+  margin: 0;
+  border: 1px solid var(--sa-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--sa-surface);
+}
+
+.sa .ba-shot img {
+  display: block;
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+}
+
+.sa .ba-shot__label {
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sa-ink-ghost);
+  text-align: center;
+}
+
+.sa .ba-note {
+  margin: 12px 0 0;
+}
+
+.sa .ba-note p {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--sa-ink-faint);
+}
+
+.sa .ba-note__credit {
+  font-style: italic;
+}
+
+/* The regulatory statement. Boxed and left-ruled so it reads as a notice
+   rather than as caption filler someone can skim past. */
+.sa .ba-note__legal,
+.sa .tx-caption__legal {
+  display: block;
+  margin: 10px 0 0;
+  padding: 11px 14px;
+  border-left: 3px solid var(--sa-line-blue);
+  background: var(--sa-surface-muted);
+  border-radius: 0 8px 8px 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--sa-ink-faint);
+}
+
+/* --------------------------------------------------------------------------
+   Mechanism diagrams
+   -------------------------------------------------------------------------- */
+
+.sa .tx-figure {
+  margin: 0;
+  border: 1px solid var(--sa-line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--sa-surface);
+  box-shadow: var(--sa-shadow-card);
+}
+
+.sa .tx-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: linear-gradient(180deg, var(--sa-surface-tint), var(--sa-surface));
+}
+
+.sa .tx-caption {
+  display: block;
+  padding: 16px 20px 18px;
+  border-top: 1px solid var(--sa-line-faint);
+}
+
+.sa .tx-caption__text {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--sa-ink-body);
+}
+
+.sa .tx-caption__source {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--sa-ink-ghost);
+}
+
+@media (max-width: 640px) {
+  .sa .ba-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .sa .ba-shot img {
+    height: 260px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Hero photograph and the clinicians who deliver the treatment
+   -------------------------------------------------------------------------- */
+
+/* The photo lives inside the hero panel, filling the right-hand space the
+   copy does not use. The panel keeps its own padding for the text and the
+   image bleeds to the panel edge. */
+.sa .hero--with-photo {
+  display: grid;
+  /* 36%, not 42%: the photography is portrait (about 0.8), so a narrower
+     column crops less off the top and bottom of the subject. */
+  grid-template-columns: minmax(0, 1fr) 36%;
+  gap: 0;
+  align-items: stretch;
+  padding-right: 0;
+  min-height: 430px;
+}
+
+.sa .hero--with-photo .hero__body {
+  padding-right: 24px;
+}
+
+.sa .hero__media {
+  position: relative;
+  align-self: stretch;
+  margin: -44px -0px -44px 0;
+  min-height: 300px;
+}
+
+.sa .hero__media-img {
+  object-fit: cover;
+  /* Portrait shots are head-and-shoulders with the face high in frame, so the
+     crop is anchored near the top rather than centred. */
+  object-position: 50% 16%;
+}
+
+/* Feathered edge, so the photograph resolves into the gradient instead of
+   ending on a hard vertical line. */
+.sa .hero__media::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* The photography has a bright background, so the fade runs further and
+     ends softer — a short hard ramp would leave a visible seam where white
+     meets the panel. Uses the panel's own deep tone so it works under both
+     the standard palette and the luxe one. */
+  background: linear-gradient(
+    90deg,
+    var(--sa-blue-deep) 0%,
+    rgba(8, 28, 78, 0.72) 18%,
+    rgba(8, 28, 78, 0.28) 44%,
+    rgba(8, 28, 78, 0) 72%
+  );
+  pointer-events: none;
+}
+
+/* The strapline that replaces the hook quote where banner copy exists. */
+.sa .hero__strap {
+  font-family: var(--sa-font-body);
+  font-size: 19px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+/* Three feature chips under the buttons, divided by hairlines as the banner
+   artwork has them. */
+.sa .hero__features {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.sa .hero__features li {
+  position: relative;
+  padding: 0 20px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--sa-on-dark-soft);
+}
+
+.sa .hero__features li:first-child {
+  padding-left: 0;
+}
+
+.sa .hero__features li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 15px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.sa .hero__features li:first-child::before {
+  display: none;
+}
+
+/* The gold arc separating copy from photograph, as drawn on the artwork. */
+.sa .hero--with-photo .hero__media::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: -13%;
+  top: -14%;
+  width: 42%;
+  height: 128%;
+  border-right: 1.5px solid var(--sa-gold);
+  border-radius: 0 100% 100% 0 / 0 50% 50% 0;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   The cut-out figure on the Smart Aesthetics hero
+   -------------------------------------------------------------------------- */
+
+.sa .hero--figure {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Copy keeps the left; the figure occupies the right and is anchored to the
+   panel's base so she stands on it rather than floating. */
+.sa .hero--figure .hero__body {
+  position: relative;
+  z-index: 2;
+  max-width: 640px;
+  margin-inline: 0;
+  text-align: left;
+  align-items: flex-start;
+}
+
+.sa .hero--figure .hero__actions,
+.sa .hero--figure .hero__trust {
+  justify-content: flex-start;
+}
+
+.sa .hero__figure {
+  position: absolute;
+  right: 4%;
+  bottom: 0;
+  width: 34%;
+  max-width: 420px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sa .hero__figure-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Fades the base of the cut-out into the panel so the crop at her waist
+     does not read as a cut edge. */
+  mask-image: linear-gradient(180deg, #000 74%, transparent 99%);
+  -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 99%);
+}
+
+/* Below the point where copy and figure would collide, the figure goes. It is
+   decorative — nothing is lost. */
+@media (max-width: 900px) {
+  .sa .hero__figure {
+    display: none;
+  }
+
+  .sa .hero--figure .hero__body {
+    max-width: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Cut-out figures in the treatment hero
+   -------------------------------------------------------------------------- */
+
+/* A cut-out needs no fade — there is no background to hide, so the model
+   stands directly on the gradient. Contain rather than cover, so nothing is
+   cropped off the top of a head. */
+.sa .hero--with-cutout {
+  display: grid;
+  /* 40% of the panel, and tall enough that a 0.8-ratio figure fills the
+     column rather than letterboxing inside it. */
+  grid-template-columns: minmax(0, 1fr) 40%;
+  gap: 0;
+  align-items: end;
+  padding-right: 0;
+  padding-bottom: 0;
+  min-height: 470px;
+}
+
+.sa .hero--with-cutout .hero__body {
+  padding-right: 24px;
+  align-self: center;
+}
+
+.sa .hero__media--cutout {
+  position: relative;
+  align-self: end;
+  /* Bleeds a little past the panel's top padding so the figure reads as
+     standing in the panel rather than pasted into a box. */
+  margin: -24px 0 0;
+  min-height: 440px;
+  height: 100%;
+}
+
+.sa .hero__media--cutout .hero__media-img {
+  object-fit: contain;
+  /* Bottom-centre: the figures are head-and-shoulders, so anchoring the base
+     keeps eye level consistent from one treatment page to the next. */
+  object-position: 50% 100%;
+  /* Softens the base where the frame cuts the figure off. */
+  mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
+}
+
+/* No overlay gradient on a cut-out — it would darken the model herself. */
+.sa .hero__media--cutout::before {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .sa .hero--with-cutout {
+    grid-template-columns: 1fr;
+    padding-right: 30px;
+  }
+
+  .sa .hero--with-cutout .hero__body {
+    padding-right: 0;
+  }
+
+  .sa .hero__media--cutout {
+    margin: 18px auto 0;
+    min-height: 300px;
+    max-width: 340px;
+  }
+}
+
+.sa .clinician-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(268px, 1fr));
+  gap: 14px;
+}
+
+.sa .clinician {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.sa .clinician:hover {
+  transform: translateY(-2px);
+  border-color: var(--sa-line-blue);
+  box-shadow: var(--sa-shadow-card);
+}
+
+.sa .clinician__photo {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--sa-surface-tint);
+}
+
+.sa .clinician__img {
+  object-fit: cover;
+}
+
+.sa .clinician__initials {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sa-font-display);
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--sa-blue);
+}
+
+.sa .clinician__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sa .clinician__name {
+  font-family: var(--sa-font-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--sa-ink);
+}
+
+.sa .clinician__role {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--sa-ink-body);
+  margin-top: 2px;
+}
+
+.sa .clinician__meta {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--sa-blue);
+  margin-top: 5px;
+}
+
+@media (max-width: 640px) {
+  .sa .tp-photo__img {
+    height: 200px;
+  }
+}
+
 /* Expected results / who it suits. */
 .sa .split-pair {
   display: grid;
@@ -1441,6 +1976,39 @@
 @media (max-width: 900px) {
   .sa .section-head h2 {
     font-size: 34px;
+  }
+
+  /* Stack, and let the photo sit under the copy at a fixed height. */
+  .sa .hero--with-photo {
+    grid-template-columns: 1fr;
+    padding-right: 30px;
+  }
+
+  .sa .hero--with-photo .hero__body {
+    padding-right: 0;
+  }
+
+  .sa .hero__media {
+    margin: 24px -30px -44px;
+    min-height: 220px;
+  }
+
+  .sa .hero__media::before {
+    background: linear-gradient(
+      180deg,
+      var(--sa-blue-deep) 0%,
+      rgba(8, 28, 78, 0) 46%
+    );
+  }
+
+  .sa .device-callout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .sa .device-callout__media img {
+    height: 180px;
   }
 
   .sa .hero {

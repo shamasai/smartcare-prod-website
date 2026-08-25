@@ -1,3 +1,5 @@
+import { NAP } from "@/lib/site";
+
 /**
  * WhatsApp deep links.
  *
@@ -13,10 +15,16 @@
  *   Sent from smartcareclinic.ae · /aesthetics/profhilo
  */
 
-export const WHATSAPP_NUMBER = "97143793562";
+/**
+ * The clinic's WhatsApp line — a mobile, deliberately different from the
+ * landline in lib/site.ts. WhatsApp cannot receive messages on the landline,
+ * so the two numbers are not interchangeable: message links use this one,
+ * call links use NAP.telephoneE164.
+ */
+export const WHATSAPP_NUMBER = "971551484235";
 
-/** Human-readable, matches the number in the header and footer. */
-export const WHATSAPP_DISPLAY = "+971 (0) 4379 3562";
+/** Human-readable form of the WhatsApp number. */
+export const WHATSAPP_DISPLAY = "+971 55 148 4235";
 
 const SITE_HOST = "smartcareclinic.ae";
 
@@ -61,5 +69,11 @@ export function whatsappHref({ topic, path }: WhatsAppOptions = {}): string {
   )}`;
 }
 
-/** `tel:` link for the same number, so the two never drift apart. */
-export const TELEPHONE_HREF = `tel:+${WHATSAPP_NUMBER}`;
+/**
+ * `tel:` link for the clinic's landline — NOT the WhatsApp mobile above.
+ * Reception answers the landline; the mobile is for messages.
+ */
+export const TELEPHONE_HREF = `tel:${NAP.telephoneE164}`;
+
+/** The number to print next to a call link. */
+export const TELEPHONE_DISPLAY = NAP.telephone;

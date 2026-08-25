@@ -1,381 +1,201 @@
-import Image from "next/image";
-import healthPackageOne from "../public/healthPackageOne.jpg";
-import healthPackageTwo from "../public/healthPackageTwo.png";
-import healthPackageThree from "../public/healthPackageThree.png";
+import Link from "next/link";
+import {
+  Baby,
+  Check,
+  ClipboardList,
+  FlaskConical,
+  Stethoscope,
+} from "lucide-react";
+import {
+  HEALTH_PACKAGES,
+  LAB_PACKAGES,
+  PREGNANCY_PACKAGES,
+  packageEnquiryTopic,
+  packageHighlights,
+  packageHref,
+  packageRest,
+  packageSaving,
+  packageScope,
+} from "@/lib/packages";
+import { DentalSection } from "@/components/dental-section";
+import {
+  whatsappHref,
+  TELEPHONE_DISPLAY,
+  TELEPHONE_HREF,
+} from "@/lib/whatsapp";
+import { Amount } from "@/app/aesthetics/aed";
+
+const CATEGORY_ICON = {
+  health: Stethoscope,
+  pregnancy: Baby,
+  lab: FlaskConical,
+};
 
 /**
- * The health and lab package cards.
+ * One package card.
  *
- * These used to live only inside app/packages/[id], which meant the real
- * content sat on a URL nobody links to while /packages — the page in the
- * sitemap and the footer — fetched from the retired backend and rendered an
- * empty grid. Both pages now render this one block.
+ * Deliberately not a list of everything in the bundle. The old cards printed
+ * every inclusion, which made twelve of them unreadable side by side — three
+ * highlights carry the card, the rest is one muted line, and the full list is
+ * one click away on the package's own page.
+ */
+function PackageCard({ pkg }) {
+  const Icon = CATEGORY_ICON[pkg.category] ?? ClipboardList;
+  const saving = packageSaving(pkg);
+  const highlights = packageHighlights(pkg);
+  const rest = packageRest(pkg);
+  const tiered = Boolean(pkg.options?.length);
+
+  return (
+    <article className="pk-card">
+      <div className="pk-card__top">
+        <span className="pk-icon" aria-hidden="true">
+          <Icon size={24} strokeWidth={1.7} />
+        </span>
+        {/* Shown only where a previous price is actually advertised — never
+            inferred from a "SAVE 30%" badge on a creative. */}
+        {saving !== null && (
+          <span className="pk-save">
+            <span className="pk-save__label">SAVE</span>
+            <span className="pk-save__amount">
+              AED {saving.toLocaleString("en-AE")}
+            </span>
+          </span>
+        )}
+      </div>
+
+      <h3 className="pk-card__name">
+        <Link href={packageHref(pkg.slug)}>{pkg.name}</Link>
+      </h3>
+      <p className="pk-card__scope">{packageScope(pkg)}</p>
+
+      <p className="pk-price">
+        {tiered && <span className="pk-price__from">FROM</span>}
+        <Amount value={pkg.priceAED} className="pk-price__amount" />
+        {pkg.wasAED && (
+          <span
+            className="pk-price__was"
+            aria-label={`Was AED ${pkg.wasAED.toLocaleString("en-AE")}`}
+          >
+            AED {pkg.wasAED.toLocaleString("en-AE")}
+          </span>
+        )}
+        {tiered && (
+          <span className="pk-price__unit">
+            {pkg.options.length} scan options
+          </span>
+        )}
+      </p>
+
+      <ul className="pk-list">
+        {highlights.map((item) => (
+          <li key={item}>
+            <Check size={17} strokeWidth={2.6} aria-hidden="true" />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+
+      {rest.length > 0 && (
+        <p className="pk-more">
+          {rest.slice(0, 5).join(" · ")}
+          {rest.length > 5 ? " + more" : ""}
+        </p>
+      )}
+
+      <p className="pk-inclusions">
+        <Link href={packageHref(pkg.slug)}>
+          View all {pkg.includes.length} inclusions &rarr;
+        </Link>
+      </p>
+
+      <div className="pk-spacer" />
+
+      <div className="pk-actions">
+        <a
+          className="btn btn--primary btn--block btn--sm"
+          href={whatsappHref({
+            topic: packageEnquiryTopic(pkg),
+            path: "/packages",
+          })}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-wa-source={`package-${pkg.slug}`}
+          aria-label={`Book the ${pkg.name} on WhatsApp`}
+        >
+          Book package &rarr;
+        </a>
+        <p className="pk-call">
+          or call <a href={TELEPHONE_HREF}>{TELEPHONE_DISPLAY}</a>
+        </p>
+      </div>
+    </article>
+  );
+}
+
+function PackageSection({ id, title, intro, packages }) {
+  if (packages.length === 0) return null;
+
+  return (
+    <section className="pk-section" id={id} aria-labelledby={`${id}-title`}>
+      <div className="sa-shell sa-shell--narrow">
+        <div className="pk-section__head">
+          <h2 id={`${id}-title`}>{title}</h2>
+          <div className="pk-rule" aria-hidden="true">
+            <span />
+          </div>
+          <p>{intro}</p>
+        </div>
+
+        <div className="pk-grid">
+          {packages.map((pkg) => (
+            <PackageCard pkg={pkg} key={pkg.slug} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The anchors the hero's category chips jump to. */
+export const PACKAGE_SECTIONS = [
+  { id: "health", label: "Health Screening" },
+  { id: "pregnancy", label: "Pregnancy" },
+  { id: "lab", label: "Lab Panels" },
+  { id: "dental", label: "Dental" },
+];
+
+/**
+ * The three package families.
+ *
+ * Rendered from lib/packages.ts, so these cards, the Offer schema on
+ * /packages and the WhatsApp messages all quote the same numbers.
  */
 export function HealthPackages() {
   return (
     <>
-      <div className="container">
-        <h2 className="section-title">Health Packages</h2>
-        <div className="packages-grid">
-          {/* <!-- NOTE: REPLACE IMGUR WITH OUR ASSET DIRECTION --> */}
-          <div className="card">
-            <div className="image-container">
-              <Image
-                src={healthPackageOne}
-                alt="Smart Essential Health package"
-              />
-              <div className="price-overlay">179 AED</div>
-            </div>
-            <div className="health-content">
-              <h3>Smart Essential Health</h3>
-              <ul className="feature-list-simple">
-                <li>59 Parameters</li>
-                <li>General Consultation</li>
-                <li>Complete Blood Count</li>
-                <li>Lipid Profile</li>
-                <li>Liver Function Test</li>
-                <li>Renal Function Test</li>
-              </ul>
-            </div>
-            <div className="book-btn-container">
-              <a
-                href="/appointments/book"
-                className="book-btn"
-                rel="noopener"
-                aria-label="Book Smart Essential Health"
-              >
-                Book Now
-              </a>
-            </div>
-          </div>
+      <PackageSection
+        id="health"
+        title="Health Packages"
+        intro="General screening bundles, from a baseline check to the fullest picture we offer in a single visit."
+        packages={HEALTH_PACKAGES}
+      />
 
-          <div className="card">
-            <div className="image-container">
-              <Image src={healthPackageTwo} alt="Smart Total Health package" />
-              <div className="price-overlay">299 AED</div>
-            </div>
-            <div className="health-content">
-              <h3>Smart Total Health</h3>
-              <ul className="feature-list-simple">
-                <li>67 Tests included</li>
-                <li>Vitamin Screening</li>
-                <li>Iron Deficiency Profile</li>
-                <li>Diabetes Screening</li>
-                <li>Thyroid Profile</li>
-              </ul>
-            </div>
-            <div className="book-btn-container">
-              <a
-                href="/appointments/book"
-                className="book-btn"
-                rel="noopener"
-                aria-label="Book Smart Total Health"
-              >
-                Book Now
-              </a>
-            </div>
-          </div>
+      <PackageSection
+        id="pregnancy"
+        title="Pregnancy Packages"
+        intro="Trimester-by-trimester antenatal care with our Obstetrics and Gynaecology team, arranged as one package per stage."
+        packages={PREGNANCY_PACKAGES}
+      />
 
-          <div className="card">
-            <div className="image-container">
-              {/* <img
-                src="https://i.imgur.com/Ql3aHhQ.jpeg"
-                alt="Smart Extra Health package"
-              /> */}
-              <Image
-                src={healthPackageThree}
-                alt="Smart Extra Health package"
-              />
-              <div className="price-overlay">339 AED</div>
-            </div>
-            <div className="health-content">
-              <h3>Smart Extra Health</h3>
-              <ul className="feature-list-simple">
-                <li>79 Tests included</li>
-                <li>Advanced Cardiac Risk</li>
-                <li>Hormonal Profile</li>
-                <li>Electrolytes</li>
-                <li>Urine Analysis</li>
-              </ul>
-            </div>
-            <div className="book-btn-container">
-              <a
-                href="/appointments/book"
-                className="book-btn"
-                rel="noopener"
-                aria-label="Book Smart Extra Health"
-              >
-                Book Now
-              </a>
-            </div>
-          </div>
-        </div>
-        <h2 className="section-title">Lab Packages</h2>
-        <div className="packages-grid">
-          <div className="card lab-card">
-            <div className="lab-card-header">
-              <h3 className="lab-title">Fatigue Panel</h3>
-              <span className="price-badge">299 AED</span>
-            </div>
-            <p className="lab-description">
-              Identify nutritional and metabolic causes of chronic tiredness and
-              fatigue.
-            </p>
-            <div className="lab-tests-grid">
-              <div className="test-item">Vitamin B12</div>
-              <div className="test-item">Vitamin D</div>
-              <div className="test-item">Ferritin</div>
-              <div className="test-item">Magnesium</div>
-              <div className="test-item">Iron</div>
-              <div className="test-item">HbA1c</div>
-              <div className="test-item">TIBC</div>
-              <div className="test-item">TSH</div>
-            </div>
-            <div className="book-btn-container" style={{ margin: "0 -25px" }}>
-              <a
-                href="/appointments/book"
-                className="book-btn"
-                rel="noopener"
-                aria-label="Book Fatigue Panel"
-              >
-                Book Now
-              </a>
-            </div>
-          </div>
+      <PackageSection
+        id="lab"
+        title="Lab Panels"
+        intro="Targeted blood panels for a specific question — tiredness, hair loss, blood sugar, heart risk — rather than a general screen."
+        packages={LAB_PACKAGES}
+      />
 
-          <div className="card lab-card">
-            <div className="lab-card-header">
-              <h3 className="lab-title">Diabetic Panel</h3>
-              <span className="price-badge">99 AED</span>
-            </div>
-            <p className="lab-description">
-              Assess blood sugar regulation and monitor diabetes risk factors
-              effectively.
-            </p>
-            <div className="lab-tests-grid">
-              <div className="test-item">Lipid Panel</div>
-              <div className="test-item">Urinalysis</div>
-              <div className="test-item">Glucose</div>
-              <div className="test-item">HbA1c</div>
-              <div className="test-item">CBC (Complete Blood Count)</div>
-            </div>
-            <div style={{ flexGrow: 1 }}></div>
-            <div className="book-btn-container" style={{ margin: "0 -25px" }}>
-              <a
-                href="/appointments/book"
-                className="book-btn"
-                rel="noopener"
-                aria-label="Book Diabetic Panel"
-              >
-                Book Now
-              </a>
-            </div>
-          </div>
-
-          <div className="card lab-card">
-            <div className="lab-card-header">
-              <h3 className="lab-title">Hair Loss Panel</h3>
-              <span className="price-badge">369 AED</span>
-            </div>
-            <p className="lab-description">
-              Investigate deficiencies and hormonal imbalances affecting hair
-              health.
-            </p>
-            <div className="lab-tests-grid">
-              <div className="test-item">Vitamin D</div>
-              <div className="test-item">Vitamin B12</div>
-              <div className="test-item">Ferritin</div>
-              <div className="test-item">Iron</div>
-              <div className="test-item">Zinc</div>
-              <div className="test-item">Testosterone</div>
-              <div className="test-item">Thyroid Profile</div>
-            </div>
-            <div className="book-btn-container" style={{ margin: "0 -25px" }}>
-              <a
-                href="/appointments/book"
-                className="book-btn"
-                rel="noopener"
-                aria-label="Book Hair Loss Panel"
-              >
-                Book Now
-              </a>
-            </div>
-          </div>
-
-          <div className="card lab-card">
-            <div className="lab-card-header">
-              <h3 className="lab-title">Well Man Panel</h3>
-              <span className="price-badge">399 AED</span>
-            </div>
-            <p className="lab-description">
-              Comprehensive health assessment tailored for men's general
-              wellness.
-            </p>
-            <div className="lab-tests-grid">
-              <div className="test-item">Consultation</div>
-              <div className="test-item">Lipid Panel</div>
-              <div className="test-item">Vitamin D</div>
-              <div className="test-item">PSA (Prostate)</div>
-              <div className="test-item">Testosterone</div>
-              <div className="test-item">Uric Acid</div>
-              <div className="test-item">HbA1c</div>
-            </div>
-            <div className="book-btn-container" style={{ margin: "0 -25px" }}>
-              <a
-                href="/appointments/book"
-                className="book-btn"
-                rel="noopener"
-                aria-label="Book Well Man Panel"
-              >
-                Book Now
-              </a>
-            </div>
-          </div>
-
-          <div className="card lab-card">
-            <div className="lab-card-header">
-              <h3 className="lab-title">Well Woman Panel</h3>
-              <span className="price-badge">699 AED</span>
-            </div>
-            <p className="lab-description">
-              Comprehensive health assessment tailored for women's specific
-              needs.
-            </p>
-            <div className="lab-tests-grid">
-              <div className="test-item">Consultation</div>
-              <div className="test-item">Vitamin C</div>
-              <div className="test-item">Vitamin D</div>
-              <div className="test-item">Ferritin</div>
-              <div className="test-item">Iron</div>
-              <div className="test-item">TSH</div>
-              <div className="test-item">Pap Smear</div>
-            </div>
-            <div className="book-btn-container" style={{ margin: "0 -25px" }}>
-              <a
-                href="/appointments/book"
-                className="book-btn"
-                rel="noopener"
-                aria-label="Book Well Woman Panel"
-              >
-                Book Now
-              </a>
-            </div>
-          </div>
-
-          <div className="card lab-card">
-            <div className="lab-card-header">
-              <h3 className="lab-title">Essential Vitamins</h3>
-              <span className="price-badge">129 AED</span>
-            </div>
-            <p className="lab-description">
-              Check levels of key vitamins vital for immunity and energy.
-            </p>
-            <div className="lab-tests-grid">
-              <div className="test-item">Vitamin D</div>
-              <div className="test-item">Vitamin B12</div>
-              <div className="test-item">CBC (Complete Blood Count)</div>
-            </div>
-            <div style={{ flexGrow: 1 }}></div>
-            <div className="book-btn-container" style={{ margin: "0 -25px" }}>
-              <a
-                href="/appointments/book"
-                className="book-btn"
-                rel="noopener"
-                aria-label="Book Essential Vitamins"
-              >
-                Book Now
-              </a>
-            </div>
-          </div>
-
-          <div className="card lab-card">
-            <div className="lab-card-header">
-              <h3 className="lab-title">Obstetrics Panel</h3>
-              <span className="price-badge">349 AED</span>
-            </div>
-            <p className="lab-description">
-              Essential screening to monitor maternal and fetal health during
-              pregnancy.
-            </p>
-            <div className="lab-tests-grid">
-              <div className="test-item">CBC &amp; Blood</div>
-              <div className="test-item">HBsAg</div>
-              <div className="test-item">HIV 1/2</div>
-              <div className="test-item">Rubella</div>
-              <div className="test-item">Coombs Test</div>
-              <div className="test-item">Syphilis Test</div>
-              <div className="test-item">Urinalysis</div>
-            </div>
-            <div className="book-btn-container" style={{ margin: "0 -25px" }}>
-              <a
-                href="/appointments/book"
-                className="book-btn"
-                rel="noopener"
-                aria-label="Book Obstetrics Panel"
-              >
-                Book Now
-              </a>
-            </div>
-          </div>
-
-          <div className="card lab-card">
-            <div className="lab-card-header">
-              <h3 className="lab-title">Stress Burnout</h3>
-              <span className="price-badge">249 AED</span>
-            </div>
-            <p className="lab-description">
-              Evaluate the body's physiological response to chronic stress.
-            </p>
-            <div className="lab-tests-grid">
-              <div className="test-item">Cortisol</div>
-              <div className="test-item">Vitamin B12</div>
-              <div className="test-item">HbA1c</div>
-              <div className="test-item">Magnesium</div>
-              <div className="test-item">Thyroid Profile (T3, T4, TSH)</div>
-              <div className="test-item">CBC</div>
-            </div>
-            <div className="book-btn-container" style={{ margin: "0 -25px" }}>
-              <a
-                href="/appointments/book"
-                className="book-btn"
-                rel="noopener"
-                aria-label="Book Stress Burnout"
-              >
-                Book Now
-              </a>
-            </div>
-          </div>
-
-          <div className="card lab-card">
-            <div className="lab-card-header">
-              <h3 className="lab-title">Cardiac Panel</h3>
-              <span className="price-badge">299 AED</span>
-            </div>
-            <p className="lab-description">
-              Analyze heart health and risk factors for cardiovascular disease.
-            </p>
-            <div className="lab-tests-grid">
-              <div className="test-item">Lipid Panel</div>
-              <div className="test-item">LFT &amp; Renal</div>
-              <div className="test-item">HbA1c</div>
-              <div className="test-item">Magnesium</div>
-              <div className="test-item">ECG</div>
-              <div className="test-item">ESR &amp; hs-CRP</div>
-              <div className="test-item">CBC</div>
-            </div>
-            <div className="book-btn-container" style={{ margin: "0 -25px" }}>
-              <a
-                href="/appointments/book"
-                className="book-btn"
-                rel="noopener"
-                aria-label="Book Cardiac Panel"
-              >
-                Book Now
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+      <DentalSection />
     </>
   );
 }

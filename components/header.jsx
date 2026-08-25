@@ -54,7 +54,7 @@ export function Header() {
         <span className="flex">
           Book an appointment through this website or call us at{" "}
           <a
-            href="tel:+971 (0) 4379 35622"
+            href="tel:+97143793562"
             className="text-white hover:underline focus:underline outline-none ml-1.5 sm:ml-2"
           >
             +971 (0) 4379 3562
@@ -99,6 +99,9 @@ export function Header() {
                   <Link href="/team" onClick={() => setIsOpen(false)}>
                     Meet the Team
                   </Link>
+                  <Link href="/doctors" onClick={() => setIsOpen(false)}>
+                    Doctors
+                  </Link>
                   <Link href="/departments" onClick={() => setIsOpen(false)}>
                     Departments
                   </Link>
@@ -122,10 +125,10 @@ export function Header() {
                   Doctors
                 </Link> */}
                   <Link
-                    href="/packages/2aee0a47-71ad-4d2e-a12f-599f3f59058d"
+                    href="/packages"
                     onClick={() => setIsOpen(false)}
                   >
-                    Packages
+                    Packages &amp; Prices
                   </Link>
                   <Link
                     href="/appointments/book"
@@ -198,6 +201,12 @@ export function Header() {
                     </ul>
                   </NavigationMenuContent>
                 </NavigationMenuItem> */}
+                  <NavigationMenuItem>
+                    <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+                      <Link href="/doctors">Doctors</Link>
+                    </NavigationMenuLink>
+                  </NavigationMenuItem>
+
                   <NavigationMenuItem>
                     <NavigationMenuTrigger>Departments</NavigationMenuTrigger>
                     <NavigationMenuContent>
@@ -274,8 +283,8 @@ export function Header() {
 
                   <NavigationMenuItem>
                     <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-                      <Link href="/packages/2aee0a47-71ad-4d2e-a12f-599f3f59058d">
-                        Packages
+                      <Link href="/packages">
+                        Packages &amp; Prices
                       </Link>
                     </NavigationMenuLink>
                   </NavigationMenuItem>

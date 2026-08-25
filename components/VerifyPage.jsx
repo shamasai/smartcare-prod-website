@@ -83,7 +83,9 @@ export default function Verify() {
       const { data, error } = await supabase
         .from("guest_appointments")
         .select("*")
-        .eq("phone", correctNumber)
+        // Bookings made before the writer was aligned with this lookup stored
+        // the national number on its own, so both spellings are matched.
+        .in("phone", [correctNumber, nationalNumber, `0${nationalNumber}`])
         .order("created_at", { ascending: false });
 
       if (error) {
