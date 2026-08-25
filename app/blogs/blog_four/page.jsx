@@ -3,7 +3,9 @@ import BlogFour from "../../../public/blog_four.jpg";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "Vitamin D Deficiency in Dubai: The Sun Paradox",
+  // absolute: the post title already names the clinic, so the root
+  // template's " | Smart Care Polyclinic Dubai" would repeat it.
+  title: { absolute: "Vitamin D Deficiency in Dubai: The Sun Paradox" },
   description:
     "Living in sunny Dubai but still Vitamin D deficient? Learn why this happens and get tested at Smart Care Polyclinic in Deira.",
   alternates: {

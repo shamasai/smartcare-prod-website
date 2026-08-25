@@ -1,11 +1,8 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL, STATIC_BLOGS } from "@/lib/site";
+import { TREATMENT_SLUGS } from "@/lib/aesthetics-data";
 import { getSupabaseServer } from "@/lib/supabase-server";
-
-// Backend URL for doctor API
-const BACKEND_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL ||
-  "https://backend-9x8p.smartcareclinic.ae";
+import { getDoctorDirectory } from "@/lib/doctor-directory";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const currentDate = new Date();
@@ -66,7 +63,60 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.7,
     },
+    {
+      url: `${SITE_URL}/aesthetics`,
+      lastModified: currentDate,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    // Treatment-technology pages: real content, previously absent from the map.
+    {
+      url: `${SITE_URL}/AIMachines/smart_ai`,
+      lastModified: currentDate,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: `${SITE_URL}/AIMachines/mnRF`,
+      lastModified: currentDate,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: `${SITE_URL}/AIMachines/GentleMax`,
+      lastModified: currentDate,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: `${SITE_URL}/privacy`,
+      lastModified: currentDate,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${SITE_URL}/terms`,
+      lastModified: currentDate,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${SITE_URL}/refund`,
+      lastModified: currentDate,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
   ];
+
+  // Smart Aesthetics treatments — one static page per catalogue entry
+  const aestheticsRoutes: MetadataRoute.Sitemap = TREATMENT_SLUGS.map(
+    (slug) => ({
+      url: `${SITE_URL}/aesthetics/${slug}`,
+      lastModified: currentDate,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })
+  );
 
   // Static blog routes
   const staticBlogRoutes: MetadataRoute.Sitemap = STATIC_BLOGS.map((blog) => ({
@@ -118,34 +168,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("Sitemap: Failed to fetch departments from Supabase", error);
   }
 
-  // Dynamic doctors from backend API
-  let doctorRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const response = await fetch(`${BACKEND_URL}/v1/doctor/get-all`, {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-      next: { revalidate: 3600 },
-    });
-    if (response.ok) {
-      const result = await response.json();
-      const doctors = result.data || [];
-      doctorRoutes = doctors.map(
-        (doctor: { name: string; updated_at?: string }) => ({
-          url: `${SITE_URL}/doctors/${encodeURIComponent(doctor.name)}`,
-          lastModified: doctor.updated_at
-            ? new Date(doctor.updated_at)
-            : currentDate,
-          changeFrequency: "monthly" as const,
-          priority: 0.6,
-        })
-      );
-    }
-  } catch (error) {
-    console.error("Sitemap: Failed to fetch doctors from backend", error);
-  }
+  // Doctors from Unite EMR — omitted when the gateway is unavailable rather
+  // than failing the build.
+  const doctors = await getDoctorDirectory();
+  const doctorRoutes: MetadataRoute.Sitemap = doctors.map(
+    (doctor: { name: string }) => ({
+      url: `${SITE_URL}/doctors/${encodeURIComponent(doctor.name)}`,
+      lastModified: currentDate,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })
+  );
 
   return [
     ...staticPages,
+    ...aestheticsRoutes,
     ...staticBlogRoutes,
     ...dynamicBlogRoutes,
     ...departmentRoutes,

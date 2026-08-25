@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
 import { getSupabaseServer } from "@/lib/supabase-server";
-import { SITE_URL, STATIC_BLOGS } from "@/lib/site";
+import { SITE_URL, STATIC_BLOGS, OG_IMAGE } from "@/lib/site";
 
 export const revalidate = 3600; // ISR - revalidate every hour
 
@@ -19,6 +19,7 @@ export const metadata = {
       "Expert health insights from Smart Care Polyclinic Dubai. Read about AI diagnostics, fatigue causes, vitamin D deficiency, and more.",
     url: `${SITE_URL}/blogs`,
     type: "website",
+    images: OG_IMAGE,
   },
 };
 
@@ -71,6 +72,7 @@ export default async function BlogsPage() {
                     }
                     alt={blog.title || "Blog post"}
                     fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
@@ -109,6 +111,7 @@ export default async function BlogsPage() {
                     src={blog.image}
                     alt={blog.title}
                     fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />

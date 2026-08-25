@@ -1,14 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CalendarDays } from "lucide-react";
 import doctors_hero from "../../public/Banners/Our-Doctors.jpg";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, OG_IMAGE } from "@/lib/site";
+import { getDoctorDirectory } from "@/lib/doctor-directory";
+import { formatFee, initials } from "@/lib/doctors-catalogue";
+import { whatsappHref } from "@/lib/whatsapp";
+import { PageBanner } from "@/components/page-banner";
 
 export const revalidate = 3600; // ISR - revalidate every hour
-
-// Backend URL for doctor API
-const BACKEND_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL ||
-  "https://backend-9x8p.smartcareclinic.ae";
 
 export const metadata = {
   title: "Our Doctors",
@@ -23,167 +23,158 @@ export const metadata = {
       "Meet our team of DHA-licensed doctors at Smart Care Polyclinic Dubai. Experienced specialists serving Deira and Dubai.",
     url: `${SITE_URL}/doctors`,
     type: "website",
+    images: OG_IMAGE,
   },
 };
 
 export default async function DoctorsPage() {
-  let doctorsData = [];
+  const doctors = await getDoctorDirectory();
 
-  try {
-    const response = await fetch(`${BACKEND_URL}/v1/doctor/get-all`, {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-      next: { revalidate: 3600 },
-    });
-    if (response.ok) {
-      const result = await response.json();
-      doctorsData = result?.data || [];
-    }
-  } catch (error) {
-    console.error("Error fetching doctors:", error);
-  }
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: doctors.map((doctor, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Physician",
+        name: doctor.name,
+        url: `${SITE_URL}/doctors/${encodeURIComponent(doctor.name)}`,
+        ...(doctor.designation && { jobTitle: doctor.designation }),
+        ...(doctor.photo && { image: doctor.photo }),
+        medicalSpecialty: doctor.specialty || undefined,
+        worksFor: { "@id": `${SITE_URL}/#clinic` },
+      },
+    })),
+  };
 
   return (
     <div className="flex flex-col min-h-screen">
-      <section className="w-full py-12 md:py-24 lg:py-32 relative min-h-[40vh] md:min-h-[70vh]">
-        {/* Background Image */}
-        <Image
-          src={doctors_hero}
-          alt="Smart Care Polyclinic Background"
-          fill
-          className="object-cover"
-          priority
+      {doctors.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
-        <div className="absolute inset-0 bg-black/25"></div>
-      </section>
+      )}
 
-      <section className="w-full py-12 md:py-24 lg:py-32 bg-gradient-to-b from-brand-blue/10 to-brand-blue/5">
-        <div className="container px-4 md:px-6">
-          <div className="mb-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-            <div>
-              <div className="relative">
-                <input
-                  placeholder="Search by name..."
-                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue"
-                />
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5 absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                  />
-                </svg>
-              </div>
-            </div>
-            <div>
-              <select className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue">
-                <option value="all">All Specialties</option>
-                <option value="cardiology">Cardiology</option>
-                <option value="neurology">Neurology</option>
-                <option value="pediatrics">Pediatrics</option>
-                <option value="orthopedics">Orthopedics</option>
-                <option value="internal-medicine">Internal Medicine</option>
-              </select>
-            </div>
-            <div className="flex justify-end">
-              <button className="px-4 py-2 border border-brand-blue text-brand-blue rounded-md hover:bg-brand-blue hover:text-white transition-colors">
-                Reset Filters
-              </button>
-            </div>
+      <PageBanner
+        src={doctors_hero}
+        alt="Our doctors at Smart Care Polyclinic"
+      />
+
+      <section className="w-full pt-10 pb-12 md:pt-12 md:pb-16 bg-gradient-to-b from-brand-blue/10 to-brand-blue/5">
+        <div className="container !py-0 px-4 md:px-6">
+          <div className="mb-10 text-center">
+            <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
+              Our Doctors
+            </h1>
+            <p className="mx-auto mt-3 max-w-[700px] text-muted-foreground md:text-lg">
+              DHA-licensed doctors and specialists at Smart Care Polyclinic,
+              Deira. Book with any of them in under a minute.
+            </p>
           </div>
 
-          {doctorsData.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              No doctors available at the moment.
+          {doctors.length === 0 ? (
+            <div className="mx-auto max-w-xl rounded-lg border bg-white p-8 text-center">
+              <p className="text-muted-foreground">
+                Our doctor list is temporarily unavailable. Please{" "}
+                <a
+                  className="font-medium text-brand-blue hover:underline"
+                  href="tel:+97143793562"
+                >
+                  call +971 (0) 4379 3562
+                </a>{" "}
+                or{" "}
+                <a
+                  className="font-medium text-brand-blue hover:underline"
+                  href={whatsappHref({
+                    topic: "booking with one of your doctors",
+                    path: "/doctors",
+                  })}
+                  data-wa-source="doctors-unavailable"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  message us on WhatsApp
+                </a>{" "}
+                and we&apos;ll book you in.
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {doctorsData.map((doctor, index) => (
-                <div
-                  key={index}
-                  className="group relative overflow-hidden rounded-lg shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1 bg-white"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-b from-brand-blue/80 to-brand-blue opacity-0 group-hover:opacity-100 transition-opacity z-10"></div>
+              {doctors.map((doctor) => {
+                const feeLabel = formatFee(doctor.fee);
 
-                  <div className="relative h-[250px] w-full overflow-hidden">
-                    <Image
-                      src={"/placeholder.svg?height=300&width=300"}
-                      alt={doctor.name}
-                      fill
-                      className="object-cover object-top transition-transform duration-500 group-hover:scale-110"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-                  </div>
-
-                  <div className="absolute top-4 left-4 z-20">
-                    <div className="bg-brand-red text-white text-xs font-bold px-3 py-1 rounded-full">
-                      {doctor?.department?.name}
-                    </div>
-                  </div>
-
-                  <div className="absolute top-4 right-4 z-20">
-                    <div className="bg-white text-brand-blue text-xs font-bold px-3 py-1 rounded-full shadow-md">
-                      {doctor?.experience}
-                    </div>
-                  </div>
-
-                  <div className="p-6 relative z-20">
-                    <h3 className="text-xl font-bold mb-1 group-hover:text-white transition-colors">
-                      {doctor.name}
-                    </h3>
-                    <p className="text-muted-foreground group-hover:text-white/80 transition-colors mb-4">
-                      {doctor.specialty}
-                    </p>
-
-                    <div className="flex items-center mb-4 text-sm text-muted-foreground group-hover:text-white/80 transition-colors">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-5 w-5 mr-2 text-brand-blue group-hover:text-white transition-colors"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                return (
+                  <div
+                    key={doctor.id}
+                    className="group flex flex-col overflow-hidden rounded-lg bg-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  >
+                    <div className="relative h-[260px] w-full overflow-hidden bg-brand-blue/10">
+                      {doctor.photo ? (
+                        <Image
+                          src={doctor.photo}
+                          alt={doctor.name}
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                         />
-                      </svg>
-                      <span>
-                        Next Available:{" "}
-                        {index % 3 === 0
-                          ? "Today"
-                          : index % 2 === 0
-                          ? "Tomorrow"
-                          : "In 2 days"}
-                      </span>
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center font-montserrat text-4xl font-extrabold text-brand-blue/60">
+                          {initials(doctor.name)}
+                        </div>
+                      )}
+
+                      {doctor.department && (
+                        <div className="absolute left-4 top-4 rounded-full bg-brand-red px-3 py-1 text-xs font-bold text-white">
+                          {doctor.department}
+                        </div>
+                      )}
+                      {feeLabel && (
+                        <div className="absolute right-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-blue shadow-md">
+                          {feeLabel}
+                        </div>
+                      )}
                     </div>
 
-                    <div className="flex justify-between items-center pt-4 border-t border-gray-100 group-hover:border-white/20 transition-colors">
-                      <Link
-                        href={`doctors/${doctor.name}`}
-                        className="text-brand-blue font-medium group-hover:text-white transition-colors"
-                      >
-                        View Profile
-                      </Link>
-                      <Link
-                        href={`/appointments/book?doctor`}
-                        className="px-3 py-1 bg-brand-blue text-white rounded-md hover:bg-brand-red transition-colors group-hover:bg-white group-hover:text-brand-blue"
-                      >
-                        Book Now
-                      </Link>
+                    <div className="flex flex-1 flex-col p-6">
+                      <h2 className="mb-1 text-xl font-bold">{doctor.name}</h2>
+                      {doctor.designation && (
+                        <p className="mb-3 text-sm font-medium text-brand-blue">
+                          {doctor.designation}
+                        </p>
+                      )}
+                      {doctor.bio && (
+                        <p className="mb-4 line-clamp-3 text-sm text-muted-foreground">
+                          {doctor.bio}
+                        </p>
+                      )}
+
+                      {doctor.experience && (
+                        <div className="mb-4 flex items-center text-sm text-muted-foreground">
+                          <CalendarDays className="mr-2 h-4 w-4 text-brand-blue" />
+                          <span>{doctor.experience} experience</span>
+                        </div>
+                      )}
+
+                      <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-4">
+                        <Link
+                          href={`/doctors/${encodeURIComponent(doctor.name)}`}
+                          className="font-medium text-brand-blue hover:underline"
+                        >
+                          View Profile
+                        </Link>
+                        <Link
+                          href={`/appointments/book?doctor=${encodeURIComponent(doctor.id)}`}
+                          className="rounded-md bg-brand-blue px-3 py-1.5 text-sm text-white transition-colors hover:bg-brand-red"
+                        >
+                          Book Now
+                        </Link>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

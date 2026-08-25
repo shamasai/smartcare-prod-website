@@ -4,6 +4,32 @@ import Tech2 from "../../../public/tech_2.png";
 import Tech3 from "../../../public/tech_3.png";
 
 import Image from "next/image";
+import Link from "next/link";
+import {
+  Baby,
+  ChevronsUp,
+  Feather,
+  Grip,
+  Minimize2,
+  Sparkles,
+} from "lucide-react";
+
+import { SITE_URL, SITE_NAME, OG_IMAGE } from "@/lib/site";
+
+export const metadata = {
+  title: "Microneedling RF",
+  description:
+    "RF microneedling at Smart Care Polyclinic, Deira Dubai — radiofrequency energy for acne scarring, pores, texture and skin firmness.",
+  alternates: { canonical: "/AIMachines/mnRF" },
+  openGraph: {
+    title: `Microneedling RF | ${SITE_NAME}`,
+    description:
+      "RF microneedling at Smart Care Polyclinic, Deira Dubai — radiofrequency energy for acne scarring, pores, texture and skin firmness.",
+    url: `${SITE_URL}/AIMachines/mnRF`,
+    type: "website",
+    images: OG_IMAGE,
+  },
+};
 export default function SmartAiPage() {
   return (
     <>
@@ -42,30 +68,37 @@ export default function SmartAiPage() {
           {/* Left Sidebar - Key Benefits */}
           <div className="w-full lg:w-1/3 lg:pr-10 xl:pr-12 mb-10 lg:mb-0 benefits-section">
             <h3 className="text-2xl font-bold mb-6">Key Benefits</h3>
-            <ul class="benefits-list">
+            {/* These were Font Awesome <i> tags, but Font Awesome is not
+                loaded anywhere on the site — every icon rendered as an empty
+                40px gap. They are lucide icons now, the same set used
+                everywhere else. */}
+            <ul className="benefits-list">
               <li>
-                <i class="fa-solid fa-angles-up"></i> Face Lifting
+                <ChevronsUp aria-hidden="true" /> Face Lifting
               </li>
               <li>
-                <i class="fa-solid fa-compress"></i> Skin Tightening
+                <Minimize2 aria-hidden="true" /> Skin Tightening
               </li>
               <li>
-                <i class="fa-solid fa-feather-pointed"></i> Wrinkle Reduction
+                <Feather aria-hidden="true" /> Wrinkle Reduction
               </li>
               <li>
-                <i class="fa-solid fa-braille"></i> Pore Reduction
+                <Grip aria-hidden="true" /> Pore Reduction
               </li>
               <li>
-                <i class="fa-solid fa-wand-magic-sparkles"></i> Acne Scars &
-                Scars
+                <Sparkles aria-hidden="true" /> Acne Scars &amp; Scars
               </li>
               <li>
-                <i class="fa-solid fa-person-pregnant"></i> Stretch Marks
+                <Baby aria-hidden="true" /> Stretch Marks
               </li>
             </ul>
-            <button class="btn-book bg-[#d98e73] hover:bg-[#c07a60]">
+            {/* Was a <button> with no handler — it did nothing when clicked. */}
+            <Link
+              href="/appointments/book?treatment=RF%20Microneedling"
+              className="btn-book bg-[#d98e73] hover:bg-[#c07a60]"
+            >
               Book Your RF Session
-            </button>
+            </Link>
           </div>
 
           {/* Right Content - How It Works + Technology */}

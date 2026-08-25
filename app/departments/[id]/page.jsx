@@ -1,144 +1,190 @@
-"use client";
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { HeartPulse, CheckCircle2 } from "lucide-react";
-import { GetDepartmentsByName, GetDepartmentsNews } from "@/Network/Department";
-import { useRouter, useParams } from "next/navigation";
-import supabase from "@/SupabaseConfig";
+import { getSupabaseServer } from "@/lib/supabase-server";
+import { SITE_URL, SITE_NAME, NAP } from "@/lib/site";
+import { whatsappHref } from "@/lib/whatsapp";
+import { DepartmentPanels } from "./department-panels";
 
-export default function DepartmentPage() {
-  const params = useParams();
-  const router = useRouter();
-  const [departmentsDetail, setDepartmentsDetail] = useState();
-  const [DepartmentNews, setDepartmentNews] = useState();
-  const [DepartmentWhyChoose, setDepartmentWhyChoose] = useState();
-  const [DepartmentServices, setDepartmentServices] = useState();
-  const [DepartmentFaqs, setDepartmentFaqs] = useState();
-  const { id } = params;
+export const revalidate = 3600; // ISR - revalidate every hour
 
-  console.log("Raw params.id from URL:", id);
-  console.log("Decoded name:", decodeURIComponent(id || ""));
-  // const fetchDetparmentDetail = async () => {
-  //   const Name = id ? decodeURIComponent(id) : "";
-  //   console.log(Name);
-  //   const encodedName = encodeURIComponent(Name);
-  //   const response = await GetDepartmentsByName(encodedName);
-  //   setDepartmentsDetail(response?.data);
-  // };
-  const fetchDetparmentDetail = async () => {
-    const Name = id ? decodeURIComponent(id) : "";
-    console.log(Name);
-    const encodedName = encodeURIComponent(Name);
-    const { data, error } = await supabase
-      .from("departments")
+/**
+ * Server-rendered, so a department's description, services, reasons-to-choose
+ * and FAQs are all in the HTML.
+ *
+ * Previously every one of those was fetched in a `useEffect`, which left a
+ * crawler with about ninety words of page chrome on what should be one of the
+ * site's strongest landing pages ("dentist in Deira", "gynaecologist Dubai").
+ * FAQs use native <details> rather than a JS accordion so the answers are in
+ * the markup and match the FAQPage structured data.
+ */
+
+async function getDepartment(name) {
+  const supabase = getSupabaseServer();
+
+  const { data: department, error } = await supabase
+    .from("departments")
+    .select("*")
+    .eq("name", name)
+    .order("created_at", { ascending: false })
+    .maybeSingle();
+
+  if (error) console.warn(`Department lookup failed: ${error.message}`);
+  if (!department) return null;
+
+  const related = async (table) => {
+    const { data } = await supabase
+      .from(table)
       .select("*")
-      .eq("name", Name)
-      .order("created_at", { ascending: false })
-      .single();
-
-    if (error) console.error(error);
-    else setDepartmentsDetail(data || null);
-  };
-
-  const fetchDepartmentWhyChoose = async (id) => {
-    const { data, error } = await supabase
-      .from("departments_why_choose")
-      .select("*")
-      .eq("department_id", id)
+      .eq("department_id", department.department_id)
       .order("created_at", { ascending: false });
-
-    if (error) console.error(error);
-    else setDepartmentWhyChoose(data || null);
+    return data || [];
   };
 
-  const fetchDepartmentServices = async (id) => {
-    const { data, error } = await supabase
-      .from("departments_services")
-      .select("*")
-      .eq("department_id", id)
-      .order("created_at", { ascending: false });
+  const [services, whyChoose, faqs] = await Promise.all([
+    related("departments_services"),
+    related("departments_why_choose"),
+    related("departments_faqs"),
+  ]);
 
-    if (error) console.error(error);
-    else setDepartmentServices(data || null);
-  };
+  return { department, services, whyChoose, faqs };
+}
 
-  const fetchDepartmentFaqs = async (id) => {
-    const { data, error } = await supabase
-      .from("departments_faqs")
-      .select("*")
-      .eq("department_id", id)
-      .order("created_at", { ascending: false });
+export default async function DepartmentPage({ params }) {
+  const { id } = await params;
+  const name = decodeURIComponent(id || "");
+  const result = await getDepartment(name);
 
-    if (error) console.error(error);
-    else setDepartmentFaqs(data || null);
-  };
-  const fetchDepartmentNews = async (id) => {
-    const response = await GetDepartmentsNews(id);
-    setDepartmentNews(response?.data);
-  };
+  if (!result) notFound();
 
-  useEffect(() => {
-    fetchDetparmentDetail();
-  }, []);
+  const { department, services, whyChoose, faqs } = result;
+  const url = `${SITE_URL}/departments/${encodeURIComponent(department.name)}`;
 
-  useEffect(() => {
-    if (departmentsDetail) {
-      fetchDepartmentNews(departmentsDetail?.id);
-      fetchDepartmentWhyChoose(departmentsDetail?.department_id);
-      fetchDepartmentServices(departmentsDetail?.department_id);
-      fetchDepartmentFaqs(departmentsDetail?.department_id);
-    }
-  }, [departmentsDetail]);
-
-  const handleSerivceClick = async (data) => {
-    console.log("Service data:", data);
-    await localStorage.setItem("Service_detail", JSON.stringify(data));
-    router.push(`/service/${data?.des.replace(/\s+/g, "-")}`);
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "MedicalClinic",
+        "@id": `${url}#department`,
+        name: `${department.name} — ${SITE_NAME}`,
+        url,
+        ...(department.desc && { description: department.desc }),
+        ...(department.cover_img && { image: department.cover_img }),
+        medicalSpecialty: department.name,
+        parentOrganization: { "@id": `${SITE_URL}/#clinic` },
+        telephone: NAP.telephone,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: NAP.streetAddress,
+          addressLocality: NAP.addressLocality,
+          addressRegion: NAP.addressRegion,
+          addressCountry: NAP.addressCountry,
+        },
+        ...(services.length && {
+          availableService: services.map((service) => ({
+            "@type": "MedicalProcedure",
+            name: service.des,
+          })),
+        }),
+      },
+      ...(faqs.length
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": `${url}#faq`,
+              mainEntity: faqs.map((faq) => ({
+                "@type": "Question",
+                name: faq.question,
+                acceptedAnswer: { "@type": "Answer", text: faq.answer },
+              })),
+            },
+          ]
+        : []),
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Departments",
+            item: `${SITE_URL}/departments`,
+          },
+          { "@type": "ListItem", position: 3, name: department.name, item: url },
+        ],
+      },
+    ],
   };
 
   return (
     <div className="flex flex-col min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+
       <section className="w-full py-12 md:py-[20px] bg-primary/5">
         <div className="container px-4 md:px-6">
+          <nav
+            className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+            aria-label="Breadcrumb"
+          >
+            <Link href="/" className="hover:text-brand-blue">
+              Home
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/departments" className="hover:text-brand-blue">
+              Departments
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="font-medium text-foreground">
+              {department.name}
+            </span>
+          </nav>
+
           <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 xl:grid-cols-[1fr_600px]">
             <div className="flex flex-col justify-center space-y-4">
               <div className="space-y-2">
-                <div className="flex items-center space-x-2">
-                  <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl">
-                    {departmentsDetail?.name}
-                  </h1>
-                </div>
+                <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl">
+                  {department.name}
+                </h1>
                 <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                  {departmentsDetail?.desc}
+                  {department.desc || department.short_desc}
                 </p>
               </div>
               <div className="flex flex-col gap-2 min-[400px]:flex-row">
                 <Link href="/appointments/book">
                   <Button size="lg">Book Appointment</Button>
                 </Link>
+                <a
+                  href={whatsappHref({
+                    topic: department.name,
+                    path: `/departments/${encodeURIComponent(department.name)}`,
+                  })}
+                  data-wa-source="department-hero"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button size="lg" variant="outline">
+                    Ask on WhatsApp
+                  </Button>
+                </a>
               </div>
             </div>
             <div className="flex items-center justify-center">
               <div className="relative h-[300px] w-full md:h-[500px]">
                 <Image
                   src={
-                    departmentsDetail?.cover_img === null ||
-                    departmentsDetail?.cover_img === ""
-                      ? "/placeholder.svg?height=400&width=800"
-                      : `${departmentsDetail?.cover_img}`
+                    department.cover_img?.trim()
+                      ? department.cover_img
+                      : "/placeholder.svg?height=400&width=800"
                   }
-                  alt={departmentsDetail?.name || "image not found"}
+                  alt={`${department.name} at ${SITE_NAME}`}
                   fill
+                  sizes="(max-width: 1024px) 100vw, 600px"
+                  priority
                   className="object-contain rounded-lg"
                 />
               </div>
@@ -146,131 +192,40 @@ export default function DepartmentPage() {
           </div>
         </div>
       </section>
-      {/* <section className="w-full pt-12 md:pt-24 lg:pt-32 px-6">
-        <div className="container px-4 md:px-6">
-          <h2 className="text-2xl font-bold mb-4">News</h2>
-          {DepartmentNews?.length > 0 ? (
-            <div className="grid gap-4 md:grid-cols-1">
-              {DepartmentNews?.map((service, index) => (
-                <div
-                  key={service.id}
-                  className="group flex items-center relative"
-                >
-                  <div className="relative h-[100px] w-[100px]">
-                    <Image
-                      src={service.image_url || "/placeholder.svg"}
-                      alt={service.title}
-                      fill
-                      className="object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-                  </div>
-                  <div className="bg-white p-6 relative z-20">
-                    <h3 className="text-2xl font-bold mb-2 group-hover:text-brand-blue transition-colors">
-                      {service.title}
-                    </h3>
-                    <p className="text-muted-foreground group-hover:text-gray-700 transition-colors">
-                      {service?.content}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p>No News Found</p>
-          )}
-        </div>
-      </section> */}
+
       <section className="w-full py-12 md:py-[20px]">
         <div className="container px-4 md:px-6">
-          <Tabs defaultValue="services" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="services">Services</TabsTrigger>
-              <TabsTrigger value="News">Why Choose Us?</TabsTrigger>
-            </TabsList>
-            <TabsContent value="services" className="mt-6">
-              <Card>
-                <CardContent className="p-6">
-                  <h2 className="text-2xl font-bold mb-4">Our Services</h2>
-                  <div className="grid gap-4 md:grid-cols-2">
-                    {DepartmentServices?.map((service, index) => (
-                      <div
-                        key={service?.id}
-                        className="flex items-start space-x-2 cursor-pointer"
-                        onClick={() => handleSerivceClick(service)}
-                      >
-                        <CheckCircle2 className="h-5 w-5 text-primary mt-0.5" />
-                        <span>{service?.des}</span>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-            <TabsContent value="News" className="mt-6">
-              <Card>
-                <CardContent className="p-6">
-                  <h2 className="text-2xl font-bold mb-4">Why Choose Us?</h2>
-                  {DepartmentWhyChoose?.map((item, index) => (
-                    <div
-                      key={item?.id}
-                      className="flex items-start space-x-2 cursor-pointer"
-                      // onClick={() => handleSerivceClick(service)}
-                    >
-                      <CheckCircle2 className="h-5 w-5 text-primary mt-0.5" />
-                      <span>{item?.des}</span>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
+          <DepartmentPanels services={services} whyChoose={whyChoose} />
         </div>
       </section>
-      <section className="w-full pb-12 md:pb-[20px]">
-        <div className="container px-4 md:px-6">
-          <h2 className="text-2xl font-bold mb-6">
-            Frequently Asked Questions
-          </h2>
-          <Accordion type="single" collapsible className="w-full">
-            {DepartmentFaqs?.map((item, index) => (
-              <AccordionItem value={`faq-${index + 1}`} key={item?.id}>
-                <AccordionTrigger>{item?.question}</AccordionTrigger>
-                <AccordionContent>{item?.answer}</AccordionContent>
-              </AccordionItem>
-            ))}
 
-            {/* <AccordionItem value="faq-2">
-              <AccordionTrigger>
-                How do I schedule an appointment?
-              </AccordionTrigger>
-              <AccordionContent>
-                You can schedule an appointment by clicking the "Book
-                Appointment" button above, calling our office, or using our
-                online booking system on the appointments page.
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="faq-3">
-              <AccordionTrigger>
-                Are your services covered by insurance?
-              </AccordionTrigger>
-              <AccordionContent>
-                Many of our services are covered by insurance, but coverage
-                varies by provider and plan. Please contact your insurance
-                provider or our office to verify coverage before your visit.
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="faq-4">
-              <AccordionTrigger>What are your office hours?</AccordionTrigger>
-              <AccordionContent>
-                Our office hours are Monday through Friday, 8:00 AM to 5:00 PM.
-                Some departments may offer extended hours or weekend
-                appointments; please check with our team for availability.
-              </AccordionContent>
-            </AccordionItem> */}
-          </Accordion>
-        </div>
-      </section>
+      {faqs.length > 0 && (
+        <section className="w-full pb-12 md:pb-[20px]">
+          <div className="container px-4 md:px-6">
+            <h2 className="text-2xl font-bold mb-6">
+              Frequently Asked Questions
+            </h2>
+            <div className="divide-y rounded-lg border">
+              {faqs.map((faq) => (
+                <details key={faq.id} className="group px-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-left font-medium">
+                    {faq.question}
+                    <span
+                      className="ml-4 shrink-0 text-brand-blue transition-transform group-open:rotate-45"
+                      aria-hidden="true"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="pb-4 pr-8 text-muted-foreground">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

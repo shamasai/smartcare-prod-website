@@ -3,7 +3,7 @@ import { Quote } from "lucide-react";
 
 export function TestimonialSection() {
   return (
-    <section className="w-full pb-[60px] md:pb-[100px] bg-white pt-[60px] md:pt-[100px]">
+    <section className="w-full py-12 md:py-16 bg-white">
       <div className="container px-4 md:px-6">
         <div className="flex flex-col items-center justify-center space-y-4 text-center">
           <div className="space-y-2">

@@ -3,7 +3,9 @@ import BlogTwo from "../../../public/blog_two.jpg";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "Why Am I So Tired? 5 Medical Reasons (And Where to Get Tested in Deira)",
+  // absolute: the post title already names the clinic, so the root
+  // template's " | Smart Care Polyclinic Dubai" would repeat it.
+  title: { absolute: "Why Am I So Tired? 5 Medical Reasons | Smart Care Dubai" },
   description:
     "Sleeping 8 hours but still tired? It might be Anemia or Thyroid issues. Visit Smart Care Polyclinic in Deira for a rapid investigation blood test.",
   alternates: {

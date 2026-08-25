@@ -630,11 +630,11 @@ export default function LoginPage() {
               <div className="flex items-center justify-center w-10 h-10 rounded-full bg-brand-blue">
                 <HeartPulse className="h-6 w-6 text-white" />
               </div>
-              <h1 className="text-3xl font-bold">
+              <h2 className="text-3xl font-bold">
                 <span className="text-brand-blue">Smart</span>
                 <span className="text-brand-red">care</span>
                 <span> Polyclinic</span>
-              </h1>
+              </h2>
             </div>
             <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
               Welcome to Your Health Portal
@@ -649,6 +649,7 @@ export default function LoginPage() {
               src={hero_img}
               alt="Smartcare Polyclinic"
               fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
             />
           </div>

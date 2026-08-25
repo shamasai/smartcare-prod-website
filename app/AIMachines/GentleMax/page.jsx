@@ -4,6 +4,32 @@ import Tech2 from "../../../public/tech_2.png";
 import Tech3 from "../../../public/tech_3.png";
 
 import Image from "next/image";
+import Link from "next/link";
+import {
+  BadgeCheck,
+  Hand,
+  HeartPulse,
+  Snowflake,
+  Users,
+  Wand2,
+} from "lucide-react";
+
+import { SITE_URL, SITE_NAME, OG_IMAGE } from "@/lib/site";
+
+export const metadata = {
+  title: "Laser Hair Removal by Candela",
+  description:
+    "Candela GentleMax laser hair removal at Smart Care Polyclinic, Deira Dubai. Medical-grade laser, settings matched to your skin tone.",
+  alternates: { canonical: "/AIMachines/GentleMax" },
+  openGraph: {
+    title: `Laser Hair Removal by Candela | ${SITE_NAME}`,
+    description:
+      "Candela GentleMax laser hair removal at Smart Care Polyclinic, Deira Dubai. Medical-grade laser, settings matched to your skin tone.",
+    url: `${SITE_URL}/AIMachines/GentleMax`,
+    type: "website",
+    images: OG_IMAGE,
+  },
+};
 export default function SmartAiPage() {
   return (
     <>
@@ -41,30 +67,35 @@ export default function SmartAiPage() {
           {/* Left Sidebar - Key Benefits */}
           <div className="w-full lg:w-1/3 lg:pr-10 xl:pr-12 mb-10 lg:mb-0 benefits-section">
             <h3 className="text-2xl font-bold mb-6">Key Benefits</h3>
-            <ul class="benefits-list">
+            {/* Font Awesome is not loaded on this site, so the original <i>
+                icons rendered as empty gaps. lucide icons instead. */}
+            <ul className="benefits-list">
               <li>
-                <i class="fa-solid fa-wand-magic"></i> Permanent Hair Reduction
+                <Wand2 aria-hidden="true" /> Permanent Hair Reduction
               </li>
               <li>
-                <i class="fa-solid fa-hand-dots"></i> Pigmentation Removal
+                <Hand aria-hidden="true" /> Pigmentation Removal
               </li>
               <li>
-                <i class="fa-solid fa-heart-pulse"></i> Spider Vein Therapy
+                <HeartPulse aria-hidden="true" /> Spider Vein Therapy
               </li>
               <li>
-                <i class="fa-solid fa-certificate"></i> Authentic 2025
-                Technology
+                <BadgeCheck aria-hidden="true" /> Authentic 2025 Technology
               </li>
               <li>
-                <i class="fa-solid fa-snowflake"></i> DCD™ Cooling for Comfort
+                <Snowflake aria-hidden="true" /> DCD™ Cooling for Comfort
               </li>
               <li>
-                <i class="fa-solid fa-users"></i> Safe for All Skin Types
+                <Users aria-hidden="true" /> Safe for All Skin Types
               </li>
             </ul>
-            <button class="btn-book bg-[#7b4ea3] hover:bg-[#643b87]">
+            {/* Was a <button> with no handler — it did nothing when clicked. */}
+            <Link
+              href="/appointments/book?treatment=Laser%20Hair%20Removal"
+              className="btn-book bg-[#7b4ea3] hover:bg-[#643b87]"
+            >
               Book Your Laser Hair Removal Appointment
-            </button>
+            </Link>
           </div>
 
           {/* Right Content - How It Works + Technology */}

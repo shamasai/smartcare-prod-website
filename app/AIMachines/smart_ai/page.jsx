@@ -4,6 +4,31 @@ import Tech2 from "../../../public/tech_2.png";
 import Tech3 from "../../../public/tech_3.png";
 
 import Image from "next/image";
+import Link from "next/link";
+import {
+  Droplet,
+  Microscope,
+  SlidersHorizontal,
+  SprayCan,
+  Target,
+} from "lucide-react";
+
+import { SITE_URL, SITE_NAME, OG_IMAGE } from "@/lib/site";
+
+export const metadata = {
+  title: "Smart AI HydraFacial",
+  description:
+    "AI-assisted HydraFacial at Smart Care Polyclinic, Deira Dubai — deep cleanse, exfoliation, extraction and hydration in one session.",
+  alternates: { canonical: "/AIMachines/smart_ai" },
+  openGraph: {
+    title: `Smart AI HydraFacial | ${SITE_NAME}`,
+    description:
+      "AI-assisted HydraFacial at Smart Care Polyclinic, Deira Dubai — deep cleanse, exfoliation, extraction and hydration in one session.",
+    url: `${SITE_URL}/AIMachines/smart_ai`,
+    type: "website",
+    images: OG_IMAGE,
+  },
+};
 export default function SmartAiPage() {
   return (
     <>
@@ -30,8 +55,8 @@ export default function SmartAiPage() {
             <div className="main-machine-placeholder h-80 md:h-96 lg:h-[400px] flex items-center justify-center text-gray-400 font-semibold text-xl rounded-xl">
               <Image
                 src={SmartAI}
-                alt="Smart AI Machine"
-                // fill
+                alt="Smart AI HydraFacial machine at Smart Care Polyclinic"
+                priority
                 className="w-full h-full object-contain"
               />
             </div>
@@ -44,19 +69,19 @@ export default function SmartAiPage() {
             <h3 className="text-2xl font-bold mb-6">Key Benefits</h3>
             <ul className="benefits-list space-y-5 text-gray-700 font-medium">
               <li className="flex items-center">
-                <i className="fa-solid fa-microscope text-blue-400 text-xl w-10 text-center mr-3"></i>
+                <Microscope className="mr-3 h-6 w-6 shrink-0 text-blue-400" aria-hidden="true" />
                 Intelligent Skin Analysis
               </li>
               <li className="flex items-center">
-                <i className="fa-solid fa-pump-soap text-blue-400 text-xl w-10 text-center mr-3"></i>
+                <SprayCan className="mr-3 h-6 w-6 shrink-0 text-blue-400" aria-hidden="true" />
                 Deep Cleansing & Exfoliation
               </li>
               <li className="flex items-center">
-                <i className="fa-solid fa-droplet text-blue-400 text-xl w-10 text-center mr-3"></i>
+                <Droplet className="mr-3 h-6 w-6 shrink-0 text-blue-400" aria-hidden="true" />
                 Intense Hydration
               </li>
               <li className="flex items-center">
-                <i className="fa-solid fa-bullseye text-blue-400 text-xl w-10 text-center mr-3"></i>
+                <Target className="mr-3 h-6 w-6 shrink-0 text-blue-400" aria-hidden="true" />
                 Blackhead Extraction
               </li>
               <li className="flex items-center">
@@ -64,13 +89,17 @@ export default function SmartAiPage() {
                 Instant Glow & Radiance
               </li>
               <li className="flex items-center">
-                <i className="fa-solid fa-sliders text-blue-400 text-xl w-10 text-center mr-3"></i>
+                <SlidersHorizontal className="mr-3 h-6 w-6 shrink-0 text-blue-400" aria-hidden="true" />
                 Customized Protocols
               </li>
             </ul>
-            <button className="btn-book mt-8 w-full bg-blue-400 hover:bg-blue-500 text-white font-semibold py-4 px-6 rounded-lg transition-colors duration-200">
+            {/* Was a <button> with no handler — it did nothing when clicked. */}
+            <Link
+              href="/appointments/book?treatment=HydraFacial"
+              className="btn-book mt-8 w-full bg-blue-400 hover:bg-blue-500 text-white font-semibold py-4 px-6 rounded-lg transition-colors duration-200"
+            >
               Book Your AI Hydrafacial
-            </button>
+            </Link>
           </div>
 
           {/* Right Content - How It Works + Technology */}

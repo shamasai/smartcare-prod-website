@@ -6,19 +6,21 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { StructuredData } from "@/components/structured-data";
+import { WhatsAppFloat } from "@/components/whatsapp-float";
+import { ContactTracking } from "@/components/contact-tracking";
 import Script from "next/script";
 import { Toaster } from "sonner";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
-  weight: ["700"], // Bold
+  weight: ["700", "800", "900"], // Bold, Extrabold (hero headline), Black (Smart Aesthetics)
   variable: "--font-montserrat",
 });
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["400"], // Regular
+  weight: ["400", "500", "600", "700"], // Regular, Medium, Semibold, Bold (Smart Aesthetics buttons)
   variable: "--font-poppins",
 });
 
@@ -35,6 +37,13 @@ export const metadata: Metadata = {
   creator: SITE_NAME,
   publisher: SITE_NAME,
   robots: "index, follow",
+  // Set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION to add Search Console's meta tag.
+  // Harmless when unset — verification may already be done via DNS or GTM.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    },
+  }),
   openGraph: {
     type: "website",
     locale: "en_AE",
@@ -65,7 +74,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    // ThemeProvider stamps class/style onto <html> on the client, which the
+    // server render cannot know about — suppress just that mismatch.
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* Google Tag Manager */}
         <script
@@ -102,20 +113,7 @@ export default function RootLayout({
             <Footer />
           </div>
 
-          <a
-            href="https://wa.me/97143793562" // ← Change to your correct number
-            target="_blank"
-            rel="noopener noreferrer"
-            className="whatsapp-float"
-            aria-label="Chat on WhatsApp"
-          >
-            <img
-              src="https://cdn2.iconfinder.com/data/icons/social-messaging-ui-color-shapes-2-free/128/social-whatsapp-circle-1024.png"
-              alt="WhatsApp"
-              width={60}
-              height={60}
-            />
-          </a>
+          <WhatsAppFloat />
           {/* Zoho SalesIQ Scripts */}
           {/* <Script id="zoho-salesiq-init" strategy="afterInteractive">
             {`
@@ -131,6 +129,7 @@ export default function RootLayout({
           <div id="zsiqwidget" /> */}
         </ThemeProvider>
         <StructuredData />
+        <ContactTracking />
       </body>
     </html>
   );

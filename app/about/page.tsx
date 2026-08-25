@@ -13,38 +13,41 @@ import {
 } from "lucide-react";
 import about_hero from "../../public/Banners/Smart-Care-About.jpg";
 import aboutSideImage from "../../public/Banners/aboutUs.jpg";
+import { PageBanner } from "@/components/page-banner";
+import { SITE_URL, SITE_NAME, OG_IMAGE } from "@/lib/site";
 
 export const metadata = {
-  title: "About Us | Smart Care Polyclinic Dubai",
+  // The root layout appends "| Smart Care Polyclinic Dubai" — repeating it here
+  // produced the site name twice in the tab and in search results.
+  title: "About Us",
   description:
     "Learn about Smart Care Polyclinic Dubai, our mission, values, and commitment to providing exceptional healthcare services in Dubai.",
+  alternates: { canonical: "/about" },
+  openGraph: {
+    title: `About Us | ${SITE_NAME}`,
+    description:
+      "Learn about Smart Care Polyclinic Dubai, our mission, values, and commitment to providing exceptional healthcare services in Dubai.",
+    url: `${SITE_URL}/about`,
+    type: "website",
+    images: OG_IMAGE,
+  },
 };
 
 export default function AboutPage() {
   return (
     <div className="flex flex-col min-h-screen">
-      <section className="w-full py-12 md:py-24 lg:py-32 relative min-h-[40vh]  md:min-h-[70vh]">
-        {/* Background Image */}
-        <Image
-          src={about_hero}
-          alt="Smart Care Polyclinic Background"
-          fill
-          className="object-cover"
-          priority
-        />
-        <div className="absolute inset-0 bg-black/25"></div>
-      </section>
+      <PageBanner src={about_hero} alt="Smart Care Polyclinic" />
 
-      <section className="w-full py-12 md:py-24 lg:py-32">
-        <div className="container px-4 md:px-6">
+      <section className="w-full pt-10 pb-12 md:pt-12 md:pb-16">
+        <div className="container !py-0 px-4 md:px-6">
           <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 items-center">
             <div className="space-y-4">
               <div className="inline-block rounded-lg bg-brand-blue px-3 py-1 text-sm text-white">
                 Our Story
               </div>
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
-                Smart Healthcare in Dubai
-              </h2>
+              <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
+                About Smart Care Polyclinic — Smart Healthcare in Dubai
+              </h1>
               <p className="text-muted-foreground md:text-xl">
                 Smart Care Polyclinic is a new-generation medical center in
                 Dubai that combines clinical excellence with the power of
@@ -65,6 +68,7 @@ export default function AboutPage() {
                 src={aboutSideImage || "/placeholder.svg?height=400&width=600"}
                 alt="Smart Care Polyclinic Building"
                 fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />
             </div>
@@ -304,6 +308,7 @@ export default function AboutPage() {
                 src="/placeholder.svg?height=400&width=600"
                 alt="Smart Care Polyclinic Timeline"
                 fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />
             </div>

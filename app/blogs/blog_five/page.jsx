@@ -3,7 +3,9 @@ import BlogFive from "../../../public/blog_five.jpg";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "Your Skin is Your Body's Billboard",
+  // absolute: the post title already names the clinic, so the root
+  // template's " | Smart Care Polyclinic Dubai" would repeat it.
+  title: { absolute: "Your Skin is Your Body's Billboard" },
   description:
     "Persistent skin issues may signal internal health problems. Our GP doctors at Smart Care Polyclinic Deira can find the root cause.",
   alternates: {

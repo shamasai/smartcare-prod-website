@@ -3,15 +3,16 @@ import { getSupabaseServer } from "@/lib/supabase-server";
 
 export const revalidate = 3600; // ISR - revalidate every hour
 
-// Backend URL for doctor API
-const BACKEND_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL ||
-  "https://backend-9x8p.smartcareclinic.ae";
+// Title, description and OG come from the root layout; only the canonical is
+// page-specific. It is set here rather than in the layout because a canonical
+// there would be inherited by every page that does not override it.
+export const metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function Home() {
   // Fetch all data in parallel with try/catch for each
-  const [departmentsData, blogsData, bannersData, doctorsData] =
-    await Promise.all([
+  const [departmentsData, blogsData] = await Promise.all([
       // Departments
       (async () => {
         try {
@@ -37,7 +38,12 @@ export default async function Home() {
       (async () => {
         try {
           const supabase = getSupabaseServer();
-          const { data, error } = await supabase.from("blogs").select("*");
+          // Newest first: the homepage blog section treats row 0 as the
+          // featured/latest post.
+          const { data, error } = await supabase
+            .from("blogs")
+            .select("*")
+            .order("created_at", { ascending: false });
           if (error) {
             console.error("Error fetching blogs:", error);
             return [];
@@ -48,53 +54,9 @@ export default async function Home() {
           return [];
         }
       })(),
-
-      // Carousel/Banners
-      (async () => {
-        try {
-          const supabase = getSupabaseServer();
-          const { data, error } = await supabase
-            .from("carousel")
-            .select("*")
-            .order("slide_number", { ascending: true, nullsLast: true })
-            .order("created_at", { ascending: false });
-          if (error) {
-            console.error("Error fetching carousel:", error);
-            return [];
-          }
-          return data || [];
-        } catch (error) {
-          console.error("Error fetching carousel:", error);
-          return [];
-        }
-      })(),
-
-      // Doctors
-      (async () => {
-        try {
-          const response = await fetch(`${BACKEND_URL}/v1/doctor/get-all`, {
-            method: "GET",
-            headers: { "Content-Type": "application/json" },
-            next: { revalidate: 3600 },
-          });
-          if (response.ok) {
-            const result = await response.json();
-            return result?.data || [];
-          }
-          return [];
-        } catch (error) {
-          console.error("Error fetching doctors:", error);
-          return [];
-        }
-      })(),
     ]);
 
   return (
-    <HomeClient
-      doctorsData={doctorsData}
-      departmentsData={departmentsData}
-      BlogsData={blogsData}
-      BannersData={bannersData}
-    />
+    <HomeClient departmentsData={departmentsData} BlogsData={blogsData} />
   );
 }

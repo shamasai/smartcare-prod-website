@@ -3,7 +3,9 @@ import BlogOne from "../../../public/smartcare_blog1.jpg";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "Can AI Really Diagnose Me? The Future of Healthcare at Smart Care Polyclinic",
+  // absolute: the post title already names the clinic, so the root
+  // template's " | Smart Care Polyclinic Dubai" would repeat it.
+  title: { absolute: "Can AI Really Diagnose Me? | Smart Care Polyclinic Dubai" },
   description:
     "Is AI safe for medical diagnosis? At Smart Care Polyclinic in Deira, we combine advanced AI technology with expert human doctors for 100% accuracy.",
   alternates: {

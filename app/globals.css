@@ -105,11 +105,17 @@
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
 }
 
-.whatsapp-float img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  border-radius: 50%;
+/* The glyph is now inline SVG rather than a PNG from an icon CDN, so it needs
+   centring inside the circle. */
+.whatsapp-float {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.whatsapp-float svg {
+  width: 34px;
+  height: 34px;
 }
 
 /* Hide when header menu is open (if you have mobile menu) */
@@ -481,6 +487,20 @@ a {
   object-fit: cover;
 }
 
+/* Shown when a team member has no portrait on file. */
+.avatar-initials {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  color: #3da2da;
+  background: #e8f2fa;
+}
+
 /* Text blocks */
 .member-name {
   margin: 0 0 6px;
@@ -625,15 +645,21 @@ h6 {
   font-weight: 500;
   font-size: 1rem;
 }
-.benefits-list li i {
+/* The icons are lucide SVGs now, not Font Awesome glyphs — the old rule sized
+   an <i> that never rendered anything. */
+.benefits-list li svg {
   color: #7aa7eb; /* Light Blue Icon Color */
-  font-size: 1.4rem;
-  width: 40px;
-  text-align: center;
-  margin-right: 10px;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  margin-right: 14px;
 }
+
+/* .btn-book is a link now rather than a dead <button>, so it needs the layout
+   a button gave it for free. */
 .btn-book {
-  /* background-color: #8daae4;  */
+  display: block;
+  text-align: center;
   color: white;
   border: none;
   width: 100%;
@@ -642,6 +668,10 @@ h6 {
   border-radius: 6px;
   margin-top: 20px;
   transition: background 0.3s;
+}
+
+.btn-book:hover {
+  color: white;
 }
 
 /* --- How It Works --- */

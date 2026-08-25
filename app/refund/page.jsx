@@ -1,11 +1,31 @@
 import Image from "next/image";
 
+import { SITE_URL, SITE_NAME, OG_IMAGE } from "@/lib/site";
+
+export const metadata = {
+  title: "Refund Policy",
+  description:
+    "Smart Care Polyclinic's refund and cancellation policy for appointments, health packages and treatments in Dubai.",
+  alternates: { canonical: "/refund" },
+  openGraph: {
+    title: `Refund Policy | ${SITE_NAME}`,
+    description:
+      "Smart Care Polyclinic's refund and cancellation policy for appointments, health packages and treatments in Dubai.",
+    url: `${SITE_URL}/refund`,
+    type: "website",
+    images: OG_IMAGE,
+  },
+};
+
 export default function Refund() {
   return (
     <div className="mx-[7vw] mt-[50px]">
       <div className="my-[60px]">
         <p className="text-[24px] leading-[44px]">
-          <b>Cancellation & Refund Policy</b> <br /> <br />
+          <h1 className="text-2xl font-bold sm:text-3xl">
+            Cancellation &amp; Refund Policy
+          </h1>
+          <br />
           At <b>Smart Care Poly Clinic</b> , we are committed to delivering
           exceptional care and transparency in all aspects of our service. This
           policy explains our payment, cancellation, and adjustment terms, in

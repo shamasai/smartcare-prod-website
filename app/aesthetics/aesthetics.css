@@ -1,0 +1,1642 @@
+/* ==========================================================================
+   Smart Aesthetics — hub (/aesthetics) and treatment detail (/aesthetics/[slug]).
+
+   Every measurement is transcribed from the Smart Aesthetics design source.
+   Two deliberate departures from that source:
+
+   1. Everything is scoped under `.sa`, the wrapper rendered by the section's
+      layout, so these rules cannot reach the rest of the site.
+   2. The custom properties are prefixed `--sa-`, so they cannot collide with
+      the shadcn tokens declared on :root in globals.css.
+
+   The site header and footer are the real ones from components/, so the
+   design's own header/footer styles are deliberately not ported.
+   ========================================================================== */
+
+.sa {
+  /* Surfaces */
+  --sa-bg: #f7f9fc;
+  --sa-surface: #ffffff;
+  --sa-surface-tint: #eef4ff;
+  --sa-surface-muted: #f8fafc;
+
+  /* Ink */
+  --sa-ink: #0b1e45;
+  --sa-ink-strong: #0a0f1a;
+  --sa-ink-body: #34456b;
+  --sa-ink-soft: #47597a;
+  --sa-ink-muted: #5a6c8f;
+  --sa-ink-faint: #64748b;
+  --sa-ink-ghost: #94a3b8;
+  --sa-ink-on-tint: #1e2f52;
+
+  /* Brand */
+  --sa-blue: #1d4ed8;
+  --sa-blue-deep: #081c4e;
+  --sa-sky: #38bdf8;
+  --sa-sky-pale: #93c5fd;
+  --sa-rose: #f43f5e;
+  --sa-rose-ink: #e11d48;
+  --sa-rose-light: #fb7185;
+  --sa-rose-pale: #fb8a9b;
+  --sa-rose-bright: #fb5d72;
+  --sa-gold: #c9a227;
+
+  /* On-dark text */
+  --sa-on-dark-soft: #dbeafe;
+  --sa-on-dark-muted: #bfdbfe;
+  --sa-on-dark-faint: #cbd5e1;
+  --sa-on-dark-tint: #e0f2fe;
+
+  /* Lines */
+  --sa-line: #e5e9f0;
+  --sa-line-cool: #e3e9f4;
+  --sa-line-blue: #dbe4f2;
+  --sa-line-faint: #edf1f8;
+
+  /* Recipes */
+  --sa-grad-hero: linear-gradient(135deg, #081c4e 0%, #1d4ed8 58%, #38bdf8 135%);
+  --sa-grad-band: linear-gradient(135deg, #081c4e 0%, #12358f 65%, #1d4ed8 130%);
+  --sa-grad-cta: linear-gradient(135deg, #f43f5e, #be123c);
+  --sa-grad-card-top: linear-gradient(90deg, #1d4ed8, #38bdf8 55%, #f43f5e);
+  --sa-grad-rule: linear-gradient(90deg, transparent, #fb7185, #f43f5e, transparent);
+  --sa-glow-rose: radial-gradient(circle, rgba(244, 63, 94, 0.35), transparent 70%);
+  --sa-shadow-cta: 0 10px 26px rgba(190, 18, 60, 0.4);
+  --sa-shadow-cta-sm: 0 6px 16px rgba(190, 18, 60, 0.3);
+  --sa-shadow-card: 0 8px 20px rgba(0, 0, 0, 0.07);
+  --sa-shadow-lift: 0 22px 46px rgba(11, 30, 69, 0.14);
+
+  --sa-font-body: var(--font-poppins), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sa-font-display: var(--font-montserrat), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sa-font-accent: var(--font-cormorant), Georgia, "Times New Roman", serif;
+
+  --sa-shell: 1400px;
+  --sa-shell-narrow: 1200px;
+  --sa-gutter: 24px;
+  /* Clears the site's sticky header when an anchor or the rail is pinned. */
+  --sa-header-h: 84px;
+
+  background: var(--sa-bg);
+  color: var(--sa-ink);
+  font-family: var(--sa-font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
+.sa a {
+  color: var(--sa-blue);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.sa a:hover {
+  color: var(--sa-rose-ink);
+}
+
+/* globals.css sets a site-wide heading colour on the element selector, which
+   beats inheritance — so the section's default ink is restated here. */
+.sa h1,
+.sa h2,
+.sa h3,
+.sa h4 {
+  font-family: var(--sa-font-display);
+  letter-spacing: -0.02em;
+  color: var(--sa-ink);
+}
+
+.sa :focus-visible {
+  outline: 3px solid var(--sa-sky);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.sa-shell {
+  max-width: var(--sa-shell);
+  margin: 0 auto;
+  padding: 0 var(--sa-gutter);
+  width: 100%;
+}
+
+.sa-shell--narrow {
+  max-width: var(--sa-shell-narrow);
+}
+
+/* Visible only to screen readers. */
+.sa .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons — the rose CTA and its outlined counterparts, on light and on dark
+   -------------------------------------------------------------------------- */
+
+.sa .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 9999px;
+  font-family: var(--sa-font-body);
+  font-weight: 700;
+  border: none;
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease,
+    color 0.2s ease, border-color 0.2s ease;
+}
+
+.sa .btn--primary {
+  background: var(--sa-grad-cta);
+  color: #ffffff;
+  padding: 16px 36px;
+  font-size: 16px;
+  box-shadow: var(--sa-shadow-cta);
+}
+
+.sa .btn--primary:hover {
+  transform: translateY(-2px);
+  color: #ffffff;
+}
+
+.sa .btn--sm {
+  padding: 12px 26px;
+  font-size: 14.5px;
+  box-shadow: var(--sa-shadow-cta-sm);
+}
+
+.sa .btn--sm:hover {
+  transform: translateY(-1px);
+}
+
+/* Outlined, sitting on the navy gradient. */
+.sa .btn--ghost {
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  color: #ffffff;
+  background: transparent;
+  padding: 15px 36px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sa .btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+/* Outlined, sitting on the light page background. */
+.sa .btn--outline {
+  border: 2px solid var(--sa-blue);
+  color: var(--sa-blue);
+  background: transparent;
+  padding: 15px 36px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sa .btn--outline:hover {
+  background: rgba(29, 78, 216, 0.06);
+  color: var(--sa-blue);
+}
+
+.sa .btn--block {
+  display: flex;
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Section furniture
+   -------------------------------------------------------------------------- */
+
+.sa .eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.28em;
+  font-weight: 700;
+  color: var(--sa-rose-ink);
+  margin: 0;
+}
+
+.sa .eyebrow--on-dark {
+  color: var(--sa-rose-pale);
+}
+
+.sa .eyebrow--wide {
+  letter-spacing: 0.32em;
+}
+
+.sa .section-head {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.sa .section-head h2 {
+  font-family: var(--sa-font-display);
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 12px 0 0;
+  color: var(--sa-ink);
+}
+
+.sa .section-head p {
+  color: var(--sa-ink-soft);
+  font-size: 17px;
+  font-weight: 500;
+  margin: 12px auto 0;
+  max-width: 580px;
+  line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   The navy hero panel, shared by both pages
+   -------------------------------------------------------------------------- */
+
+.sa .hero {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--sa-grad-hero);
+  padding: 76px 56px;
+}
+
+/* Rose hairline inset from the panel edges. */
+.sa .hero__rule {
+  position: absolute;
+  top: 0;
+  left: 56px;
+  right: 56px;
+  height: 4px;
+  background: var(--sa-grad-rule);
+}
+
+.sa .hero__glow {
+  position: absolute;
+  right: -120px;
+  top: -120px;
+  width: 380px;
+  height: 380px;
+  border-radius: 9999px;
+  background: var(--sa-glow-rose);
+  pointer-events: none;
+}
+
+.sa .hero__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.sa .hero__title {
+  font-family: var(--sa-font-display);
+  font-size: 64px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  color: #ffffff;
+  margin: 0;
+}
+
+.sa .hero__accent {
+  color: var(--sa-rose-bright);
+}
+
+.sa .hero__lede {
+  color: var(--sa-on-dark-soft);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.65;
+  margin: 0;
+  max-width: 620px;
+}
+
+.sa .hero__actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.sa .hero__trust {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sa-on-dark-muted);
+}
+
+.sa .hero__trust i {
+  font-style: normal;
+  color: var(--sa-rose-light);
+}
+
+/* --------------------------------------------------------------------------
+   Hub — page sections
+   -------------------------------------------------------------------------- */
+
+.sa .aesthetics-hero {
+  width: 100%;
+  padding: 28px 0 0;
+}
+
+.sa .treatments {
+  width: 100%;
+  padding: 84px 0 64px;
+}
+
+/* Category filter — underlined tabs. */
+.sa .cat-tabs {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 44px;
+}
+
+.sa .cat-tab {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 8px 2px;
+  border: none;
+  background: transparent;
+  color: #8296b3;
+  border-bottom: 3px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+  cursor: pointer;
+}
+
+.sa .cat-tab:hover {
+  color: var(--sa-ink);
+}
+
+.sa .cat-tab[aria-pressed="true"] {
+  color: var(--sa-ink);
+  border-bottom-color: var(--sa-rose-ink);
+}
+
+/* Treatment cards. */
+.sa .treatment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 24px;
+}
+
+.sa .t-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-line-cool);
+  border-radius: 18px;
+  overflow: hidden;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+
+.sa .t-card:hover,
+.sa .t-card:focus-within {
+  transform: translateY(-5px);
+  box-shadow: var(--sa-shadow-lift);
+  border-color: var(--sa-sky-pale);
+}
+
+.sa .t-card__top {
+  height: 5px;
+  background: var(--sa-grad-card-top);
+}
+
+.sa .t-card__body {
+  padding: 28px 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.sa .t-card__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.sa .t-card__name {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--sa-rose-ink);
+}
+
+.sa .pill-blue {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sa-blue);
+  background: rgba(29, 78, 216, 0.08);
+  padding: 4px 12px;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.sa .t-card__hook {
+  font-family: var(--sa-font-accent);
+  font-size: 30px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.2;
+  margin: 0;
+  color: var(--sa-ink);
+}
+
+.sa .t-card__desc {
+  color: var(--sa-ink-soft);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.sa .t-card__facts {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sa-ink-faint);
+  margin-top: 2px;
+}
+
+.sa .t-card__facts i {
+  font-style: normal;
+  color: var(--sa-rose-ink);
+}
+
+/* The UAE dirham symbol: a mask over currentColor, so it inherits the colour
+   and size of the number beside it. */
+.sa .aed {
+  display: inline-block;
+  width: 0.78em;
+  height: 0.68em;
+  background: currentColor;
+  -webkit-mask: url("/aed-symbol.webp") no-repeat center / contain;
+  mask: url("/aed-symbol.webp") no-repeat center / contain;
+}
+
+/* Card price row — sits above the LEARN MORE / Book row. */
+.sa .t-card__price {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--sa-line-faint);
+}
+
+.sa .t-card__from {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.sa .t-card__from-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--sa-ink-faint);
+}
+
+.sa .t-card__amount {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--sa-font-display);
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--sa-ink);
+}
+
+.sa .t-card__unit {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sa-ink-faint);
+}
+
+.sa .t-card__offer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #be123c;
+  background: rgba(244, 63, 94, 0.1);
+  padding: 5px 12px;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.sa .t-card__offer-inner {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.sa .t-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--sa-line-faint);
+}
+
+/* When a price row is present it owns the divider, so the footer sits tight. */
+.sa .t-card__foot--priced {
+  margin-top: 0;
+  padding-top: 4px;
+  border-top: none;
+}
+
+.sa .t-card__learn {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--sa-blue);
+  border-bottom: 2px solid var(--sa-sky);
+  padding-bottom: 2px;
+}
+
+.sa .t-card__learn:hover {
+  color: var(--sa-rose-ink);
+}
+
+/* Shown when a filter matches nothing. */
+.sa .treatment-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--sa-ink-soft);
+  font-size: 16px;
+  font-weight: 500;
+  padding: 40px 0;
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Hub — "browse by concern" band
+   -------------------------------------------------------------------------- */
+
+.sa .concerns {
+  width: 100%;
+  padding: 76px 0;
+  background: var(--sa-grad-band);
+}
+
+.sa .concerns__head {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.sa .concerns__head h2 {
+  font-family: var(--sa-font-display);
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 12px 0 0;
+  color: #ffffff;
+}
+
+.sa .concern-chips {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+
+.sa .concern-chip {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 12px 26px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #ffffff;
+  transition: background 0.2s ease, border-color 0.2s ease;
+  cursor: pointer;
+}
+
+.sa .concern-chip:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.sa .concern-chip[aria-pressed="true"] {
+  border-color: var(--sa-rose);
+  background: var(--sa-rose);
+}
+
+.sa .concern-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+  max-width: 1020px;
+  margin: 0 auto;
+}
+
+.sa .concern-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 20px 24px;
+  color: inherit;
+  transition: background 0.2s ease;
+}
+
+.sa .concern-result:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+}
+
+.sa .concern-result__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sa .concern-result__name {
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sa .concern-result__tagline {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--sa-on-dark-muted);
+}
+
+.sa .concern-result__arrow {
+  color: var(--sa-rose-light);
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+/* Prompt shown before a chip is chosen. */
+.sa .concern-hint {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--sa-on-dark-muted);
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Hub — closing call to action
+   -------------------------------------------------------------------------- */
+
+.sa .closing {
+  width: 100%;
+  padding: 84px 0;
+}
+
+.sa .closing__inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 var(--sa-gutter);
+  text-align: center;
+}
+
+.sa .closing__mark {
+  width: 80px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--sa-blue), var(--sa-rose));
+  margin: 0 auto 24px;
+}
+
+.sa .closing h2 {
+  font-family: var(--sa-font-display);
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 16px;
+  color: var(--sa-ink);
+}
+
+.sa .closing p {
+  color: var(--sa-ink-soft);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.7;
+  margin: 0 auto 30px;
+  max-width: 600px;
+}
+
+.sa .closing__actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* --------------------------------------------------------------------------
+   Treatment detail — head, hero, stat strip
+   -------------------------------------------------------------------------- */
+
+.sa .treatment-head {
+  width: 100%;
+  padding: 20px 0 0;
+}
+
+.sa .crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--sa-ink-ghost);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.sa .crumbs a {
+  color: var(--sa-ink-ghost);
+}
+
+.sa .crumbs a:hover {
+  color: #3da2da;
+}
+
+.sa .crumbs__here {
+  color: var(--sa-ink-strong);
+  font-weight: 500;
+}
+
+/* Quick jump between treatments. */
+.sa .switcher {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+/* Links rather than buttons here — each treatment is a real page — so the
+   padding needs a flex box to sit in. */
+.sa .switcher__btn {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--sa-line-blue);
+  background: var(--sa-surface);
+  color: var(--sa-ink-muted);
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.sa .switcher__btn:hover {
+  border-color: var(--sa-blue);
+  color: var(--sa-blue);
+}
+
+.sa .switcher__btn[aria-current="page"] {
+  border-color: var(--sa-blue);
+  background: var(--sa-blue);
+  color: #ffffff;
+}
+
+/* The detail hero is the same panel at a smaller scale, left-aligned. */
+.sa .hero--treatment {
+  border-radius: 20px;
+  padding: 60px 52px;
+}
+
+.sa .hero--treatment .hero__rule {
+  left: 52px;
+  right: 52px;
+}
+
+.sa .hero--treatment .hero__glow {
+  right: -100px;
+  top: -100px;
+  width: 320px;
+  height: 320px;
+}
+
+.sa .hero--treatment .hero__body {
+  align-items: flex-start;
+  text-align: left;
+  gap: 16px;
+  max-width: 720px;
+  margin: 0;
+}
+
+.sa .hero--treatment .hero__title {
+  font-size: 54px;
+  line-height: 1.04;
+}
+
+.sa .hero__hook {
+  font-family: var(--sa-font-accent);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--sa-on-dark-tint);
+  font-size: 26px;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.sa .hero__tagline {
+  color: var(--sa-on-dark-faint);
+  font-size: 16.5px;
+  font-weight: 500;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.sa .hero--treatment .hero__actions {
+  gap: 12px;
+  justify-content: flex-start;
+  margin-top: 6px;
+}
+
+.sa .hero--treatment .btn--primary {
+  padding: 15px 32px;
+  font-size: 15.5px;
+}
+
+.sa .hero--treatment .btn--ghost {
+  padding: 14px 32px;
+  font-size: 15.5px;
+}
+
+/* Stat cards overlapping the base of the hero. */
+.sa .stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin: -28px 20px 0;
+  position: relative;
+  z-index: 10;
+}
+
+.sa .stat {
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: var(--sa-shadow-card);
+}
+
+.sa .stat__label {
+  font-size: 11.5px;
+  letter-spacing: 0.18em;
+  color: var(--sa-blue);
+  font-weight: 700;
+}
+
+.sa .stat__value {
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+/* The fourth stat card carries the price and is tinted rose to stand out. */
+.sa .stat--price {
+  border-color: #fecdd3;
+}
+
+.sa .stat--price .stat__label {
+  color: #be123c;
+}
+
+.sa .stat__price {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.sa .stat__unit {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sa-ink-faint);
+}
+
+/* --------------------------------------------------------------------------
+   Treatment detail — pricing table
+   -------------------------------------------------------------------------- */
+
+.sa .pricing__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.sa .pricing__head h2 {
+  margin: 0;
+}
+
+.sa .pricing__currency {
+  font-size: 13.5px;
+  color: var(--sa-ink-faint);
+  font-weight: 500;
+}
+
+.sa .price-table {
+  border: 1px solid var(--sa-line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--sa-surface);
+}
+
+.sa .price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 22px;
+  border-top: 1px solid var(--sa-line-faint);
+}
+
+.sa .price-row:first-child {
+  border-top: none;
+}
+
+.sa .price-row--best {
+  background: #fff1f2;
+}
+
+.sa .price-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sa .price-row__label {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--sa-ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sa .price-row__badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+  background: var(--sa-grad-cta);
+  padding: 3px 10px;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.sa .price-row__detail {
+  font-size: 13px;
+  color: var(--sa-ink-muted);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.sa .price-row__amounts {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.sa .price-row__price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--sa-font-display);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--sa-ink);
+}
+
+.sa .price-row__was {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sa-ink-ghost);
+  text-decoration: line-through;
+}
+
+.sa .pricing__note {
+  color: var(--sa-ink-faint);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.65;
+  margin: 12px 0 0;
+}
+
+/* Booking rail price. */
+.sa .book-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.sa .book-card__from {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--sa-sky-pale);
+}
+
+.sa .book-card__amount {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-family: var(--sa-font-display);
+  font-size: 30px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.sa .book-card__unit {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sa-on-dark-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Treatment detail — body layout
+   -------------------------------------------------------------------------- */
+
+.sa .treatment-body {
+  width: 100%;
+  padding: 56px 0 72px;
+}
+
+.sa .treatment-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 40px;
+  align-items: start;
+}
+
+.sa .treatment-main {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  min-width: 0;
+}
+
+.sa .treatment-main h2 {
+  font-family: var(--sa-font-display);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+
+.sa .prose {
+  color: var(--sa-ink-body);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.75;
+  margin: 0;
+}
+
+/* Benefits. */
+.sa .benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.sa .benefit {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--sa-surface-tint);
+  border-radius: 10px;
+  padding: 15px 17px;
+}
+
+.sa .benefit svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.sa .benefit span {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--sa-ink-on-tint);
+}
+
+/* Treatment areas. */
+.sa .area-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sa .area {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sa-blue);
+  background: rgba(29, 78, 216, 0.08);
+  padding: 9px 20px;
+  border-radius: 9999px;
+}
+
+/* Expected results / who it suits. */
+.sa .split-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.sa .outline-card {
+  border: 1px solid var(--sa-line);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.sa .outline-card h3 {
+  font-family: var(--sa-font-display);
+  font-size: 19px;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+.sa .outline-card p {
+  color: var(--sa-ink-body);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* Aftercare. */
+.sa .section-note {
+  color: var(--sa-ink-faint);
+  font-size: 13.5px;
+  margin: 0 0 14px;
+}
+
+.sa .aftercare-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sa .aftercare-list li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--sa-ink-on-tint);
+}
+
+.sa .aftercare-list li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--sa-rose-ink);
+  flex-shrink: 0;
+  margin-top: 8px;
+}
+
+/* FAQ accordion. */
+.sa .faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sa .faq {
+  border: 1px solid var(--sa-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.sa .faq__q {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 22px;
+  border: none;
+  background: var(--sa-surface);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--sa-ink);
+  transition: background 0.2s ease;
+  font-family: var(--sa-font-body);
+}
+
+.sa .faq__q[aria-expanded="true"] {
+  background: var(--sa-surface-muted);
+}
+
+.sa .faq__mark {
+  color: var(--sa-blue);
+  font-size: 20px;
+  font-weight: 600;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.sa .faq__a {
+  margin: 0;
+  padding: 0 22px 18px;
+  color: var(--sa-ink-body);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.sa .faq__a[hidden] {
+  display: none;
+}
+
+/* Related treatments. */
+.sa .related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.sa .related {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--sa-line);
+  border-radius: 12px;
+  padding: 18px;
+  color: inherit;
+  transition: border-color 0.2s ease;
+}
+
+.sa .related:hover {
+  border-color: var(--sa-gold);
+  color: inherit;
+}
+
+.sa .related__name {
+  font-size: 16.5px;
+  font-weight: 700;
+}
+
+.sa .related__tagline {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--sa-ink-muted);
+  line-height: 1.5;
+}
+
+.sa .related__more {
+  font-size: 14px;
+  color: var(--sa-blue);
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   Treatment detail — sticky booking rail
+   -------------------------------------------------------------------------- */
+
+.sa .treatment-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: calc(var(--sa-header-h) + 16px);
+}
+
+.sa .book-card {
+  background: linear-gradient(150deg, var(--sa-blue-deep), var(--sa-blue) 140%);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 26px;
+}
+
+.sa .book-card h2 {
+  font-family: var(--sa-font-display);
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  color: #ffffff;
+}
+
+.sa .book-card p {
+  color: var(--sa-on-dark-muted);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.6;
+  margin: 0 0 16px;
+}
+
+.sa .book-card .btn--primary {
+  padding: 14px 0;
+  font-size: 15.5px;
+  box-shadow: 0 8px 20px rgba(190, 18, 60, 0.35);
+}
+
+.sa .book-card .btn--ghost {
+  padding: 13px 0;
+  font-size: 15px;
+  margin-top: 10px;
+}
+
+.sa .book-card__contact {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--sa-on-dark-muted);
+  line-height: 1.6;
+  font-style: normal;
+}
+
+.sa .book-card__contact a {
+  color: var(--sa-on-dark-muted);
+}
+
+.sa .book-card__contact a:hover {
+  color: #ffffff;
+}
+
+.sa .medical-note {
+  border: 1px solid var(--sa-line-blue);
+  background: var(--sa-surface);
+  border-radius: 16px;
+  padding: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sa-ink-muted);
+  line-height: 1.65;
+}
+
+.sa .medical-note strong {
+  color: var(--sa-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   The source design is a fixed desktop composition; these breakpoints carry it
+   down to tablet and phone without altering the desktop rendering.
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .sa .treatment-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .sa .treatment-rail {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 900px) {
+  .sa .section-head h2 {
+    font-size: 34px;
+  }
+
+  .sa .hero {
+    padding: 56px 32px;
+  }
+
+  .sa .hero__rule {
+    left: 32px;
+    right: 32px;
+  }
+
+  .sa .hero__title {
+    font-size: 44px;
+  }
+
+  .sa .hero__lede {
+    font-size: 17px;
+  }
+
+  .sa .hero--treatment {
+    padding: 44px 30px;
+  }
+
+  .sa .hero--treatment .hero__rule {
+    left: 30px;
+    right: 30px;
+  }
+
+  .sa .hero--treatment .hero__title {
+    font-size: 38px;
+  }
+
+  .sa .hero__hook {
+    font-size: 22px;
+  }
+
+  .sa .treatments {
+    padding: 60px 0 48px;
+  }
+
+  .sa .cat-tabs {
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .sa .concerns {
+    padding: 60px 0;
+  }
+
+  .sa .concerns__head h2 {
+    font-size: 32px;
+  }
+
+  .sa .closing {
+    padding: 64px 0;
+  }
+
+  .sa .closing h2 {
+    font-size: 32px;
+  }
+
+  .sa .treatment-main h2 {
+    font-size: 25px;
+  }
+
+  .sa .prose {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .sa {
+    --sa-gutter: 18px;
+  }
+
+  .sa .btn--primary,
+  .sa .btn--ghost,
+  .sa .btn--outline {
+    padding: 14px 26px;
+    font-size: 15px;
+  }
+
+  .sa .section-head h2 {
+    font-size: 29px;
+  }
+
+  .sa .section-head p {
+    font-size: 15.5px;
+  }
+
+  .sa .hero {
+    padding: 44px 22px;
+    border-radius: 18px;
+  }
+
+  .sa .hero__rule {
+    left: 22px;
+    right: 22px;
+  }
+
+  .sa .hero__title {
+    font-size: 34px;
+  }
+
+  .sa .hero__glow {
+    width: 260px;
+    height: 260px;
+    right: -90px;
+    top: -90px;
+  }
+
+  .sa .hero--treatment {
+    padding: 36px 22px;
+  }
+
+  .sa .hero--treatment .hero__rule {
+    left: 22px;
+    right: 22px;
+  }
+
+  .sa .hero--treatment .hero__title {
+    font-size: 30px;
+  }
+
+  .sa .hero__actions .btn {
+    width: 100%;
+  }
+
+  .sa .hero__trust {
+    gap: 10px 14px;
+    font-size: 13px;
+  }
+
+  /* Below 360px of card width the auto-fill track would overflow. */
+  .sa .treatment-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sa .t-card__body {
+    padding: 22px 20px 20px;
+  }
+
+  .sa .t-card__hook {
+    font-size: 25px;
+  }
+
+  .sa .t-card__foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .sa .price-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px 18px;
+  }
+
+  .sa .price-row__amounts {
+    text-align: left;
+  }
+
+  .sa .t-card__learn {
+    text-align: center;
+    align-self: center;
+  }
+
+  .sa .concern-results {
+    grid-template-columns: 1fr;
+  }
+
+  .sa .split-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .sa .stat-strip {
+    margin: -20px 0 0;
+  }
+
+  .sa .faq__q {
+    padding: 16px 18px;
+    font-size: 15.5px;
+  }
+
+  .sa .faq__a {
+    padding: 0 18px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa *,
+  .sa *::before,
+  .sa *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

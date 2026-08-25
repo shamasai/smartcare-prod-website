@@ -20,6 +20,7 @@ import {
 import contact_hero from "../../public/Banners/Contact-Us.jpg";
 import { Base_url } from "@/Network/BaseUrl";
 import supabase from "@/SupabaseConfig";
+import { PageBanner } from "@/components/page-banner";
 
 export default function ContactPage() {
   // State for form inputs
@@ -140,19 +141,23 @@ export default function ContactPage() {
         </div>
       </section> */}
 
-      <section className="w-full py-12 md:py-24 lg:py-32 relative min-h-[40vh] md:min-h-[70vh]">
-        <Image
-          src={contact_hero}
-          alt="Smart Care Polyclinic Background"
-          fill
-          className="object-cover"
-          priority
-        />
-        <div className="absolute inset-0 bg-black/25"></div>
-      </section>
+      <PageBanner src={contact_hero} alt="Contact Smart Care Polyclinic" />
 
-      <section className="w-full py-12 md:py-24 lg:py-32">
-        <div className="container px-4 md:px-6">
+      <section className="w-full pt-10 pb-12 md:pt-12 md:pb-16">
+        <div className="container !py-0 px-4 md:px-6">
+          <div className="mb-10 text-center">
+            <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
+              Contact Smart Care Polyclinic
+            </h1>
+            <p className="mx-auto mt-3 max-w-[700px] text-muted-foreground md:text-lg">
+              29 Doha Centre, Al Maktoum Rd, Deira, Dubai. Call{" "}
+              <a className="text-brand-blue hover:underline" href="tel:+97143793562">
+                +971 (0) 4379 3562
+              </a>{" "}
+              or message us on WhatsApp — we reply the same day.
+            </p>
+          </div>
+
           <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
             <div className="space-y-6">
               <div>
@@ -384,7 +389,8 @@ export default function ContactPage() {
                 Find Us
               </h2>
               <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl">
-                Conveniently located in Dubai Healthcare City
+                29 Doha Centre, Al Maktoum Rd, Deira, Dubai — a few minutes from
+                Al Rigga metro.
               </p>
             </div>
           </div>
@@ -396,14 +402,17 @@ export default function ContactPage() {
               height={500}
               className="w-full h-full object-cover"
             /> */}
-            <div className="w-auto h-auto md:w-[1100px] md:h-[500px]">
+            {/* A fixed 1100x500 box overflowed the container on anything
+                narrower, and on phones `h-auto` gave the iframe no height at
+                all. The frame is now fluid with its own aspect ratio. */}
+            <div className="mx-auto w-full max-w-[1100px] overflow-hidden rounded-2xl border border-[#e5e9f0] shadow-sm">
               <iframe
+                title="Map showing Smart Care Polyclinic, 29 Doha Centre, Al Maktoum Rd, Deira, Dubai"
                 src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d5947.885862736922!2d55.3163129!3d25.2639858!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5f5da20409526b%3A0xffac4622fa6c8534!2sSmart%20Care%20Polyclinic!5e1!3m2!1sen!2s!4v1768546317551!5m2!1sen!2s"
-                style={{ border: 0 }}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="w-full h-full object-contain"
-              ></iframe>
+                className="block h-[300px] w-full border-0 sm:h-[380px] md:h-[460px]"
+              />
             </div>
           </div>
         </div>

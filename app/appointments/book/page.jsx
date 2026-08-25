@@ -1,88 +1,103 @@
 "use client";
-import "react-day-picker/dist/style.css";
-import { useState, useEffect } from "react";
-import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Calendar,
-  Clock,
-  ArrowRight,
-  CheckCircle2,
-  Star,
-  Loader2,
-  Check,
-  ChevronsUpDown,
-} from "lucide-react";
-import { DayPicker } from "react-day-picker";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
+import "./booking.css";
+import "react-phone-number-input/style.css";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { useToast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
+import PhoneInput, { parsePhoneNumber } from "react-phone-number-input";
+import { toast } from "sonner";
 import {
-  GetDepartments,
-  GetSoftClinicDepartments,
   GetSoftClinicDoctors,
   GetSoftClinicDoctorSlots,
-  GetNationality,
 } from "@/Network/Department";
-import {
-  GetDoctors,
-  GetDoctorSlots,
-  CreateCard,
-  placeOrder,
-  GetServicePackages,
-  GetClinicSlots,
-  GetLabPackages,
-} from "@/Network/Doctors";
-import bboking_hero from "../../../public/Banners/Book-Appointment.jpg";
-import Crose_Icon from "../../../public/close.png";
-import Tabby_icon from "../../../public/tabby_logo.png";
-import Cash_icon from "../../../public/cash_icon.png";
-import Stripe_icon from "../../../public/stripe_img.png";
+import { placeOrder } from "@/Network/Doctors";
 import { Base_url } from "@/Network/BaseUrl";
-import PhoneInput, { PhoneNumber } from "react-phone-number-input";
-import { parsePhoneNumber } from "react-phone-number-input";
-import "react-phone-number-input/style.css";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { format } from "date-fns";
 import supabase from "@/SupabaseConfig";
-import { toast } from "sonner";
+import { ensureUniteToken } from "@/lib/unite-token";
+import { whatsappHref } from "@/lib/whatsapp";
+import {
+  DEPARTMENT_ORDER,
+  findDoctorProfile,
+  formatFee,
+  initials,
+  isTelemedicineDepartment,
+  matchByName,
+} from "@/lib/doctors-catalogue";
+
+const CLINIC_ID = "DHA-F-4955456";
+const STEPS = ["Doctor", "Date & Time", "Patient Info", "Review & Pay"];
+const LOCATIONS = ["In Clinic", "Telemedicine", "At Home"];
+const BOOKING_TYPES = [
+  { value: "doctor", label: "Book a Doctor" },
+  { value: "package", label: "Health Package" },
+  { value: "lab", label: "Lab / IV Infusion" },
+];
+const PAYMENT_METHODS = [
+  {
+    value: "self",
+    name: "Pay at clinic",
+    detail: "Cash or card on arrival",
+  },
+];
+
+/** Local calendar date as YYYY-MM-DD. */
+function dateKey(date) {
+  if (!date) return null;
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/** Unite's slot endpoint wants DD-MM-YYYY. */
+function uniteDate(date) {
+  const [year, month, day] = dateKey(date).split("-");
+  return `${day}-${month}-${year}`;
+}
+
+/** Group "10:30 AM" style slots the way the design labels them. */
+function groupSlots(slots) {
+  const groups = { MORNING: [], AFTERNOON: [], EVENING: [] };
+
+  slots.forEach((slot) => {
+    const [time, period] = String(slot).split(" ");
+    let [hour] = time.split(":").map(Number);
+    if (period?.toUpperCase() === "PM" && hour !== 12) hour += 12;
+    if (period?.toUpperCase() === "AM" && hour === 12) hour = 0;
+
+    if (hour < 12) groups.MORNING.push(slot);
+    else if (hour < 16) groups.AFTERNOON.push(slot);
+    else groups.EVENING.push(slot);
+  });
+
+  return groups;
+}
 
 export default function BookAppointmentPage() {
   const router = useRouter();
-  // const { toast } = useToast();
-  const searchParams = useSearchParams();
-  const doctorId = searchParams.get("doctor");
-  const dateParam = searchParams.get("date");
-  const timeParam = searchParams.get("time");
+
+  /**
+   * Query string, read after mount rather than through `useSearchParams`.
+   *
+   * That hook opts the entire page out of server rendering, which left the
+   * booking page with no server-rendered content at all — no heading, nothing
+   * for a crawler or a slow connection. Deep links (`?doctor=`, `?treatment=`,
+   * `?date=`, `?time=`) still work: they are applied on mount.
+   */
+  const [params, setParams] = useState(null);
+  useEffect(() => {
+    setParams(new URLSearchParams(window.location.search));
+  }, []);
+
+  const doctorId = params?.get("doctor") || null;
+  const dateParam = params?.get("date") || null;
+  const timeParam = params?.get("time") || null;
+  // Set by the Smart Aesthetics pages, so the enquiry arrives with the
+  // treatment already named. It only seeds the editable "reason" field.
+  const treatmentParam = params?.get("treatment") || null;
 
   // patient Information
-  const [open, setOpen] = useState(false);
   const [EmtNumber, setEmtNumber] = useState("");
   const [PassportNumber, setPassportNumber] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -96,33 +111,32 @@ export default function BookAppointmentPage() {
 
   const [step, setStep] = useState(1);
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const [selectedTime, setSelectedTime] = useState(
-    timeParam ? decodeURIComponent(timeParam) : undefined,
-  );
-  const [selectedDepartment, setSelectedDepartment] = useState();
+  const [selectedTime, setSelectedTime] = useState(undefined);
   const [selectedPaymentMethod, setselectedPaymentMethod] = useState();
   const [selectedLocation, setSelectedLocation] = useState("In Clinic");
-  const [selectedPackageLocation, setSelectedPackageLocation] =
-    useState("In Clinic");
-  const [selectedDoctor, setSelectedDoctor] = useState(doctorId || undefined);
-  const [selectedPackage, setselectedPackage] = useState(undefined);
+  const [selectedDoctor, setSelectedDoctor] = useState(undefined);
   const [isLoading, setIsLoading] = useState(false);
-  const [pageLoading, setPageLoading] = useState(true);
-  const [DepartmentsData, setDepartmentsData] = useState([]);
   const [DoctorssData, setDoctorssData] = useState([]);
-  const [ServicePackagesData, setServicePackagesData] = useState([]);
-  const [LabPackagesData, setLabPackagesData] = useState([]);
-  const [DoctorsSlots, setDoctorsSlots] = useState([]);
-  const [CartData, setCartData] = useState();
+  const [DoctorsLoading, setDoctorsLoading] = useState(true);
+  const [DoctorsError, setDoctorsError] = useState(false);
+  const [SlotsByDoctor, setSlotsByDoctor] = useState({});
   const [user, setUser] = useState(null);
   const [showLoginPopup, setShowLoginPopup] = useState(false);
   const [SlotLoading, setSlotLoading] = useState(false);
   const [UserType, setUserType] = useState("user");
-  const [IdType, setIdType] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [showPackageConfirmation, setShowPackageConfirmation] = useState(false);
-  const [Nationalities, setNationalities] = useState();
   const [SelectedNationality, setSelectedNationality] = useState();
+
+  // Presentation-only state for the doctor step.
+  const [bookingType, setBookingType] = useState("doctor");
+  const [search, setSearch] = useState("");
+  const [departmentFilter, setDepartmentFilter] = useState("All");
+
+  // Availability cache, keyed by Unite doctor id. The ref is the source of
+  // truth for de-duplicating requests; the state copy is what re-renders.
+  const slotsCacheRef = useRef({});
+  const slotsInFlightRef = useRef({});
+
   useEffect(() => {
     if (phoneNumber) {
       const parsedPhone = phoneNumber ? parsePhoneNumber(phoneNumber) : null;
@@ -137,279 +151,176 @@ export default function BookAppointmentPage() {
     const userString =
       localStorage.getItem("User") || sessionStorage.getItem("User");
     const UserData = userString ? JSON.parse(userString) : null;
-
     setUser(UserData);
-    // setFirstName(UserData?.first_name);
-    // setLastName(UserData?.last_name);
-    // setEmail(UserData?.email);
-    // setPhone(UserData?.phone || phoneNumber);
-    // setEmtNumber(UserData?.emirate_id);
-    // setPassportNumber(UserData?.passport_id);
-    // setaddress(UserData?.address);
-    // setGender(UserData?.gender);
-    // const DateOfBirth = UserData?.dob;
-    // if (DateOfBirth) {
-    //   const formattedDate = DateOfBirth?.split("T")[0];
-    //   const date = formattedDate ? new Date(formattedDate) : null;
-    //   const month = String(date.getMonth() + 1).padStart(2, "0");
-    //   const day = String(date.getDate()).padStart(2, "0");
-    //   const year = String(date.getFullYear());
-    //   const formattedDateNew = `${year}-${month}-${day}`;
-    //   setDob(formattedDateNew);
-    // }
   }, []);
 
-  // const fetchToken = async () => {
-  //   try {
-  //     const rawAppId = "loEc4wvpjIp/2+rnAsmc0w=="; // has / + ==
-  //     const rawAppKey = "vPSs8hsgi6+GcI8mz8WRUnKYzFlkKvFPnx773clXRM8="; // has + =
-
-  //     const params = new URLSearchParams({
-  //       app_id: rawAppId,
-  //       app_key: rawAppKey,
-  //     });
-
-  //     const url = `https://ucexternalapi-test.uniteemr.org/gateway/authorize?app_id=loEc4wvpjIp/2%2BrnAsmc0w%3D%3D&app_key=vPSs8hsgi6%2BGcI8mz8WRUnKYzFlkKvFPnx773clXRM8%3D`;
-  //     const response = await fetch(url, {
-  //       method: "GET",
-  //       headers: {
-  //         Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJlNGZmMGEyNC00MTFkLTQxYzAtYmJmMi1mYThiZWQ0ZWQ4ZDUiLCJJZCI6IjQwMDI5IiwibWFwcGluZ0lkIjoiMTQ5MSIsInZhbGlkVG8iOiIyLzI2LzIwMjYgMjoyMTo1OSBQTSIsIm1vZHVsZU5hbWUiOiJBbGwiLCJleHAiOjE3NzIxMDEzMTksImlzcyI6Imh0dHBzOi8vdWNleHRlcm5hbGFwaS10ZXN0LnVuaXRlZW1yLm9yZyIsImF1ZCI6Imh0dHBzOi8vdWNleHRlcm5hbGFwaS10ZXN0LnVuaXRlZW1yLm9yZyJ9.bcEm86KH805VESLxOwMLJhF-2Uah_i4Z7cYwTMHcWbU`,
-  //       },
-  //     });
-  //     const data = await response.json();
-  //     if (!response.ok) {
-  //       console.error("Token fetch failed:", data);
-  //       Alert.alert("Error", data?.title || "Failed to get access token");
-  //       return null;
-  //     }
-  //     return data; // or just return data.access_token if that's all you need
-  //   } catch (error) {
-  //     console.error("Network / fetch error:", error);
-  //     return null;
-  //   }
-  // };
-
-  // Example in React Native / frontend / another edge function
-
+  // Deep link: /appointments/book?doctor=&date=&time=&treatment=
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setPageLoading(false);
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, []);
+    if (!params) return;
+
+    if (doctorId) setSelectedDoctor(doctorId);
+    if (timeParam) setSelectedTime(decodeURIComponent(timeParam));
+    if (treatmentParam) {
+      setReason((current) =>
+        current ? current : `Enquiry about ${treatmentParam}`,
+      );
+    }
+    if (dateParam) {
+      const parsed = new Date(decodeURIComponent(dateParam));
+      if (!isNaN(parsed)) setSelectedDate(parsed);
+    }
+  }, [params, doctorId, timeParam, treatmentParam, dateParam]);
 
   useEffect(() => {
     if (doctorId && dateParam && timeParam && step === 1) {
-      // toast({
-      //   title: "Information pre-filled",
-      //   description:
-      //     "We've pre-filled your appointment details from the doctor's page",
-      // });
-      setTimeout(() => {
-        setStep(2);
-      }, 500);
+      const timer = setTimeout(() => setStep(2), 500);
+      return () => clearTimeout(timer);
     }
-  }, [doctorId, dateParam, timeParam, step, toast]);
+  }, [doctorId, dateParam, timeParam, step]);
 
-  // const fetchDepartments = async () => {
-  //   const response = await GetSoftClinicDepartments();
-  //   setDepartmentsData(response?.data?.departments);
-  // };
-  const fetchDoctors = async () => {
-    // const response = await GetDoctors();
-    const response = await GetSoftClinicDoctors();
-    setDoctorssData(response?.Data);
-  };
+  // ---------------------------------------------------------------- Unite ---
 
-  // const fetchNationality = async () => {
-  //   const response = await GetNationality();
-  //   setNationalities(response?.data?.countries);
-  // };
-  const fetchDoctorSlots = async () => {
-    setSlotLoading(true);
+  /**
+   * Portraits come from the Supabase `team` table — the same place /team and
+   * /doctors read them — so a photo uploaded once appears everywhere. The
+   * catalogue's own `photo` still wins when it has one.
+   */
+  const [teamPhotos, setTeamPhotos] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from("team")
+      .select("name, img")
+      .then(({ data, error }) => {
+        if (error) {
+          console.warn(`Team photo lookup failed: ${error.message}`);
+          return;
+        }
+        if (active) setTeamPhotos((data || []).filter((m) => m.img));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const fetchDoctors = useCallback(async () => {
+    setDoctorsLoading(true);
+    setDoctorsError(false);
     try {
-      const now = new Date();
-      // const fromDate = now.toISOString().split("T")[0]; // Current date in YYYY-MM-DD format
-      // const toDate = new Date(now.setDate(now.getDate() + 4))
-      //   .toISOString()
-      //   .split("T")[0]; // 5 days later
-      const yyyymmdd = new Date().toISOString().split("T")[0]; // "2026-02-24"
-
-      const [year, month, day] = yyyymmdd.split("-");
-      const fromDate = `${day}-${month}-${year}`;
-
-      const data = {
-        doctor_id: selectedDoctor,
-        clinic_id: "DHA-F-4955456",
-        date: fromDate,
-      };
-      const response = await GetSoftClinicDoctorSlots(data);
-      setDoctorsSlots(response?.Data || []);
+      // The gateway token lives in localStorage and expires; fetch it here so
+      // the page works when it is opened directly rather than via the homepage.
+      await ensureUniteToken();
+      const response = await GetSoftClinicDoctors();
+      setDoctorssData(response?.Data || []);
+      setDoctorsError(!response?.Data?.length);
     } catch (error) {
-      console.error("Error fetching doctor slots:", error);
-      setDoctorsSlots([]);
+      console.error("Error fetching doctors:", error);
+      setDoctorssData([]);
+      setDoctorsError(true);
     } finally {
-      setSlotLoading(false);
+      setDoctorsLoading(false);
     }
-  };
+  }, []);
 
-  // const fetchPackages = async () => {
-  //   const response = await GetServicePackages();
-
-  //   setServicePackagesData(response?.data?.packages);
-  // };
-  // const fetchLabPackages = async () => {
-  //   const response = await GetLabPackages();
-  //   setLabPackagesData(response?.data?.packages);
-  // };
-
-  const fetchClinicSlots = async () => {
-    setSlotLoading(true);
-    try {
-      const formattedDate = selectedDate.toISOString().split("T")[0];
-      const response = await GetClinicSlots(formattedDate);
-      setDoctorsSlots(response?.slots || []);
-    } catch (error) {
-      console.error("Error fetching clinic slots:", error);
-      setDoctorsSlots([]);
-    } finally {
-      setSlotLoading(false);
+  /**
+   * Availability for one doctor, fetched at most once per page load.
+   *
+   * Unite answers with a map of date → slots covering the days from `date`
+   * onwards, so a single call serves both the "next available" line on the card
+   * and the whole day/slot picker. Concurrent callers share the in-flight
+   * request, and changing the selected date never refetches.
+   */
+  const loadSlots = useCallback(async (uniteDoctorId) => {
+    if (!uniteDoctorId) return {};
+    if (slotsCacheRef.current[uniteDoctorId]) {
+      return slotsCacheRef.current[uniteDoctorId];
     }
-  };
-
-  const fetchPackageDoctorSlots = async () => {
-    setSlotLoading(true);
-    try {
-      const now = new Date();
-      // const fromDate = now.toISOString().split("T")[0]; // Current date in YYYY-MM-DD format
-      // const toDate = new Date(now.setDate(now.getDate() + 4))
-      //   .toISOString()
-      //   .split("T")[0]; // 5 days later
-
-      const yyyymmdd = new Date().toISOString().split("T")[0]; // "2026-02-24"
-
-      const [year, month, day] = yyyymmdd.split("-");
-      const fromDate = `${day}-${month}-${year}`;
-
-      const data = {
-        doctor_license: "DHA-P-1234567",
-        date: fromDate,
-        // to_date: toDate,
-      };
-      const response = await GetSoftClinicDoctorSlots(data);
-      setDoctorsSlots(response?.data?.availability || []);
-    } catch (error) {
-      console.error("Error fetching doctor slots:", error);
-      setDoctorsSlots([]);
-    } finally {
-      setSlotLoading(false);
+    if (slotsInFlightRef.current[uniteDoctorId]) {
+      return slotsInFlightRef.current[uniteDoctorId];
     }
-  };
+
+    const request = GetSoftClinicDoctorSlots({
+      doctor_id: uniteDoctorId,
+      clinic_id: CLINIC_ID,
+      date: uniteDate(new Date()),
+    })
+      .then((response) => {
+        const slots = response?.Data || {};
+        slotsCacheRef.current[uniteDoctorId] = slots;
+        setSlotsByDoctor((prev) => ({ ...prev, [uniteDoctorId]: slots }));
+        return slots;
+      })
+      .finally(() => {
+        delete slotsInFlightRef.current[uniteDoctorId];
+      });
+
+    slotsInFlightRef.current[uniteDoctorId] = request;
+    return request;
+  }, []);
 
   useEffect(() => {
     fetchDoctors();
-  }, []);
+  }, [fetchDoctors]);
+
+  // Slots for the doctor being booked.
   useEffect(() => {
-    if (selectedDoctor && selectedDate) {
-      fetchDoctorSlots();
-    } else if (selectedDate) {
-      fetchPackageDoctorSlots();
+    if (!selectedDoctor || slotsCacheRef.current[selectedDoctor]) return;
+
+    let active = true;
+    setSlotLoading(true);
+    loadSlots(selectedDoctor)
+      .catch((error) => console.error("Error fetching doctor slots:", error))
+      .finally(() => {
+        if (active) setSlotLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedDoctor, loadSlots]);
+
+  /**
+   * Warm the cache for the listed doctors so each card can show a real "next
+   * available" day. Two requests at a time, once per page load; a failure just
+   * leaves that card without the line.
+   */
+  useEffect(() => {
+    if (!DoctorssData.length) return;
+
+    let active = true;
+    const queue = DoctorssData.map((doctor) => doctor.doctor_id).filter(
+      (id) => id && !slotsCacheRef.current[id],
+    );
+    if (!queue.length) return;
+
+    async function worker() {
+      while (active && queue.length) {
+        const id = queue.shift();
+        try {
+          await loadSlots(id);
+        } catch (error) {
+          console.error("Availability lookup failed for", id, error);
+        }
+      }
     }
-  }, [selectedDoctor, selectedDate]);
 
-  useEffect(() => {
-    // fetchDepartments();
-    // fetchPackages();
-    // fetchNationality();
-    // fetchLabPackages();
-  }, []);
+    Promise.all([worker(), worker()]);
 
-  const filteredDoctors = selectedDepartment ? DoctorssData : [];
+    return () => {
+      active = false;
+    };
+  }, [DoctorssData, loadSlots]);
 
-  const SelectedDepartmentDetail = DepartmentsData?.filter(
-    (item) => String(item.id) === String(selectedDepartment),
-  );
-
-  // const AddCart = async () => {
-  //   const parsedPhone = phoneNumber ? parsePhoneNumber(phoneNumber) : null;
-  //   const countryCode = parsedPhone
-  //     ? `+${parsedPhone.countryCallingCode}`
-  //     : "Not selected";
-  //   const nationalNumber = parsedPhone
-  //     ? parsedPhone.nationalNumber
-  //     : "Not selected";
-  //   const Data = {
-  //     doctor_id: selectedDoctor,
-  //     uid: user?.uid,
-  //     location: selectedLocation,
-  //     slots: [
-  //       {
-  //         slotTiming: selectedTime,
-  //         slotDate: selectedDate.toISOString().split("T")[0],
-  //         slotDay: DoctorsSlots?.day,
-  //       },
-  //     ],
-  //   };
-  //   const NewData = {
-  //     doctor_id: selectedDoctor,
-  //     guestFlow: true,
-  //     country_code: countryCode,
-  //     phone: nationalNumber,
-  //     location: selectedLocation,
-  //     slots: [
-  //       {
-  //         slotTiming: selectedTime,
-  //         slotDate: selectedDate.toISOString().split("T")[0],
-  //         slotDay: DoctorsSlots?.day,
-  //       },
-  //     ],
-  //   };
-
-  //   const PackageData = {
-  //     uid: user?.uid,
-  //     location: selectedPackageLocation,
-  //     reservations: [
-  //       {
-  //         serviceId: selectedPackage?.id,
-  //         serviceType: selectedPackage?.type,
-  //         price: selectedPackage?.clinicPrice || selectedPackage?.homePrice,
-  //         slotTiming: selectedTime,
-  //         slotDate: selectedDate.toISOString().split("T")[0],
-  //         slotDay: DoctorsSlots?.day,
-  //       },
-  //     ],
-  //   };
-
-  //   const GuestPackageData = {
-  //     guestFlow: true,
-  //     country_code: countryCode,
-  //     phone: nationalNumber,
-  //     location: selectedPackageLocation,
-  //     reservations: [
-  //       {
-  //         serviceId: selectedPackage?.id,
-  //         serviceType: selectedPackage?.type,
-  //         price: selectedPackage?.clinicPrice || selectedPackage?.homePrice,
-  //         slotTiming: selectedTime,
-  //         slotDate: selectedDate.toISOString().split("T")[0],
-  //         slotDay: DoctorsSlots?.day,
-  //       },
-  //     ],
-  //   };
-  //   let response;
-  //   if (UserType === "user" && selectedDoctor) {
-  //     response = await CreateCard(Data);
-  //   } else if (UserType === "Guest" && selectedDoctor) {
-  //     response = await CreateCard(NewData);
-  //   } else if (UserType === "user" && selectedPackage) {
-  //     response = await CreateCard(PackageData);
-  //   } else if (UserType === "Guest" && selectedPackage) {
-  //     response = await CreateCard(GuestPackageData);
-  //   }
-  //   setCartData(response);
-  // };
-
+  // Both of these write to the legacy customer backend, which is separate from
+  // Unite and currently unreachable. They stay because they are the profile
+  // sync if that host comes back — but they fail fast and never block booking.
   const handleUpdateEmtId = async () => {
+    // Guard: the Emirates ID field is not on the form, so EmtNumber is always
+    // empty here. Sending it would blank a stored ID once the backend returns.
+    if (!EmtNumber) return;
+
     try {
       const response = await fetch(
         `${Base_url}/v1/customer/update-Emirate-Id`,
@@ -422,14 +333,15 @@ export default function BookAppointmentPage() {
             uid: user?.uid,
             emirate_id: EmtNumber,
           }),
+          signal: AbortSignal.timeout(6000),
         },
       );
       if (!response.ok) {
-        throw new Error("Failed to update emergency contact");
+        throw new Error(`Emirates ID update returned ${response.status}`);
       }
-      const updatedCustomer = await response.json();
+      await response.json();
     } catch (err) {
-      console.log(err);
+      console.warn("Emirates ID sync skipped:", err?.message || err);
     }
   };
 
@@ -449,157 +361,20 @@ export default function BookAppointmentPage() {
           phone: phone,
           address: address,
           dob: dob,
-          // emirate_id: "",
           passport: PassportNumber,
           nationality_id: SelectedNationality,
         }),
+        signal: AbortSignal.timeout(6000),
       });
       if (!response.ok) {
-        throw new Error("Failed to update customer");
+        throw new Error(`Customer update returned ${response.status}`);
       }
       const updatedCustomer = await response.json();
       localStorage.setItem("User", JSON.stringify(updatedCustomer.data));
     } catch (err) {
-      console.log(err);
+      console.warn("Customer profile sync skipped:", err?.message || err);
     }
   };
-
-  const total_payment =
-    selectedDepartment && SelectedDepartmentDetail?.[0]?.Doctors
-      ? String(
-          SelectedDepartmentDetail[0].Doctors.find(
-            (doctor) => String(doctor.id) === String(selectedDoctor),
-          )?.fees || "0",
-        )
-      : selectedPackageLocation === "At Home"
-        ? String(selectedPackage?.homePrice ?? "0")
-        : selectedPackageLocation === "In Clinic"
-          ? String(selectedPackage?.clinicPrice ?? "0")
-          : "0";
-
-  const handlePackageConfirmation = async () => {
-    setIsLoading(true);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      if (!user) {
-        setShowLoginPopup(true);
-        setShowPackageConfirmation(false);
-        return;
-      }
-      setStep(step + 1);
-      window.scrollTo(0, 0);
-      // toast({
-      //   title: "Package selected",
-      //   description: `You've selected ${selectedPackage?.name}`,
-      // });
-    } catch (error) {
-      console.error("Error in handlePackageConfirmation:", error);
-      // toast({
-      //   title: "Error",
-      //   description:
-      //     "Failed to proceed with package selection. Please try again.",
-      //   variant: "destructive",
-      // });
-    } finally {
-      setIsLoading(false);
-      setShowPackageConfirmation(false);
-    }
-  };
-
-  const nextStep = async () => {
-    setIsLoading(true);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      if (step === 1) {
-        if (selectedPackage) {
-          setShowPackageConfirmation(true);
-          return;
-        }
-        if (!user) {
-          setShowLoginPopup(true);
-          return;
-        }
-      }
-      if (step === 2) {
-        // await AddCart();
-      }
-      setStep(step + 1);
-      window.scrollTo(0, 0);
-      if (step === 1) {
-        // toast({
-        //   title: "Doctor selected",
-        //   description: `You've selected ${
-        //     DoctorssData.find((d) => d.id === selectedDoctor)?.name
-        //   }`,
-        // });
-      } else if (step === 2) {
-        // toast({
-        //   title: "Appointment time selected",
-        //   description: `${selectedDate?.toLocaleDateString()} at ${selectedTime
-        //     ?.split("-")
-        //     .map((time) => time.slice(0, 5))
-        //     .join(" - ")}`,
-        // });
-      } else if (step === 3) {
-        if (user?.emirate_id !== EmtNumber) {
-          handleUpdateEmtId();
-        } else if (UserType === "Guest") {
-          return null;
-        } else if (user?.softclinic_patient_id === null) {
-          handleUpdateCustomer();
-        }
-
-        // toast({
-        //   title: "Patient information saved",
-        //   description: "Your information has been saved successfully",
-        // });
-      }
-    } catch (error) {
-      console.error("Error in nextStep:", error);
-      // toast({
-      //   title: "Error",
-      //   description: "Failed to book appointment. Please try again.",
-      //   variant: "destructive",
-      // });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const prevStep = () => {
-    setStep(step - 1);
-    window.scrollTo(0, 0);
-  };
-
-  // doctor_id: selectedDoctor,
-  // customer_id: user?.uid || CartData?.user_id,
-  // cartCartId: CartData?.cart_id,
-  // order_status: "Pending",
-  // total_price: total_payment,
-  // discount_price: "0.0",
-  // discount_type: "",
-  // coupons: null,
-  // delivery_notes: "no thanks",
-  // paymentType: selectedPaymentMethod,
-  // patient_info: {
-  //   fName: firstName,
-  //   lName: lastName,
-  //   address: address,
-  //   country: "",
-  //   state: "",
-  //   city: "",
-  //   pincode: "",
-  //   phone: phone,
-  //   dob: dob,
-  //   reason: reason,
-  //   buildingName: "",
-  //   buildingNum: "",
-  //   email: email,
-  //   lat: "",
-  //   lng: "",
-  //   emirateId: IdType === "Emirate ID" ? EmtNumber : "",
-  //   passportId: IdType === "Passport ID" ? PassportNumber : "",
-  // },
 
   const formatDateTime = (dateObj, timeStr) => {
     if (!dateObj || !(dateObj instanceof Date) || isNaN(dateObj)) {
@@ -636,37 +411,6 @@ export default function BookAppointmentPage() {
   };
 
   const Order = async () => {
-    const parsedPhone = phoneNumber ? parsePhoneNumber(phoneNumber) : null;
-    const countryCode = parsedPhone
-      ? `+${parsedPhone.countryCallingCode}`
-      : "Not selected";
-
-    const RoomNumber = selectedLocation === "In Clinic" ? 1 : 2;
-    const Data = {
-      patientId: user?.softclinic_patient_id,
-      date: selectedDate.toISOString().split("T")[0],
-      fromSlot: selectedTime,
-      toSlot: selectedTime + 1,
-      license: selectedDoctor,
-      guestFlow: false,
-      uid: user?.uid,
-      notes: reason,
-      room: RoomNumber,
-      otherDetails: {
-        DoctorName: DoctorssData.find((d) => d.license === selectedDoctor)
-          ?.doctor,
-        ...(selectedLocation === "Telemedicine" && {
-          VideoLink: DoctorssData.find((d) => d.license === selectedDoctor)
-            ?.consultationURL,
-        }),
-
-        DepartmentName: DepartmentsData.find(
-          (d) => d.departmentId === selectedDepartment,
-        )?.department,
-        Time: selectedTime || "",
-      },
-    };
-
     const formattedDate = dob?.split("T")[0];
     const date = formattedDate ? new Date(formattedDate) : null;
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -674,11 +418,9 @@ export default function BookAppointmentPage() {
     const year = String(date.getFullYear());
     const formattedDateNew = `${day}-${month}-${year}`;
 
-    console.log("Selected Date", selectedDate);
-    console.log("Selected Time", selectedTime);
-
     const formattedDateAndTime = formatDateTime(selectedDate, selectedTime);
 
+    // The payload Unite expects — shape, field names and formats unchanged.
     const NewFlowData = {
       firstname: firstName,
       middlename: "",
@@ -689,7 +431,7 @@ export default function BookAppointmentPage() {
       dob: formattedDateNew,
       phototype: "Passport",
       photoid: "",
-      clinicid: "DHA-F-4955456",
+      clinicid: CLINIC_ID,
       doctorid: selectedDoctor,
       doctorname: DoctorssData.find((d) => d.doctor_id === selectedDoctor)
         ?.name,
@@ -699,105 +441,8 @@ export default function BookAppointmentPage() {
       requestedby: "Self",
     };
 
-    const DataWithPackage = {
-      patientId: user?.softclinic_patient_id,
-      date: selectedDate.toISOString().split("T")[0],
-      fromSlot: selectedTime,
-      toSlot: selectedTime + 1,
-      license: "DHA-P-1234567",
-      guestFlow: false,
-      uid: user?.uid,
-      notes: reason,
-      room: RoomNumber,
-      packageName: selectedPackage?.packageName,
-      otherDetails: {
-        DoctorName: DoctorssData.find((d) => d.license === selectedDoctor)
-          ?.doctor,
-        DepartmentName: DepartmentsData.find(
-          (d) => d.departmentId === selectedDepartment,
-        )?.department,
-        Time: selectedTime || "",
-      },
-    };
-
-    const GuestData = {
-      date: selectedDate.toISOString().split("T")[0],
-      fromSlot: selectedTime,
-      toSlot: selectedTime + 1,
-      license: selectedDoctor,
-      guestFlow: true,
-      notes: reason,
-      room: RoomNumber,
-      guestUser: {
-        first_name: firstName,
-        last_name: lastName,
-        phone: phone,
-        dob: dob,
-        email: email,
-        emirate_id: IdType === "Emirate ID" ? EmtNumber : "",
-        passport: IdType === "Passport ID" ? PassportNumber : "",
-        gender: Gender,
-        nationality_id: SelectedNationality,
-        country_code: countryCode,
-      },
-      otherDetails: {
-        DoctorName: DoctorssData.find((d) => d.license === selectedDoctor)
-          ?.doctor,
-        ...(selectedLocation === "Telemedicine" && {
-          VideoLink: DoctorssData.find((d) => d.license === selectedDoctor)
-            ?.consultationURL,
-        }),
-        DepartmentName: DepartmentsData.find(
-          (d) => d.departmentId === selectedDepartment,
-        )?.department,
-        Time: selectedTime || "",
-      },
-    };
-
-    const GuestDataWithPackage = {
-      date: selectedDate.toISOString().split("T")[0],
-      fromSlot: selectedTime,
-      toSlot: selectedTime + 1,
-      license: "DHA-P-1234567",
-      guestFlow: true,
-      notes: reason,
-      room: RoomNumber,
-      packageName: selectedPackage?.packageName,
-      guestUser: {
-        first_name: firstName,
-        last_name: lastName,
-        phone: phone,
-        dob: dob,
-        email: email,
-        emirate_id: IdType === "Emirate ID" ? EmtNumber : "",
-        passport: IdType === "Passport ID" ? PassportNumber : "",
-        gender: Gender,
-        nationality_id: SelectedNationality,
-        country_code: countryCode,
-      },
-      otherDetails: {
-        DoctorName: DoctorssData.find((d) => d.license === selectedDoctor)
-          ?.doctor,
-        DepartmentName: DepartmentsData.find(
-          (d) => d.departmentId === selectedDepartment,
-        )?.department,
-        Time: selectedTime || "",
-      },
-    };
     try {
-      let response;
-      // if (UserType === "Guest" && selectedDoctor) {
-      //   response = await placeOrder(GuestData);
-      // } else if (UserType === "user" && selectedDoctor) {
-      //   response = await placeOrder(NewFlowData);
-      // } else if (UserType === "Guest" && selectedPackage) {
-      //   response = await placeOrder(GuestDataWithPackage);
-      // } else if (UserType === "user" && selectedPackage) {
-      //   response = await placeOrder(DataWithPackage);
-      // }
-      response = await placeOrder(NewFlowData);
-
-      return response;
+      return await placeOrder(NewFlowData);
     } catch (error) {
       console.error("Order Error:", error);
       throw error;
@@ -808,29 +453,18 @@ export default function BookAppointmentPage() {
     setIsLoading(true);
     try {
       const orderResponse = await Order();
-      
-      //   {
-      //   title: `Appointment Booked!`,
-      //   description:
-      //     "Your appointment has been confirmed. Check your email for details.",
-      //   variant: "success",
-      // });
+
       localStorage.setItem("payment", selectedPaymentMethod);
-      if (selectedPackage) {
-        localStorage.setItem(
-          "SelectedpackagePrice",
-          selectedPackage?.packagePrice,
-        );
-      }
+
       if (user) {
-        const { error } = await supabase.from("user_appointments").insert([
+        await supabase.from("user_appointments").insert([
           {
             uid: user?.id,
             appointment_id: orderResponse?.Data?.appointmentid,
           },
         ]);
       } else {
-        const { error } = await supabase.from("guest_appointments").insert([
+        await supabase.from("guest_appointments").insert([
           {
             phone: phone,
             appointment_id: orderResponse?.Data?.appointmentid,
@@ -839,1615 +473,1009 @@ export default function BookAppointmentPage() {
       }
 
       if (orderResponse?.Data?.appointmentid) {
-        toast.success("Appointment Booked!")
+        toast.success("Appointment Booked!");
         router.push(
           `/appointments/confirmation/${orderResponse?.Data?.appointmentid}`,
         );
-      }else{
-        
-         toast.error(orderResponse?.Message)
-          toast.error("Booking Failed")
+      } else {
+        toast.error(orderResponse?.Message || "Booking Failed");
       }
     } catch (error) {
       console.error("Error in completeBooking:", error);
-      toast({
-        title: "Error",
-        description: "Failed to book appointment. Please try again.",
-        variant: "destructive",
-      });
+      toast.error("Failed to book appointment. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
-  if (pageLoading) {
-    return (
-      <div className="flex flex-col min-h-screen items-center justify-center">
-        <div className="flex flex-col items-center space-y-4">
-          <Loader2 className="h-12 w-12 text-brand-blue animate-spin" />
-          <p className="text-lg font-medium text-brand-blue">
-            Loading appointment system...
-          </p>
-        </div>
-      </div>
+  // ------------------------------------------------------------ derived ---
+
+  /** EMR doctors, decorated with the catalogue's display fields. */
+  const doctors = useMemo(
+    () =>
+      DoctorssData.map((doctor) => {
+        const profile = findDoctorProfile(doctor?.name);
+        return {
+          raw: doctor,
+          id: doctor?.doctor_id,
+          name: profile?.name || doctor?.name || "Doctor",
+          department:
+            profile?.department || doctor?.department || "Consultation",
+          specialty: profile?.specialty || doctor?.speciality || "",
+          experience: profile?.experience || "",
+          photo:
+            profile?.photo ||
+            matchByName(
+              profile?.name || doctor?.name,
+              teamPhotos,
+              (member) => member.name,
+            )?.img ||
+            null,
+          fee: profile ? profile.fee : null,
+          originalFee: profile?.originalFee ?? null,
+        };
+      }),
+    [DoctorssData, teamPhotos],
+  );
+
+  /**
+   * Who can be booked at the chosen location.
+   *
+   * Telemedicine is limited to the departments that can genuinely be run over
+   * video; a dentist or a laser therapist cannot treat you remotely, so they
+   * are not offered rather than offered and then declined.
+   */
+  const bookableDoctors = useMemo(
+    () =>
+      selectedLocation === "Telemedicine"
+        ? doctors.filter((doctor) => isTelemedicineDepartment(doctor.department))
+        : doctors,
+    [doctors, selectedLocation],
+  );
+
+  // Switching to Telemedicine with an in-clinic-only doctor already chosen
+  // would leave an invisible selection behind the Continue button.
+  useEffect(() => {
+    if (!selectedDoctor) return;
+    if (bookableDoctors.some((doctor) => doctor.id === selectedDoctor)) return;
+    setSelectedDoctor(undefined);
+    setSelectedTime(undefined);
+  }, [bookableDoctors, selectedDoctor]);
+
+  const departments = useMemo(() => {
+    const present = new Set(bookableDoctors.map((doctor) => doctor.department));
+    const ordered = DEPARTMENT_ORDER.filter((name) => present.has(name));
+    const extra = [...present].filter(
+      (name) => !DEPARTMENT_ORDER.includes(name),
     );
-  }
+    return ["All", ...ordered, ...extra];
+  }, [bookableDoctors]);
 
-  const upcomingAppointments = [
-    {
-      id: "1",
-      doctor: "Dr. Sarah Johnson",
-      department: "Cardiology",
-      date: "2024-03-15",
-      time: "10:00 AM",
-      status: "Confirmed",
-    },
-    {
-      id: "2",
-      doctor: "Dr. Michael Chen",
-      department: "Neurology",
-      date: "2024-03-22",
-      time: "2:30 PM",
-      status: "Pending",
-    },
-  ];
+  /**
+   * `?doctor=` accepts either the EMR id or the doctor's name. Homepage and
+   * campaign links use the name, so they keep working when Unite changes an id.
+   */
+  useEffect(() => {
+    if (!doctorId || !doctors.length) return;
+    if (doctors.some((doctor) => doctor.id === doctorId)) return;
 
-  // const filteredSlots =
-  //   selectedDate && Array.isArray(DoctorsSlots)
-  //     ? DoctorsSlots.find(
-  //         (slot) =>
-  //           slot.available_date.split("T")[0] ===
-  //           selectedDate.toISOString().split("T")[0],
-  //       )?.availabilityTimes || []
-  //     : [];
+    const match = matchByName(
+      decodeURIComponent(doctorId),
+      doctors,
+      (doctor) => doctor.name,
+    );
+    if (match) setSelectedDoctor(match.id);
+  }, [doctorId, doctors]);
 
-  // const isToday =
-  //   selectedDate && selectedDate.toDateString() === new Date().toDateString();
-  // const now = new Date();
-  // const currentHour = now.getHours();
-  // const currentMinute = now.getMinutes();
-  // const futureSlots = filteredSlots.filter((slot) => {
-  //   if (!isToday) return true;
-  //   const [slotHour, slotMinute] = slot.available_time.split(":").map(Number);
-  //   return !(
-  //     slotHour < currentHour ||
-  //     (slotHour === currentHour && slotMinute <= currentMinute)
-  //   );
-  // });
+  const visibleDoctors = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return bookableDoctors.filter((doctor) => {
+      const inDepartment =
+        departmentFilter === "All" || doctor.department === departmentFilter;
+      const matchesQuery =
+        !query ||
+        doctor.name.toLowerCase().includes(query) ||
+        doctor.specialty.toLowerCase().includes(query) ||
+        doctor.department.toLowerCase().includes(query);
+      return inDepartment && matchesQuery;
+    });
+  }, [bookableDoctors, search, departmentFilter]);
 
-  // Assuming:
-  // - selectedDate is a Date object (or null/undefined)
-  // - DoctorsSlots is the object shown above (or null/undefined)
+  const selectedDoctorInfo =
+    doctors.find((doctor) => doctor.id === selectedDoctor) || null;
 
-  const selectedDateStr = selectedDate
-    ? selectedDate.toISOString().split("T")[0] // "2026-02-24"
-    : null;
+  /** The selected doctor's availability: date key → list of "10:30 AM" slots. */
+  const DoctorsSlots = useMemo(
+    () => (selectedDoctor ? SlotsByDoctor[selectedDoctor] || {} : {}),
+    [selectedDoctor, SlotsByDoctor],
+  );
 
-  const filteredSlots =
-    selectedDateStr && DoctorsSlots && typeof DoctorsSlots === "object"
-      ? DoctorsSlots[selectedDateStr] || []
-      : [];
+  /** Days Unite has published slots for, from today onwards. */
+  const days = useMemo(() => {
+    const today = dateKey(new Date());
+    const keys = Object.keys(DoctorsSlots || {})
+      .filter((key) => key >= today)
+      .sort();
+
+    const fallback = Array.from({ length: 5 }, (_, index) => {
+      const date = new Date();
+      date.setDate(date.getDate() + index);
+      return dateKey(date);
+    });
+
+    return (keys.length ? keys : fallback).map((key) => {
+      const [year, month, day] = key.split("-").map(Number);
+      const date = new Date(year, month - 1, day);
+      return {
+        key,
+        date,
+        wd: date
+          .toLocaleDateString("en-US", { weekday: "short" })
+          .toUpperCase(),
+        num: date.getDate(),
+        mo: date.toLocaleDateString("en-US", { month: "short" }),
+        full: date.toLocaleDateString("en-US", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+        }),
+      };
+    });
+  }, [DoctorsSlots]);
+
+  const selectedDateStr = dateKey(selectedDate);
+  const filteredSlots = selectedDateStr
+    ? DoctorsSlots?.[selectedDateStr] || []
+    : [];
 
   const isToday = selectedDate
     ? selectedDate.toDateString() === new Date().toDateString()
     : false;
 
-  const now = new Date();
-  const currentHour = now.getHours();
-  const currentMinute = now.getMinutes();
+  // Hide slots that have already passed, but only on today.
+  const futureSlots = useMemo(() => {
+    const now = new Date();
+    const currentHour = now.getHours();
+    const currentMinute = now.getMinutes();
 
-  // Filter out past slots **only on today**
-  const futureSlots = filteredSlots.filter((timeStr) => {
-    if (!isToday) return true; // all slots are future on other days
+    return filteredSlots.filter((timeStr) => {
+      if (!isToday) return true;
 
-    // Parse "10:30 AM" → hour & minute
-    const [time, period] = timeStr.split(" ");
-    let [hour, minute] = time.split(":").map(Number);
+      const [time, period] = String(timeStr).split(" ");
+      let [hour, minute] = time.split(":").map(Number);
+      if (period?.toUpperCase() === "PM" && hour !== 12) hour += 12;
+      if (period?.toUpperCase() === "AM" && hour === 12) hour = 0;
 
-    // Convert 12-hour format to 24-hour
-    if (period.toUpperCase() === "PM" && hour !== 12) {
-      hour += 12;
+      return !(
+        hour < currentHour ||
+        (hour === currentHour && minute <= currentMinute)
+      );
+    });
+  }, [filteredSlots, isToday]);
+
+  const slotGroups = useMemo(() => groupSlots(futureSlots), [futureSlots]);
+
+  /** "Today" / "Tomorrow" / "Mon 3 Mar" for a doctor's earliest free slot. */
+  const nextAvailable = useCallback(
+    (uniteDoctorId) => {
+      const slots = SlotsByDoctor[uniteDoctorId];
+      if (!slots) return null;
+
+      const today = dateKey(new Date());
+      const firstDay = Object.keys(slots)
+        .filter((key) => key >= today && (slots[key] || []).length)
+        .sort()[0];
+
+      if (!firstDay) return "No slots this week";
+      if (firstDay === today) return "Today";
+
+      const [year, month, day] = firstDay.split("-").map(Number);
+      const date = new Date(year, month - 1, day);
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      if (firstDay === dateKey(tomorrow)) return "Tomorrow";
+
+      return date.toLocaleDateString("en-US", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      });
+    },
+    [SlotsByDoctor],
+  );
+
+  const selectedDay = days.find((day) => day.key === selectedDateStr) || null;
+
+  // Unite may not publish today (fully booked, or a closed day), so move the
+  // selection onto the first day it did publish rather than showing an empty
+  // slot list.
+  useEffect(() => {
+    if (!days.length || selectedDay) return;
+    setSelectedDate(days[0].date);
+    setSelectedTime(undefined);
+  }, [days, selectedDay]);
+
+  // --------------------------------------------------------------- flow ---
+
+  const canContinue = () => {
+    if (isLoading) return false;
+    if (step === 1) return Boolean(selectedDoctor && selectedLocation);
+    if (step === 2)
+      return Boolean(
+        selectedDate &&
+        selectedTime &&
+        (UserType === "Guest" ? phoneNumber : true),
+      );
+    if (step === 3)
+      return Boolean(
+        firstName && lastName && email && phone && dob && Gender && reason,
+      );
+    if (step === 4) return Boolean(selectedPaymentMethod);
+    return false;
+  };
+
+  const nextStep = async () => {
+    if (!canContinue()) return;
+    setIsLoading(true);
+    try {
+      if (step === 1 && !user) {
+        setShowLoginPopup(true);
+        return;
+      }
+
+      if (step === 3) {
+        if (user?.emirate_id !== EmtNumber) {
+          handleUpdateEmtId();
+        } else if (UserType === "Guest") {
+          return null;
+        } else if (user?.softclinic_patient_id === null) {
+          handleUpdateCustomer();
+        }
+      }
+
+      setStep((current) => current + 1);
+      window.scrollTo(0, 0);
+    } catch (error) {
+      console.error("Error in nextStep:", error);
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
-    if (period.toUpperCase() === "AM" && hour === 12) {
-      hour = 0;
+  };
+
+  const prevStep = () => {
+    setStep((current) => Math.max(1, current - 1));
+    window.scrollTo(0, 0);
+  };
+
+  const goToStep = (target) => {
+    if (target < step) {
+      setStep(target);
+      window.scrollTo(0, 0);
     }
+  };
 
-    // Compare
-    return !(
-      hour < currentHour ||
-      (hour === currentHour && minute <= currentMinute)
-    );
-  });
-  console.log(selectedDate);
-  console.log(filteredSlots);
-  console.log(DoctorsSlots);
+  const todayForDOB = dateKey(new Date());
 
-  // const displayedDepartment=
-  const selectedDepartmentName = DepartmentsData.find(
-    (d) => d.departmentId === selectedDepartment,
-  )?.department;
-
-  // Filter doctors by the selected department name
-  // const filteredDoctorsData = DoctorssData.filter(
-  //   (d) => d.doctorDepartment === selectedDepartmentName,
-  // );
-
-  // Log the result for debugging
-
-  const todayForDOB = new Date().toISOString().split("T")[0];
+  // --------------------------------------------------------------- view ---
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="bk">
       {showLoginPopup && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-            <div className="flex justify-between">
-              <h2 className="text-2xl font-bold text-brand-blue mb-4">
-                Login Required
-              </h2>
-              <div
-                className="w-[20px] h-[20px] cursor-pointer"
-                onClick={() => setShowLoginPopup(false)}
-              >
-                <Image
-                  src={Crose_Icon}
-                  alt="Close Icon"
-                  width={20}
-                  height={20}
-                  style={{ objectFit: "contain" }}
-                />
-              </div>
-            </div>
-            <p className="text-muted-foreground mb-6">
-              Please sign in or create an account to book an appointment.
+        <div className="bk-modal" role="dialog" aria-modal="true">
+          <div className="bk-modal__card">
+            <h2>Login required</h2>
+            <p>
+              Sign in to keep this appointment in your account, or continue as a
+              guest — you will still get a confirmation by WhatsApp and SMS.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Button
+            <div className="bk-modal__actions">
+              <button
+                type="button"
+                className="bk-btn-primary"
                 onClick={() => router.push("/login?booking")}
-                className="bg-brand-blue hover:bg-brand-blue/90 flex-1"
               >
-                Sign In
-              </Button>
-              <Button
-                variant="ghost"
-                className="border text-brand-blue hover:bg-brand-blue/10 flex-1"
+                Sign in
+              </button>
+              <button
+                type="button"
+                className="bk-btn-back"
                 onClick={() => {
                   setShowLoginPopup(false);
                   setUserType("Guest");
-                  setStep(step + 1);
+                  setStep((current) => current + 1);
+                  window.scrollTo(0, 0);
                 }}
               >
-                Checkout As Guest
-              </Button>
+                Continue as guest
+              </button>
             </div>
           </div>
         </div>
       )}
-      {showPackageConfirmation && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-            <div className="flex justify-between">
-              <h2 className="text-2xl font-bold text-brand-blue mb-4">
-                Confirm Package Selection
-              </h2>
-              <div
-                className="w-[20px] h-[20px] cursor-pointer"
-                onClick={() => setShowPackageConfirmation(false)}
-              >
-                <Image
-                  src={Crose_Icon}
-                  alt="Close Icon"
-                  width={20}
-                  height={20}
-                  style={{ objectFit: "contain" }}
-                />
-              </div>
-            </div>
-            <p className="text-muted-foreground mb-6">
-              You have selected the "{selectedPackage?.packageName}" package for{" "}
-              {selectedPackageLocation}. Would you like to proceed?
+
+      <div className="bk-wrap">
+        <div className="bk-notice">
+          <strong>Important notice</strong>
+          We&apos;re upgrading our booking system. If a slot you want is not
+          showing, book instantly on{" "}
+          <a
+            href={whatsappHref({
+              topic: "booking an appointment",
+              path: "/appointments/book",
+            })}
+            data-wa-source="notice-banner"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            WhatsApp
+          </a>{" "}
+          or call <a href="tel:+97143793562">+971 (0) 4379 3562</a>.
+        </div>
+
+        <div className="bk-head">
+          <div>
+            <h1>Book an Appointment</h1>
+            <p className="bk-sub">
+              Confirmed in under a minute — no account needed.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Button
-                onClick={handlePackageConfirmation}
-                className="bg-brand-blue hover:bg-brand-blue/90 flex-1"
-                disabled={isLoading}
+          </div>
+          <div className="bk-tabs" role="group" aria-label="Booking type">
+            {BOOKING_TYPES.map((type) => (
+              <button
+                key={type.value}
+                type="button"
+                className={bookingType === type.value ? "on" : ""}
+                aria-pressed={bookingType === type.value}
+                onClick={() => setBookingType(type.value)}
               >
-                {isLoading ? (
+                {type.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {bookingType !== "doctor" && (
+          <div className="bk-grid" style={{ gridTemplateColumns: "1fr" }}>
+            <div className="bk-panel">
+              <h2>
+                {bookingType === "package"
+                  ? "Health packages"
+                  : "Lab tests & IV infusion"}
+              </h2>
+              <p className="bk-hint">
+                {bookingType === "package"
+                  ? "Packages are priced per bundle and start with a short call so we book the right one for you."
+                  : "Lab work and IV infusion appointments are scheduled by the clinic so a nurse and a room are held for you."}
+              </p>
+              <p className="bk-empty" style={{ textAlign: "left" }}>
+                {bookingType === "package" ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
-                    Processing...
+                    Browse what&apos;s included on the{" "}
+                    <a href="/packages">health packages page</a>, then{" "}
+                    <a
+                      href={whatsappHref({
+                        topic: "your health packages",
+                        path: "/appointments/book",
+                      })}
+                      data-wa-source="packages-tab"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      message us on WhatsApp
+                    </a>{" "}
+                    or call <a href="tel:+97143793562">+971 (0) 4379 3562</a> to
+                    book.
                   </>
                 ) : (
-                  "Confirm"
+                  <>
+                    <a
+                      href={whatsappHref({
+                        topic: "lab tests or IV infusion",
+                        path: "/appointments/book",
+                      })}
+                      data-wa-source="lab-tab"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Message us on WhatsApp
+                    </a>{" "}
+                    or call <a href="tel:+97143793562">+971 (0) 4379 3562</a>{" "}
+                    with the tests or infusion you need, and we&apos;ll confirm
+                    a time the same day.
+                  </>
                 )}
-              </Button>
-              <Button
-                variant="ghost"
-                className="border text-brand-blue hover:bg-brand-blue/10 flex-1"
-                onClick={() => setShowPackageConfirmation(false)}
-              >
-                Cancel
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-      {/* <section className="w-full py-12 md:py-24 lg:py-32 relative min-h-[70vh]">
-        <Image
-          src={bboking_hero}
-          alt="Smartcare Polyclinic Background"
-          fill
-          className="object-cover"
-          priority
-        />
-        <div className="absolute inset-0 bg-black/25"></div>
-      </section> */}
-
-      <section className="w-full py-12 md:py-24 lg:py-32 md:px-12 bg-white">
-        <div className="container px-4 md:px-6">
-          <div className="bg-[#FDEFEA] md:mx-20 rounded-lg text-[#E3442D] p-[16px] md:p-[32px] font-[600px] text-[16px]">
-            <span className="font-bold"> Important Notice </span> <br /> <br />
-            {/* Smart Care Polyclinic does not currently process insurance-based
-            appointments. We are working on implementation and it will be
-            available on our platform soon. Thank you for your patience. */}
-            Sorry for the inconvenience. We're upgrading our booking system. For
-            quick appointments, book now via WhatsApp chatbot.
-          </div>
-          <div className="mx-auto max-w-5xl mt-20">
-            <div className="mb-8">
-              <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-2">
-                <div
-                  className={`flex items-center ${
-                    step >= 1 ? "text-primary" : "text-muted-foreground"
-                  }`}
+              </p>
+              <div className="bk-panel-nav">
+                <span />
+                <button
+                  type="button"
+                  className="bk-btn-next"
+                  onClick={() => setBookingType("doctor")}
                 >
-                  <div
-                    className={`flex items-center justify-center w-10 h-10 rounded-full ${
-                      step >= 1 ? "bg-brand-blue text-white" : "bg-muted"
-                    }`}
-                  >
-                    1
-                  </div>
-                  <span className="ml-2 font-medium">
-                    Select Department & Doctor
-                  </span>
-                </div>
-                <div className="flex-1 h-px mt-3 md:mt-0 mx-4 bg-border"></div>
-                <div
-                  className={`flex items-center ${
-                    step >= 2 ? "text-primary" : "text-muted-foreground"
-                  }`}
-                >
-                  <div
-                    className={`flex items-center justify-center w-10 h-10 rounded-full ${
-                      step >= 2 ? "bg-brand-blue text-white" : "bg-muted"
-                    }`}
-                  >
-                    2
-                  </div>
-                  <span className="ml-2 font-medium">Choose Date & Time</span>
-                </div>
-                <div className="flex-1 h-px mt-3 md:mt-0 mx-4 bg-border"></div>
-                <div
-                  className={`flex items-center ${
-                    step >= 3 ? "text-primary" : "text-muted-foreground"
-                  }`}
-                >
-                  <div
-                    className={`flex items-center justify-center w-10 h-10 rounded-full ${
-                      step >= 3 ? "bg-brand-blue text-white" : "bg-muted"
-                    }`}
-                  >
-                    3
-                  </div>
-                  <span className="ml-2 font-medium">Patient Information</span>
-                </div>
-                <div className="flex-1 h-px mt-3 md:mt-0 mx-4 bg-border"></div>
-                <div
-                  className={`flex items-center ${
-                    step >= 4 ? "text-primary" : "text-muted-foreground"
-                  }`}
-                >
-                  <div
-                    className={`flex items-center justify-center w-10 h-10 rounded-full ${
-                      step >= 4 ? "bg-brand-blue text-white" : "bg-muted"
-                    }`}
-                  >
-                    4
-                  </div>
-                  <span className="ml-2 font-medium">Review & Payment</span>
-                </div>
+                  Book a doctor instead →
+                </button>
               </div>
             </div>
+          </div>
+        )}
 
-            {step === 1 && (
-              <div className="mb-8">
-                {!user ? (
-                  <></>
-                ) : (
-                  <Card className="border-brand-blue/20">
-                    <CardHeader className="bg-gradient-to-r from-brand-blue/20 to-brand-blue/5">
-                      <CardTitle className="flex items-center">
-                        <Calendar className="mr-2 h-5 w-5 text-brand-blue" />
-                        Your Upcoming Appointments
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-4">
-                      {upcomingAppointments.length > 100 ? (
-                        <div className="space-y-4">
-                          {upcomingAppointments.map((appointment) => (
-                            <div
-                              key={appointment.id}
-                              className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg"
-                            >
-                              <div className="space-y-1">
-                                <div className="font-medium text-brand-blue">
-                                  {appointment.doctor}
-                                </div>
-                                <div className="text-sm text-muted-foreground">
-                                  {appointment.department}
-                                </div>
-                                <div className="flex items-center text-sm">
-                                  <Calendar className="mr-1 h-4 w-4 text-brand-blue" />
-                                  {appointment.date}
-                                </div>
-                                <div className="flex items-center text-sm">
-                                  <Clock className="mr-1 h-4 w-4 text-brand-blue" />
-                                  {appointment.time}
-                                </div>
-                                <div className="flex items-center text-sm">
-                                  {appointment.status === "Confirmed" ? (
-                                    <CheckCircle2 className="mr-1 h-4 w-4 text-green-500" />
-                                  ) : (
-                                    <Clock className="mr-1 h-4 w-4 text-amber-500" />
-                                  )}
-                                  <span
-                                    className={`${
-                                      appointment.status === "Confirmed"
-                                        ? "text-green-500"
-                                        : "text-amber-500"
-                                    }`}
-                                  >
-                                    {appointment.status}
-                                  </span>
-                                </div>
-                              </div>
-                              <div className="flex space-x-2 mt-4 md:mt-0">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="border-brand-blue text-brand-blue hover:bg-brand-blue/10"
-                                >
-                                  Reschedule
-                                </Button>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="text-center py-4">
-                          <p className="text-muted-foreground">
-                            You have no upcoming appointments
-                          </p>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-            )}
-
-            {step === 1 && (
-              <Tabs defaultValue="Book a Doctor" className="w-full">
-                <TabsList className="grid w-full grid-cols-1 md:grid-cols-4">
-                  <TabsTrigger value="Book a Doctor">Book a Doctor</TabsTrigger>
-                  <TabsTrigger value="Book a Health Package">
-                    Book a Health Package
-                  </TabsTrigger>
-                  <TabsTrigger value="Book Lab Services" className="px-24">
-                    <span> Book Lab Services/IV infusion</span>
-                  </TabsTrigger>
-                </TabsList>
-                <TabsContent
-                  value="Book a Doctor"
-                  className="mt-[100px] md:mt-0"
-                >
-                  <Card>
-                    <CardContent className="p-6">
-                      <div className="space-y-6">
-                        <div className="space-y-2">
-                          <h2 className="text-2xl font-bold">
-                            Select Department & Doctor
-                          </h2>
-                          <p className="text-muted-foreground">
-                            Choose the department and doctor for your
-                            appointment
-                          </p>
-                        </div>
-                        <div className="space-y-4">
-                          <div className="space-y-2">
-                            <Label>Choose Location</Label>
-                            <RadioGroup
-                              value={selectedLocation}
-                              onValueChange={setSelectedLocation}
-                              className="flex"
-                            >
-                              <div className="flex items-center space-x-2">
-                                <RadioGroupItem
-                                  value="In Clinic"
-                                  id="location-clinic"
-                                  className="text-brand-blue"
-                                />
-                                <Label
-                                  htmlFor="location-clinic"
-                                  className="cursor-pointer"
-                                >
-                                  In Clinic
-                                </Label>
-                              </div>
-
-                              <div className="flex items-center space-x-2 ms-6">
-                                <RadioGroupItem
-                                  value="Telemedicine"
-                                  id="location-telemedicine"
-                                  className="text-brand-blue"
-                                />
-                                <Label
-                                  htmlFor="location-telemedicine"
-                                  className="cursor-pointer"
-                                >
-                                  Telemedicine
-                                </Label>
-                              </div>
-                              <div className="flex items-center space-x-2  ms-6">
-                                <RadioGroupItem
-                                  value="At Home"
-                                  id="location-home"
-                                  className="text-brand-blue"
-                                  disabled
-                                />
-                                <Label
-                                  htmlFor="location-home"
-                                  className="cursor-pointer text-gray-400"
-                                >
-                                  At Home
-                                </Label>
-                              </div>
-                            </RadioGroup>
-                          </div>
-                          {/* <div className="space-y-2 pt-3">
-                            <Label htmlFor="department">Department</Label>
-
-                            <br />
-                            <Popover open={open} onOpenChange={setOpen}>
-                              <PopoverTrigger asChild>
-                                <Button
-                                  variant="outline"
-                                  role="combobox"
-                                  aria-expanded={open}
-                                  className="w-full justify-between border-brand-blue/30 focus:ring-brand-blue"
-                                >
-                                  {selectedDepartment
-                                    ? DepartmentsData.find(
-                                        (dept) =>
-                                          dept.departmentId ===
-                                          selectedDepartment,
-                                      )?.department
-                                    : "Select a department"}
-                                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                </Button>
-                              </PopoverTrigger>
-                              <PopoverContent
-                                className="w-[var(--radix-popover-trigger-width)] p-0"
-                                align="start"
-                              >
-                                <Command>
-                                  <CommandInput placeholder="Search department..." />
-                                  <CommandList>
-                                    <CommandEmpty>
-                                      No department found.
-                                    </CommandEmpty>
-                                    <CommandGroup>
-                                      {DepartmentsData.map((dept) => (
-                                        <CommandItem
-                                          key={dept.departmentId}
-                                          value={dept.department}
-                                          onSelect={() => {
-                                            setSelectedDepartment(
-                                              selectedDepartment ===
-                                                dept.departmentId
-                                                ? ""
-                                                : dept.departmentId,
-                                            );
-                                            setOpen(false);
-                                          }}
-                                        >
-                                          <Check
-                                            className={`mr-2 h-4 w-4 ${
-                                              selectedDepartment ===
-                                              dept.departmentId
-                                                ? "opacity-100"
-                                                : "opacity-0"
-                                            }`}
-                                          />
-                                          {dept.department}
-                                          {dept.price > 0 &&
-                                            ` (AED ${dept.price})`}
-                                        </CommandItem>
-                                      ))}
-                                    </CommandGroup>
-                                  </CommandList>
-                                </Command>
-                              </PopoverContent>
-                            </Popover>
-                          </div> */}
-                          <div className="space-y-2 pt-3">
-                            {DoctorssData.length > 0 && (
-                              <>
-                                <Label>Select Doctor</Label>
-                              </>
-                            )}
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
-                              {DoctorssData?.map((items, index) => (
-                                <div
-                                  key={index}
-                                  className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all hover:border-brand-blue hover:shadow-sm ${
-                                    selectedDoctor === items.doctor_id
-                                      ? "border-brand-blue bg-brand-blue/5 ring-2 ring-brand-blue/30"
-                                      : ""
-                                  }`}
-                                  onClick={() =>
-                                    setSelectedDoctor(items.doctor_id)
-                                  }
-                                >
-                                  {/* <div className="relative h-16 w-16 rounded-full overflow-hidden border-2 border-white shadow-sm mr-4">
-                                    <Image
-                                      src="/placeholder.svg?height=64&width=64"
-                                      alt={items.name}
-                                      fill
-                                      className="object-cover"
-                                    />
-                                  </div> */}
-                                  <div>
-                                    <h3 className="font-medium">
-                                      {items?.name}
-                                    </h3>
-                                    {/* <p className="text-sm text-muted-foreground">
-                                      FCPS:{" "}
-                                      {doctor?.educationCertifications?.FCPS},
-                                      MRCP:{" "}
-                                      {doctor?.educationCertifications?.MRCP}
-                                    </p> */}
-                                    {/* <p className="text-sm text-muted-foreground">
-                                      {items?.doctorDepartment}
-                                    </p> */}
-                                    {/* <div className="flex items-center mt-1">
-                                      <div className="flex">
-                                        {[1, 2, 3, 4, 5].map((star) => (
-                                          <Star
-                                            key={star}
-                                            className={`h-3 w-3 ${
-                                              star <= 4
-                                                ? "text-yellow-400 fill-yellow-400"
-                                                : "text-gray-300"
-                                            }`}
-                                          />
-                                        ))}
-                                      </div>
-                                      <span className="text-xs text-muted-foreground ml-1">
-                                        {doctor.id === "sarah-johnson"
-                                          ? "(127 reviews)"
-                                          : doctor.id === "michael-chen"
-                                          ? "(93 reviews)"
-                                          : "(45 reviews)"}
-                                      </span>
-                                    </div> */}
-                                    {/* <div className="text-xs text-brand-blue mt-1">
-                                      Next available:{" "}
-                                      {doctor.id === "sarah-johnson"
-                                        ? "Today"
-                                        : doctor.id === "michael-chen"
-                                        ? "Tomorrow"
-                                        : "In 2 days"}
-                                    </div> */}
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                       <div className="flex justify-end">
-                        <Button
-                            onClick={nextStep}
-                            disabled={
-                              !selectedDoctor || !selectedLocation || isLoading
-                            }
-                            className="bg-brand-blue hover:bg-brand-blue/90"
-                          >
-                            {isLoading ? (
-                              <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
-                                Processing...
-                              </>
-                            ) : (
-                              <>
-                                Continue <ArrowRight className="ml-2 h-4 w-4" />
-                              </>
-                            )}
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-                <TabsContent
-                  value="Book a Health Package"
-                  className="mt-[100px] md:mt-0"
-                >
-                  <Card>
-                    <CardContent className="p-6">
-                      <div className="space-y-6">
-                        <div className="space-y-2">
-                          <h2 className="text-2xl font-bold">Select Package</h2>
-                          <p className="text-muted-foreground">
-                            Choose the Service Package for your appointment
-                          </p>
-                        </div>
-                        <div className="space-y-4">
-                          <div className="space-y-2 pt-3">
-                            <Label>Choose Location</Label>
-                            <RadioGroup
-                              value={selectedPackageLocation}
-                              onValueChange={setSelectedPackageLocation}
-                              className="flex"
-                            >
-                              <div className="flex items-center space-x-2">
-                                <RadioGroupItem
-                                  value="In Clinic"
-                                  id="location-clinic"
-                                  className="text-brand-blue"
-                                />
-                                <Label
-                                  htmlFor="location-clinic"
-                                  className="cursor-pointer"
-                                >
-                                  In Clinic
-                                </Label>
-                              </div>
-                              <div className="flex items-center space-x-2 ms-6">
-                                <RadioGroupItem
-                                  value="At Home"
-                                  id="location-home"
-                                  className="text-brand-blue"
-                                  disabled
-                                />
-                                <Label
-                                  htmlFor="location-home"
-                                  className="cursor-pointer text-gray-400"
-                                >
-                                  At Home
-                                </Label>
-                              </div>
-                            </RadioGroup>
-                          </div>
-                          <div className="space-y-2 pt-3">
-                            <Label>Select Package</Label>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                              {ServicePackagesData
-                                // .filter(
-                                //   (item) =>
-                                //     item.type === "Health" &&
-                                //     item.serviceLocationOptions.includes(
-                                //       selectedPackageLocation
-                                //     )
-                                // )
-                                ?.map((items) => (
-                                  <div
-                                    key={items.packageId}
-                                    className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all hover:border-brand-blue hover:shadow-sm ${
-                                      selectedPackage?.packageId ===
-                                      items.packageId
-                                        ? "border-brand-blue bg-brand-blue/5 ring-2 ring-brand-blue/30"
-                                        : ""
-                                    }`}
-                                    onClick={() => setselectedPackage(items)}
-                                  >
-                                    <div className="relative h-16 w-16 rounded-full overflow-hidden border-2 border-white shadow-sm mr-4">
-                                      <Image
-                                        src="/placeholder.svg?height=64&width=64"
-                                        alt={items.packageName}
-                                        fill
-                                        className="object-cover"
-                                      />
-                                    </div>
-                                    <div>
-                                      <h3 className="font-medium">
-                                        {items?.packageName}
-                                      </h3>
-                                      <p className="text-sm text-muted-foreground">
-                                        {items?.packageCode}
-                                      </p>
-                                      {/* {items?.clinicPrice !== null && (
-                                        <div className="text-xs text-brand-blue mt-1">
-                                          Clinic Price: {items?.clinicPrice} AED
-                                        </div>
-                                      )}
-                                      {items?.homePrice !== null && (
-                                        <div className="text-xs text-brand-blue mt-1">
-                                          Home Price: {items?.homePrice} AED
-                                        </div>
-                                      )} */}
-
-                                      <div className="text-xs text-brand-blue mt-1">
-                                        Price: {items?.packagePrice} AED
-                                      </div>
-                                    </div>
-                                  </div>
-                                ))}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex justify-end">
-                          <Button
-                            onClick={nextStep}
-                            disabled={
-                              !selectedPackage ||
-                              !selectedPackageLocation ||
-                              isLoading
-                            }
-                            className="bg-brand-blue hover:bg-brand-blue/90"
-                          >
-                            {isLoading ? (
-                              <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
-                                Processing...
-                              </>
-                            ) : (
-                              <>
-                                Continue <ArrowRight className="ml-2 h-4 w-4" />
-                              </>
-                            )}
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-                <TabsContent
-                  value="Book Lab Services"
-                  className="mt-[100px] md:mt-0"
-                >
-                  <Card>
-                    <CardContent className="p-6">
-                      <div className="space-y-6">
-                        <div className="space-y-2">
-                          <h2 className="text-2xl font-bold">
-                            Select Lab/IV package
-                          </h2>
-                          <p className="text-muted-foreground">
-                            Choose the Lab/IV Package for your appointment
-                          </p>
-                        </div>
-                        <div className="space-y-4">
-                          <div className="space-y-2 pt-3">
-                            <Label>Choose Location</Label>
-                            <RadioGroup
-                              value={selectedPackageLocation}
-                              onValueChange={setSelectedPackageLocation}
-                              className="flex"
-                            >
-                              <div className="flex items-center space-x-2">
-                                <RadioGroupItem
-                                  value="In Clinic"
-                                  id="location-clinic"
-                                  className="text-brand-blue"
-                                />
-                                <Label
-                                  htmlFor="location-clinic"
-                                  className="cursor-pointer"
-                                >
-                                  In Clinic
-                                </Label>
-                              </div>
-                              <div className="flex items-center space-x-2 ms-6">
-                                <RadioGroupItem
-                                  value="At Home"
-                                  id="location-home"
-                                  className="text-brand-blue"
-                                  disabled
-                                />
-                                <Label
-                                  htmlFor="location-home"
-                                  className="cursor-pointer text-gray-400"
-                                >
-                                  At Home
-                                </Label>
-                              </div>
-                            </RadioGroup>
-                          </div>
-                          <div className="space-y-2 pt-3">
-                            <Label>Select Package</Label>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                              {LabPackagesData?.map((items) => (
-                                <div
-                                  key={items.packageId}
-                                  className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all hover:border-brand-blue hover:shadow-sm ${
-                                    selectedPackage?.packageId ===
-                                    items.packageId
-                                      ? "border-brand-blue bg-brand-blue/5 ring-2 ring-brand-blue/30"
-                                      : ""
-                                  }`}
-                                  onClick={() => setselectedPackage(items)}
-                                >
-                                  <div className="relative h-16 w-16 rounded-full overflow-hidden border-2 border-white shadow-sm mr-4">
-                                    <Image
-                                      src="/placeholder.svg?height=64&width=64"
-                                      alt={items.packageName}
-                                      fill
-                                      className="object-cover"
-                                    />
-                                  </div>
-                                  <div>
-                                    <h3 className="font-medium">
-                                      {items?.packageName}
-                                    </h3>
-                                    <p className="text-sm text-muted-foreground">
-                                      {items?.packageCode}
-                                    </p>
-                                    {/* {items?.clinicPrice !== null && (
-                                        <div className="text-xs text-brand-blue mt-1">
-                                          Clinic Price: {items?.clinicPrice} AED
-                                        </div>
-                                      )}
-                                      {items?.homePrice !== null && (
-                                        <div className="text-xs text-brand-blue mt-1">
-                                          Home Price: {items?.homePrice} AED
-                                        </div>
-                                      )} */}
-
-                                    <div className="text-xs text-brand-blue mt-1">
-                                      Price: {items?.packagePrice} AED
-                                    </div>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex justify-end">
-                          <Button
-                            onClick={nextStep}
-                            disabled={
-                              !selectedPackage ||
-                              !selectedPackageLocation ||
-                              isLoading
-                            }
-                            className="bg-brand-blue hover:bg-brand-blue/90"
-                          >
-                            {isLoading ? (
-                              <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
-                                Processing...
-                              </>
-                            ) : (
-                              <>
-                                Continue <ArrowRight className="ml-2 h-4 w-4" />
-                              </>
-                            )}
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-              </Tabs>
-            )}
-
-            {step === 2 && (
-              <Card>
-                <CardContent className="p-6">
-                  <div className="space-y-6">
-                    <div className="space-y-2">
-                      <h2 className="text-2xl font-bold">Choose Date & Time</h2>
-                      <p className="text-muted-foreground">
-                        Select your preferred appointment date and time
-                      </p>
-                    </div>
-                    {UserType === "Guest" ? (
-                      <div className="space-y-2">
-                        <Label htmlFor="phone-number">Phone Number</Label>
-                        <div className="border rounded-md p-2 border-brand-blue/30">
-                          <PhoneInput
-                            id="phone-number"
-                            placeholder="Enter your phone number"
-                            value={phoneNumber}
-                            onChange={setPhoneNumber}
-                            defaultCountry="AE"
-                            international
-                            limitMaxLength={true}
-                            countryCallingCodeEditable={false}
-                            className="w-full text-gray-900 focus:outline-none"
-                          />
-                        </div>
-                      </div>
-                    ) : (
-                      ""
+        {bookingType === "doctor" && (
+          <>
+            <div className="bk-stepper">
+              {STEPS.map((label, index) => {
+                const number = index + 1;
+                const state =
+                  step > number ? "done" : step === number ? "active" : "";
+                return (
+                  <div key={label} style={{ display: "contents" }}>
+                    <button
+                      type="button"
+                      className={`bk-step ${state}`}
+                      data-clickable={number < step}
+                      onClick={() => goToStep(number)}
+                      aria-current={step === number ? "step" : undefined}
+                    >
+                      <span className="n">{step > number ? "✓" : number}</span>
+                      <span className="t">{label}</span>
+                    </button>
+                    {number < STEPS.length && (
+                      <span className="bk-step-div" aria-hidden="true" />
                     )}
-                    <div className="grid gap-6 md:grid-cols-2">
-                      <div className="space-y-2">
-                        <Label>Select Date</Label>
-                        <div className="border rounded-md p-2 border-brand-blue/30">
-                          <Calendar className="mr-1 h-4 w-4 text-brand-blue" />
-                          <DayPicker
-                            mode="single"
-                            selected={selectedDate}
-                            onSelect={(date) => {
-                              if (date) {
-                                const adjustedDate = new Date(
-                                  date.getTime() -
-                                    date.getTimezoneOffset() * 60 * 1000,
-                                );
-                                setSelectedDate(adjustedDate);
-                              } else {
-                                setSelectedDate(null);
-                              }
-                            }}
-                            disabled={(date) => {
-                              const today = new Date().setHours(0, 0, 0, 0); // Start of today
-                              const fiveDaysLater = new Date(today);
-                              fiveDaysLater.setDate(
-                                fiveDaysLater.getDate() + 4,
-                              ); // 5 days from today
-                              return (
-                                date < new Date(today) ||
-                                date > new Date(fiveDaysLater)
-                              );
-                            }}
-                          />
-                        </div>
-                        <p>
-                          Selected Date:{" "}
-                          {selectedDate
-                            ? selectedDate.toLocaleDateString()
-                            : "Not selected"}
-                        </p>
-                        <p>
-                          Selected Time:{" "}
-                          {filteredSlots.find((d) => d === selectedTime)
-                            ? selectedTime
-                            : "Not selected"}
-                        </p>
-                      </div>
-                      {SlotLoading ? (
-                        <div className="flex flex-col items-center justify-center">
-                          <div className="flex flex-col items-center space-y-4">
-                            <Loader2 className="h-12 w-12 text-brand-blue animate-spin" />
-                            <p className="text-lg font-medium text-brand-blue">
-                              Loading Slots...
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="space-y-2">
-                          <Label>Select Time</Label>
-                          <div className="h-[350px] overflow-y-auto border rounded-md p-4 border-brand-blue/30">
-                            {/* <div className="mb-2 pb-2 border-b">
-                              <h3 className="text-sm font-medium text-brand-blue">
-                                Morning
-                              </h3>
-                            </div> */}
-                            <RadioGroup
-                              value={selectedTime}
-                              onValueChange={setSelectedTime}
-                              className="grid grid-cols-2 gap-2 mb-4"
-                            >
-                              {futureSlots?.map((time, index) => (
-                                <div
-                                  key={index}
-                                  className="flex items-center space-x-2"
-                                >
-                                  <RadioGroupItem
-                                    value={time}
-                                    id={`time-${index}`}
-                                    className="text-brand-blue"
-                                  />
-                                  <Label
-                                    htmlFor={`time-${index}`}
-                                    className="cursor-pointer"
-                                  >
-                                    {/* Convert 24-hour time to AM/PM format */}
-                                    {/* {format(
-                                      new Date(
-                                        `1970-01-01T${time}`,
-                                      ),
-                                      "h:mm a",
-                                    )} */}
-                                    {time}
-                                  </Label>
-                                </div>
-                              ))}
-                            </RadioGroup>
-                            {/* <div className="mb-2 pb-2 border-b">
-                              <h3 className="text-sm font-medium text-brand-blue">
-                                Afternoon
-                              </h3>
-                            </div>
-                            <RadioGroup
-                              value={selectedTime}
-                              onValueChange={setSelectedTime}
-                              className="grid grid-cols-2 gap-2"
-                            >
-                              {DoctorsSlots?.slots
-                                ?.filter((time) => {
-                                  const [startTime] = time;
-                                  const [hours] = startTime
-                                    .split(":")
-                                    .map(Number);
-                                  return hours >= 12;
-                                })
-                                .map((time, index) => (
-                                  <div
-                                    key={index}
-                                    className="flex items-center space-x-2"
-                                  >
-                                    <RadioGroupItem
-                                      value={`${time[0]}`}
-                                      id={`time-${index}`}
-                                      className="text-brand-blue"
-                                    />
-                                    <Label
-                                      htmlFor={`time-${index}`}
-                                      className="cursor-pointer"
-                                    >
-                                      {new Date(
-                                        `1970-01-01T${time[0]}`
-                                      ).toLocaleTimeString([], {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                        hour12: true,
-                                      })}
-                                    </Label>
-                                  </div>
-                                ))}
-                            </RadioGroup> */}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex justify-between">
-                      <Button
-                        variant="outline"
-                        onClick={prevStep}
-                        className="border-brand-blue text-brand-blue hover:bg-brand-blue/10"
-                      >
-                        Back
-                      </Button>
-                      <Button
-                        onClick={nextStep}
-                        disabled={
-                          !selectedDate ||
-                          !selectedTime ||
-                          isLoading ||
-                          (UserType === "Guest" ? !phoneNumber : false)
-                        }
-                        className="bg-brand-blue hover:bg-brand-blue/90"
-                      >
-                        {isLoading ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
-                            Processing...
-                          </>
-                        ) : (
-                          <>
-                            Continue <ArrowRight className="ml-2 h-4 w-4" />
-                          </>
-                        )}
-                      </Button>
-                    </div>
                   </div>
-                </CardContent>
-              </Card>
-            )}
+                );
+              })}
+            </div>
 
-            {step === 3 && (
-              <Card>
-                <CardContent className="p-6">
-                  <div className="space-y-6">
-                    <div className="space-y-2">
-                      <h2 className="text-2xl font-bold">
-                        Patient Information
-                      </h2>
-                      <p className="text-muted-foreground">
-                        Please provide your personal and medical information
-                      </p>
-                    </div>
-                    <div className="space-y-4">
-                      {/* <div className="grid gap-4 md:grid-cols-1">
-                        <div className="space-y-2 pt-3">
-                          <Label htmlFor="id">Select ID Type</Label>
-                          <Select value={IdType} onValueChange={setIdType}>
-                            <SelectTrigger
-                              id="id"
-                              className="border-brand-blue/30 focus:ring-brand-blue"
-                            >
-                              <SelectValue placeholder="Select ID Type" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="Emirate ID">
-                                Emirate ID
-                              </SelectItem>
-                              <SelectItem value="Passport ID">
-                                Passport ID
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        {IdType === "Emirate ID" && (
-                          <div className="space-y-2">
-                            <Label htmlFor="EMTnumber">Emirate Id*</Label>
-                            <Input
-                              id="EMTnumber"
-                              placeholder="Emirate Number"
-                              className="border-brand-blue/30 focus:ring-brand-blue"
-                              value={EmtNumber}
-                              type="text"
-                              onChange={(e) => setEmtNumber(e.target.value)}
-                              maxLength={15}
-                              // readOnly={UserType !== "Guest"}
-                            />
-                          </div>
-                        )}
-                        {IdType === "Passport ID" && (
-                          <div className="space-y-2">
-                            <Label htmlFor="Passportnumber">Passport ID*</Label>
-                            <Input
-                              id="Passportnumber"
-                              placeholder="Passport Number"
-                              className="border-brand-blue/30 focus:ring-brand-blue"
-                              value={PassportNumber}
-                              type="text"
-                              onChange={(e) =>
-                                setPassportNumber(e.target.value)
-                              }
-                              // readOnly={UserType !== "Guest"}
-                            />
-                          </div>
-                        )}
-                      </div> */}
-                      <div className="grid gap-4 md:grid-cols-2">
-                        <div className="space-y-2">
-                          <Label htmlFor="firstName">First Name*</Label>
-                          <Input
-                            id="firstName"
-                            placeholder="Enter your first name"
-                            className="border-brand-blue/30 focus:ring-brand-blue"
-                            value={firstName}
-                            onChange={(e) => setFirstName(e.target.value)}
-                            // readOnly={UserType !== "Guest"}
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="lastName">Last Name*</Label>
-                          <Input
-                            id="lastName"
-                            placeholder="Enter your last name"
-                            className="border-brand-blue/30 focus:ring-brand-blue"
-                            value={lastName}
-                            onChange={(e) => setLastName(e.target.value)}
-                            // readOnly={UserType !== "Guest"}
-                          />
-                        </div>
-                      </div>
-                      <div className="grid gap-4 md:grid-cols-2">
-                        <div className="space-y-2">
-                          <Label htmlFor="email">Email*</Label>
-                          <Input
-                            id="email"
-                            type="email"
-                            placeholder="Enter your email"
-                            className="border-brand-blue/30 focus:ring-brand-blue"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            // readOnly={UserType !== "Guest"}
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="phone">Phone Number*</Label>
-                          <Input
-                            id="phone"
-                            placeholder="Enter your phone number"
-                            className="border-brand-blue/30 focus:ring-brand-blue"
-                            value={phone}
-                            onChange={(e) => setPhone(e.target.value)}
-                            // readOnly
-                          />
-                        </div>
-                      </div>
-                      {/* <div className="space-y-2 pt-3">
-                        <Label htmlFor="id">Select Nationality</Label>
-                        <Select
-                          value={SelectedNationality}
-                          onValueChange={setSelectedNationality}
+            <div className="bk-grid">
+              <div className="bk-panel">
+                {/* ------------------------------------------------ step 1 --- */}
+                {step === 1 && (
+                  <>
+                    <h2>Find your doctor</h2>
+                    <p className="bk-hint">
+                      Search by name or specialty, or filter by department.
+                    </p>
+
+                    <div
+                      className="bk-pills"
+                      role="group"
+                      aria-label="Location"
+                    >
+                      {LOCATIONS.map((location) => (
+                        <button
+                          key={location}
+                          type="button"
+                          className={`bk-pill ${
+                            selectedLocation === location ? "on" : ""
+                          }`}
+                          aria-pressed={selectedLocation === location}
+                          disabled={location === "At Home"}
+                          onClick={() => setSelectedLocation(location)}
                         >
-                          <SelectTrigger
-                            id="id"
-                            className="border-brand-blue/30 focus:ring-brand-blue"
+                          {location}
+                          {location === "At Home" ? " (soon)" : ""}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="bk-searchbox">
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#94a3b8"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                      </svg>
+                      <input
+                        type="search"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Search by doctor name or specialty..."
+                        aria-label="Search doctors"
+                      />
+                    </div>
+
+                    {departments.length > 1 && (
+                      <div
+                        className="bk-chips"
+                        role="group"
+                        aria-label="Department"
+                      >
+                        {departments.map((department) => (
+                          <button
+                            key={department}
+                            type="button"
+                            className={`bk-chip ${
+                              departmentFilter === department ? "on" : ""
+                            }`}
+                            aria-pressed={departmentFilter === department}
+                            onClick={() => setDepartmentFilter(department)}
                           >
-                            <SelectValue placeholder="Select Nationality" />
-                          </SelectTrigger>
-                          <SelectContent>
-                          
-                          </SelectContent>
-                        </Select>
-                      </div> */}
-                      <div className="grid gap-4 md:grid-cols-2">
-                        <div className="space-y-2">
-                          <Label htmlFor="dob">Date of Birth*</Label>
-                          <Input
-                            id="dob"
-                            type="date"
-                            className="border-brand-blue/30 focus:ring-brand-blue"
-                            value={dob}
-                            onChange={(e) => setDob(e.target.value)}
-                            max={todayForDOB}
-                          />
+                            {department}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {DoctorsLoading ? (
+                      <div className="bk-loading">
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        Loading doctors...
+                      </div>
+                    ) : DoctorsError ? (
+                      <p className="bk-empty">
+                        We couldn&apos;t load the doctor list just now. Please{" "}
+                        <a href="tel:+97143793562">call +971 (0) 4379 3562</a>{" "}
+                        or{" "}
+                        <a
+                          href={whatsappHref({
+                            topic: "booking an appointment",
+                            path: "/appointments/book",
+                          })}
+                          data-wa-source="doctors-unavailable"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          message us on WhatsApp
+                        </a>{" "}
+                        and we&apos;ll book you in.
+                      </p>
+                    ) : (
+                      <>
+                        <div className="bk-doc-grid">
+                          {visibleDoctors.map((doctor) => {
+                            const available = nextAvailable(doctor.id);
+                            const feeLabel = formatFee(doctor.fee);
+
+                            return (
+                              <button
+                                key={doctor.id}
+                                type="button"
+                                className={`bk-doc ${
+                                  selectedDoctor === doctor.id ? "on" : ""
+                                }`}
+                                aria-pressed={selectedDoctor === doctor.id}
+                                onClick={() => {
+                                  setSelectedDoctor(doctor.id);
+                                  setSelectedTime(undefined);
+                                }}
+                              >
+                                <span className="bk-ava">
+                                  {doctor.photo ? (
+                                    <Image
+                                      src={doctor.photo}
+                                      alt=""
+                                      width={64}
+                                      height={64}
+                                    />
+                                  ) : (
+                                    initials(doctor.name)
+                                  )}
+                                </span>
+                                <span className="info">
+                                  <span className="name">{doctor.name}</span>
+                                  <span className="dept">
+                                    {doctor.department}
+                                  </span>
+                                  {(doctor.specialty || doctor.experience) && (
+                                    <span className="meta">
+                                      {[doctor.specialty, doctor.experience]
+                                        .filter(Boolean)
+                                        .join(" · ")}
+                                    </span>
+                                  )}
+                                  {available && (
+                                    <span
+                                      className={`avail ${
+                                        available === "No slots this week"
+                                          ? "none"
+                                          : ""
+                                      }`}
+                                    >
+                                      ● Next available: {available}
+                                    </span>
+                                  )}
+                                </span>
+                                {feeLabel && (
+                                  <span className="fee">
+                                    <span className="now">{feeLabel}</span>
+                                    {doctor.originalFee ? (
+                                      <span className="was">
+                                        AED {doctor.originalFee}
+                                      </span>
+                                    ) : null}
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
                         </div>
-                        {/* <div className="space-y-2">
-                          <Label htmlFor="email">Gender*</Label>
-                          <Input
-                            id="gender"
-                            type="text"
-                            placeholder="Select Gender"
-                            className="border-brand-blue/30 focus:ring-brand-blue"
-                            value={Gender}
-                            onChange={(e) => setGender(e.target.value)}
-                            readOnly={UserType !== "Guest"}
-                          />
-                        </div> */}
-                        <div className="space-y-2 ">
-                          <Label htmlFor="id">Gender</Label>
-                          <Select
-                            value={Gender}
-                            onValueChange={setGender}
-                            // disabled={UserType !== "Guest"}
-                          >
-                            <SelectTrigger
-                              id="id"
-                              className="border-brand-blue/30 focus:ring-brand-blue"
-                            >
-                              <SelectValue placeholder="Select Gender" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="Male">Male</SelectItem>
-                              <SelectItem value="Female">Female</SelectItem>
-                            </SelectContent>
-                          </Select>
+                        {!visibleDoctors.length && (
+                          <p className="bk-empty">
+                            {selectedLocation === "Telemedicine"
+                              ? "Video consultations are available with our General Practitioners and our Internal Medicine specialist. For dentistry, women's health, dermatology or laser, please choose In Clinic."
+                              : "No doctors match your search. Try a different name or department."}
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+
+                {/* ------------------------------------------------ step 2 --- */}
+                {step === 2 && (
+                  <>
+                    <h2>Choose date &amp; time</h2>
+                    <p className="bk-hint">
+                      Live availability for{" "}
+                      {selectedDoctorInfo?.name || "your doctor"}.
+                    </p>
+
+                    {UserType === "Guest" && (
+                      <div className="bk-form-grid">
+                        <div className="bk-field full">
+                          <label htmlFor="phone-number">
+                            Phone (WhatsApp) *
+                          </label>
+                          <div className="bk-phone">
+                            <PhoneInput
+                              id="phone-number"
+                              placeholder="Enter your phone number"
+                              value={phoneNumber}
+                              onChange={setPhoneNumber}
+                              defaultCountry="AE"
+                              international
+                              limitMaxLength
+                              countryCallingCodeEditable={false}
+                            />
+                          </div>
                         </div>
                       </div>
-                      {(selectedLocation === "At Home" ||
-                        selectedPackageLocation === "At Home") && (
-                        <div className="space-y-2">
-                          <Label htmlFor="address">Address*</Label>
-                          <Textarea
+                    )}
+
+                    <div
+                      className="bk-days"
+                      role="group"
+                      aria-label="Select a day"
+                    >
+                      {days.map((day) => (
+                        <button
+                          key={day.key}
+                          type="button"
+                          className={`bk-day ${
+                            selectedDateStr === day.key ? "on" : ""
+                          }`}
+                          aria-pressed={selectedDateStr === day.key}
+                          onClick={() => {
+                            setSelectedDate(day.date);
+                            setSelectedTime(undefined);
+                          }}
+                        >
+                          <span className="wd">{day.wd}</span>
+                          <span className="num">{day.num}</span>
+                          <span className="mo">{day.mo}</span>
+                        </button>
+                      ))}
+                    </div>
+
+                    {SlotLoading ? (
+                      <div className="bk-loading">
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        Loading slots...
+                      </div>
+                    ) : futureSlots.length ? (
+                      Object.entries(slotGroups).map(([label, slots]) =>
+                        slots.length ? (
+                          <div key={label}>
+                            <div className="bk-slot-label">{label}</div>
+                            <div className="bk-slots">
+                              {slots.map((slot) => (
+                                <button
+                                  key={slot}
+                                  type="button"
+                                  className={`bk-slot ${
+                                    selectedTime === slot ? "on" : ""
+                                  }`}
+                                  aria-pressed={selectedTime === slot}
+                                  onClick={() => setSelectedTime(slot)}
+                                >
+                                  {slot}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ) : null,
+                      )
+                    ) : (
+                      <p className="bk-empty">
+                        No free slots left on{" "}
+                        {selectedDay ? selectedDay.full : "this day"}. Try
+                        another day, or{" "}
+                        <a
+                          href={whatsappHref({
+                            topic: "booking an appointment",
+                            path: "/appointments/book",
+                          })}
+                          data-wa-source="no-slots"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          message us on WhatsApp
+                        </a>
+                        .
+                      </p>
+                    )}
+                  </>
+                )}
+
+                {/* ------------------------------------------------ step 3 --- */}
+                {step === 3 && (
+                  <>
+                    <h2>Patient information</h2>
+                    <p className="bk-hint">
+                      We&apos;ll send your confirmation by WhatsApp and SMS.
+                    </p>
+
+                    <div className="bk-form-grid">
+                      <div className="bk-field">
+                        <label htmlFor="firstName">First name *</label>
+                        <input
+                          id="firstName"
+                          value={firstName}
+                          onChange={(event) => setFirstName(event.target.value)}
+                          placeholder="Enter your first name"
+                          autoComplete="given-name"
+                        />
+                      </div>
+                      <div className="bk-field">
+                        <label htmlFor="lastName">Last name *</label>
+                        <input
+                          id="lastName"
+                          value={lastName}
+                          onChange={(event) => setLastName(event.target.value)}
+                          placeholder="Enter your last name"
+                          autoComplete="family-name"
+                        />
+                      </div>
+                      <div className="bk-field">
+                        <label htmlFor="phone">Phone (WhatsApp) *</label>
+                        <input
+                          id="phone"
+                          value={phone}
+                          onChange={(event) => setPhone(event.target.value)}
+                          placeholder="5X XXX XXXX"
+                          inputMode="tel"
+                          autoComplete="tel-national"
+                        />
+                      </div>
+                      <div className="bk-field">
+                        <label htmlFor="email">Email *</label>
+                        <input
+                          id="email"
+                          type="email"
+                          value={email}
+                          onChange={(event) => setEmail(event.target.value)}
+                          placeholder="Enter your email"
+                          autoComplete="email"
+                        />
+                      </div>
+                      <div className="bk-field">
+                        <label htmlFor="dob">Date of birth *</label>
+                        <input
+                          id="dob"
+                          type="date"
+                          value={dob}
+                          max={todayForDOB}
+                          onChange={(event) => setDob(event.target.value)}
+                        />
+                      </div>
+                      <div className="bk-field">
+                        <label htmlFor="gender">Gender *</label>
+                        <select
+                          id="gender"
+                          value={Gender}
+                          onChange={(event) => setGender(event.target.value)}
+                        >
+                          <option value="">Select gender</option>
+                          <option value="Female">Female</option>
+                          <option value="Male">Male</option>
+                        </select>
+                      </div>
+                      {selectedLocation === "At Home" && (
+                        <div className="bk-field full">
+                          <label htmlFor="address">Address *</label>
+                          <textarea
                             id="address"
-                            placeholder="Please describe your symptoms or reason for the appointment"
-                            className="border-brand-blue/30 focus:ring-brand-blue min-h-[100px]"
                             value={address}
-                            onChange={(e) => setaddress(e.target.value)}
+                            onChange={(event) => setaddress(event.target.value)}
+                            placeholder="Building, street and area"
                           />
                         </div>
                       )}
-                      <div className="space-y-2">
-                        <Label htmlFor="reason">Reason for Visit*</Label>
-                        <Textarea
+                      <div className="bk-field full">
+                        <label htmlFor="reason">Reason for visit *</label>
+                        <textarea
                           id="reason"
-                          placeholder="Please describe your symptoms or reason for the appointment"
-                          className="border-brand-blue/30 focus:ring-brand-blue min-h-[100px]"
                           value={reason}
-                          onChange={(e) => setReason(e.target.value)}
+                          onChange={(event) => setReason(event.target.value)}
+                          placeholder="Please describe your symptoms or reason for the appointment"
                         />
                       </div>
                     </div>
-                    <div className="flex justify-between">
-                      <Button
-                        variant="outline"
-                        onClick={prevStep}
-                        className="border-brand-blue text-brand-blue hover:bg-brand-blue/10"
-                      >
-                        Back
-                      </Button>
-                      <Button
-                        onClick={nextStep}
-                        disabled={
-                          isLoading ||
-                          // (!EmtNumber && !PassportNumber) ||
-                          !firstName ||
-                          !lastName ||
-                          !email ||
-                          !phone ||
-                          !dob
-                        }
-                        className="bg-brand-blue hover:bg-brand-blue/90"
-                      >
-                        {isLoading ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
-                            Processing...
-                          </>
-                        ) : (
-                          <>
-                            Continue <ArrowRight className="ml-2 h-4 w-4" />
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+                  </>
+                )}
 
-            {step === 4 && (
-              <Card>
-                <CardContent className="p-6">
-                  <div className="space-y-6">
-                    <div className="space-y-2">
-                      <h2 className="text-2xl font-bold">Review & Payment</h2>
-                      <p className="text-muted-foreground">
-                        Review your appointment details and complete the booking
-                      </p>
-                    </div>
-                    <div className="space-y-2 pt-3">
-                      <Label htmlFor="payment">Select Payment Method</Label>
-                      {/* <Select
-                        value={selectedPaymentMethod}
-                        onValueChange={setselectedPaymentMethod}
-                      >
-                        <SelectTrigger
-                          id="payment"
-                          className="border-brand-blue/30 focus:ring-brand-blue"
-                        >
-                          <SelectValue placeholder="Select Payment Method" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="self">Cash</SelectItem>
-                          <SelectItem value="bycard">Card</SelectItem>
-                        </SelectContent>
-                      </Select> */}
-                      <div className=" flex justify-center text-center items-center">
-                        <Button
-                          onClick={() => setselectedPaymentMethod("self")}
-                          className={`w-[200px] h-[60px] flex items-center justify-center space-x-2 p-3 border rounded-lg transition-colors ${
-                            selectedPaymentMethod === "self"
-                              ? "bg-brand-blue text-white border-brand-blue shadow-sm"
-                              : "bg-white text-brand-blue hover:text-white"
-                          }`}
-                        >
-                          <Image
-                            src={Cash_icon}
-                            alt="Cash"
-                            width={20}
-                            height={20}
-                            style={{
-                              objectFit: "contain",
-                            }}
-                          />
-                          Cash
-                        </Button>
-                        {/* <Button
-                          onClick={() => setselectedPaymentMethod("bycard")}
-                          className={`w-[200px] h-[60px] ms-6 flex items-center justify-center space-x-2 p-3 border rounded-lg transition-colors ${
-                            selectedPaymentMethod === "bycard"
-                              ? "bg-brand-blue text-white border-brand-blue shadow-sm"
-                              : "bg-white text-brand-blue hover:text-white"
-                          }`}
-                        >
-                          <Image
-                            src={Tabby_icon}
-                            alt="Tabby"
-                            width={20}
-                            height={20}
-                            style={{
-                              objectFit: "contain",
-                            }}
-                          />
-                          Tabby
-                        </Button>
+                {/* ------------------------------------------------ step 4 --- */}
+                {step === 4 && (
+                  <>
+                    <h2>Review &amp; payment</h2>
+                    <p className="bk-hint">
+                      Check the details, pick how you&apos;d like to pay, and
+                      confirm.
+                    </p>
 
-                        <Button
-                          onClick={() => setselectedPaymentMethod("strapi")}
-                          className={`w-[200px] h-[60px] ms-6 flex items-center justify-center space-x-2 p-3 border rounded-lg transition-colors ${
-                            selectedPaymentMethod === "strapi"
-                              ? "bg-brand-blue text-white border-brand-blue shadow-sm"
-                              : "bg-white text-brand-blue hover:text-white"
-                          }`}
-                        >
-                          <Image
-                            src={Stripe_icon}
-                            alt="Tabby"
-                            width={20}
-                            height={20}
-                            style={{
-                              objectFit: "contain",
-                            }}
-                          />
-                          Stripe
-                        </Button> */}
+                    <div className="bk-review">
+                      <div>
+                        <div className="k">Patient</div>
+                        <div className="v">
+                          {`${firstName} ${lastName}`.trim() || "—"}
+                        </div>
                       </div>
-                      {/* <div className="space-y-2 pt-3">
-                        <RadioGroup
-                          value={selectedPaymentMethod}
-                          onValueChange={setselectedPaymentMethod}
-                          className="flex flex-col space-y-2"
-                        >
-                          <div className="flex items-center space-x-2">
-                            <RadioGroupItem
-                              value="self"
-                              id="payment-cash"
-                              className="text-brand-blue"
-                            />
-                            <Label
-                              htmlFor="payment-cash"
-                              className="cursor-pointer flex items-center"
-                            >
-                              <Image
-                                src={Cash_icon}
-                                alt="Close Icon"
-                                width={20}
-                                height={20}
-                                style={{
-                                  objectFit: "contain",
-                                  marginRight: "10px",
-                                }}
-                              />{" "}
-                              Cash
-                            </Label>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <RadioGroupItem
-                              value="bycard"
-                              id="payment-card"
-                              className="text-brand-blue"
-                            />
-                            <Label
-                              htmlFor="payment-card"
-                              className="cursor-pointer flex items-center"
-                            >
-                              <Image
-                                src={Tabby_icon}
-                                alt="Close Icon"
-                                width={20}
-                                height={20}
-                                style={{
-                                  objectFit: "contain",
-                                  marginRight: "10px",
-                                }}
-                              />{" "}
-                              Tabby
-                            </Label>
-                          </div>
-                        </RadioGroup>
-                      </div> */}
-                    </div>
-                    <div className="border rounded-md p-4 bg-muted/50">
-                      <h3 className="font-medium mb-4 text-brand-blue">
-                        Appointment Summary
-                      </h3>
-                      <div className="space-y-3">
-                        {selectedPackage ? (
-                          <div className="flex justify-between border-b pb-2">
-                            <span className="text-muted-foreground">
-                              Package Name:
-                            </span>
-                            <span className="font-medium">
-                              {selectedPackage?.packageName}
-                            </span>
-                          </div>
-                        ) : (
-                          <>
-                            {/* <div className="flex justify-between border-b pb-2">
-                              <span className="text-muted-foreground">
-                                Department:
-                              </span>
-                              <span className="font-medium">
-                                {DepartmentsData.find(
-                                  (d) => d.departmentId === selectedDepartment,
-                                )?.department || "Not selected"}
-                              </span>
-                            </div> */}
-                            <div className="flex justify-between border-b pb-2">
-                              <span className="text-muted-foreground">
-                                Doctor:
-                              </span>
-                              <span className="font-medium">
-                                {DoctorssData.find(
-                                  (d) => d.doctor_id === selectedDoctor,
-                                )?.name || "Not selected"}
-                              </span>
-                            </div>
-
-                            {/* <div className="flex justify-between border-b pb-2">
-                              <span className="text-muted-foreground">
-                                Price:
-                              </span>
-                              <span className="font-medium">
-                                AED{" "}
-                                {DepartmentsData.find(
-                                  (d) => d.departmentId === selectedDepartment,
-                                )?.price || ""}
-                              </span>
-                            </div> */}
-                          </>
-                        )}
-
-                        <div className="flex justify-between border-b pb-2">
-                          <span className="text-muted-foreground">Date:</span>
-                          <span className="font-medium">
-                            {selectedDate
-                              ? selectedDate.toLocaleDateString()
-                              : "Not selected"}
-                          </span>
+                      <div>
+                        <div className="k">Phone</div>
+                        <div className="v">{phone || "—"}</div>
+                      </div>
+                      <div>
+                        <div className="k">Doctor</div>
+                        <div className="v">
+                          {selectedDoctorInfo?.name || "—"}
                         </div>
-                        <div className="flex justify-between border-b pb-2">
-                          <span className="text-muted-foreground">Time:</span>
-                          <span className="font-medium">
-                            {filteredSlots.find((d) => d === selectedTime)
-                              ? selectedTime
-                              : "Not selected"}
-                          </span>
+                      </div>
+                      <div>
+                        <div className="k">Location</div>
+                        <div className="v">{selectedLocation}</div>
+                      </div>
+                      <div>
+                        <div className="k">Date &amp; time</div>
+                        <div className="v">
+                          {selectedDay && selectedTime
+                            ? `${selectedDay.full}, ${selectedTime}`
+                            : "—"}
                         </div>
-                        {selectedPackage && (
-                          <div className="flex justify-between border-b pb-2">
-                            <span className="text-muted-foreground">
-                              Price:
-                            </span>
-                            <span className="font-medium">
-                              AED {selectedPackage?.packagePrice}
-                            </span>
-                          </div>
-                        )}
-
-                        {/* <div className="flex justify-between font-bold text-lg pt-2">
-                          <span>Total:</span>
-                          <span className="text-brand-blue">
-                            {total_payment} AED
-                          </span>
-                        </div> */}
+                      </div>
+                      <div>
+                        <div className="k">Reason</div>
+                        <div className="v">{reason || "—"}</div>
                       </div>
                     </div>
-                    <div className="flex justify-between">
-                      <Button
-                        variant="outline"
-                        onClick={prevStep}
-                        className="border-brand-blue text-brand-blue hover:bg-brand-blue/10"
+
+                    {PAYMENT_METHODS.map((method) => (
+                      <button
+                        key={method.value}
+                        type="button"
+                        className={`bk-pay ${
+                          selectedPaymentMethod === method.value ? "on" : ""
+                        }`}
+                        aria-pressed={selectedPaymentMethod === method.value}
+                        onClick={() => setselectedPaymentMethod(method.value)}
                       >
-                        Back
-                      </Button>
-                      <Button
-                        onClick={completeBooking}
-                        disabled={isLoading || !selectedPaymentMethod}
-                        className="bg-brand-blue hover:bg-brand-blue/90"
-                      >
-                        {isLoading ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
-                            Processing...
-                          </>
-                        ) : (
-                          <>
-                            Complete Booking{" "}
-                            <ArrowRight className="ml-2 h-4 w-4" />
-                          </>
-                        )}
-                      </Button>
-                    </div>
+                        <span className="dot" aria-hidden="true" />
+                        <span>
+                          <span className="pn">{method.name}</span>
+                          <span className="pd">{method.detail}</span>
+                        </span>
+                      </button>
+                    ))}
+                  </>
+                )}
+
+                <div className="bk-panel-nav">
+                  <button
+                    type="button"
+                    className="bk-btn-back"
+                    style={{ visibility: step > 1 ? "visible" : "hidden" }}
+                    onClick={prevStep}
+                  >
+                    ← Back
+                  </button>
+                  <button
+                    type="button"
+                    className="bk-btn-next"
+                    disabled={!canContinue()}
+                    onClick={step === 4 ? completeBooking : nextStep}
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Processing...
+                      </>
+                    ) : step === 4 ? (
+                      "Confirm booking"
+                    ) : (
+                      "Continue →"
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <aside className="bk-sidebar" aria-label="Booking summary">
+                <div className="bk-summary">
+                  <div className="cap">YOUR BOOKING</div>
+                  <div className="row">
+                    <span>Doctor</span>
+                    <span>{selectedDoctorInfo?.name || "Not selected"}</span>
                   </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
-        </div>
-      </section>
+                  <div className="row">
+                    <span>Department</span>
+                    <span>{selectedDoctorInfo?.department || "—"}</span>
+                  </div>
+                  <div className="row">
+                    <span>Location</span>
+                    <span>{selectedLocation}</span>
+                  </div>
+                  <div className="row">
+                    <span>Date &amp; time</span>
+                    <span>
+                      {selectedDay && selectedTime
+                        ? `${selectedDay.wd} ${selectedDay.num} ${selectedDay.mo}, ${selectedTime}`
+                        : "Not selected"}
+                    </span>
+                  </div>
+                  <div className="row total">
+                    <span>Consultation fee</span>
+                    <span>
+                      {formatFee(selectedDoctorInfo?.fee) || "—"}
+                      {selectedDoctorInfo?.originalFee ? (
+                        <span className="was">
+                          AED {selectedDoctorInfo.originalFee}
+                        </span>
+                      ) : null}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="bk-wa-card">
+                  <span className="ic" aria-hidden="true">
+                    <svg
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="#25d366"
+                    >
+                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.497.1-.198.05-.371-.025-.52-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z" />
+                    </svg>
+                  </span>
+                  <div>
+                    Prefer chat?{" "}
+                    <a
+                      href={whatsappHref({
+                        topic: "booking an appointment",
+                        path: "/appointments/book",
+                      })}
+                      data-wa-source="sidebar"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Book via WhatsApp
+                    </a>{" "}
+                    or call{" "}
+                    <strong className="tel">
+                      <a href="tel:+97143793562">+971 (0) 4379 3562</a>
+                    </strong>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }

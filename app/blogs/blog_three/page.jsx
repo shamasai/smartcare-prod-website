@@ -3,7 +3,9 @@ import BlogThree from "../../../public/blog_three.jpg";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "Is It a Cold, the Flu, or Allergies? A Guide by Smart Care Polyclinic",
+  // absolute: the post title already names the clinic, so the root
+  // template's " | Smart Care Polyclinic Dubai" would repeat it.
+  title: { absolute: "Cold, Flu or Allergies? A Symptom Guide | Smart Care Dubai" },
   description:
     "Woke up sick? Use our symptom guide to tell the difference. If you need help, our GP doctors at Smart Care Polyclinic Deira are ready to see you.",
   alternates: {

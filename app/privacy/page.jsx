@@ -1,5 +1,22 @@
 import Image from "next/image";
 
+import { SITE_URL, SITE_NAME, OG_IMAGE } from "@/lib/site";
+
+export const metadata = {
+  title: "Privacy Policy",
+  description:
+    "How Smart Care Polyclinic Dubai collects, uses and protects your personal and medical information.",
+  alternates: { canonical: "/privacy" },
+  openGraph: {
+    title: `Privacy Policy | ${SITE_NAME}`,
+    description:
+      "How Smart Care Polyclinic Dubai collects, uses and protects your personal and medical information.",
+    url: `${SITE_URL}/privacy`,
+    type: "website",
+    images: OG_IMAGE,
+  },
+};
+
 export default function Privacy() {
   return (
     <div className="mx-[7vw] mt-[50px]">

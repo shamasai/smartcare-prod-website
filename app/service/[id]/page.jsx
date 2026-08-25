@@ -26,6 +26,7 @@ import {
 import { HeroSection } from "@/components/hero-section";
 import { TestimonialSection } from "@/components/testimonial-section";
 import about_hero from "../../../public/Banners/About-Us.jpg";
+import { PageBanner } from "@/components/page-banner";
 // import about_hero from "../../../pu"
 
 export default function Service() {
@@ -37,20 +38,10 @@ export default function Service() {
   }, []);
   return (
     <div className="flex flex-col min-h-screen">
-      <section className="w-full py-12 md:py-24 lg:py-32 relative min-h-[70vh]">
-        {/* Background Image */}
-        <Image
-          src={about_hero}
-          alt="Smartcare Polyclinic Background"
-          fill
-          className="object-cover"
-          priority
-        />
-        <div className="absolute inset-0 bg-black/25"></div>
-      </section>
+      <PageBanner src={about_hero} alt="Smart Care Polyclinic" />
 
-      <section className="w-full py-12 md:py-24 lg:py-32 bg-primary/5">
-        <div className="container px-4 md:px-6">
+      <section className="w-full pt-10 pb-12 md:pt-12 md:pb-16 bg-primary/5">
+        <div className="container !py-0 px-4 md:px-6">
           <div>
             <div className="flex flex-col justify-center space-y-4">
               <div className="space-y-2">

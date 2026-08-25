@@ -74,8 +74,11 @@ export function Header() {
           </span> */}
             <div>
               <Image
-                src={Logo} // Replace with your logo path
+                src={Logo}
                 alt="Smartcare Polyclinic Logo"
+                // Above the fold on every page — Next flags it as the LCP
+                // element otherwise.
+                priority
                 className="object-contain w-full h-[70px]"
               />
             </div>
@@ -98,6 +101,10 @@ export function Header() {
                   </Link>
                   <Link href="/departments" onClick={() => setIsOpen(false)}>
                     Departments
+                  </Link>
+
+                  <Link href="/aesthetics" onClick={() => setIsOpen(false)}>
+                    Aesthetics
                   </Link>
 
                   <Link href="/AIMachines/smart_ai" onClick={() => setIsOpen(false)}>
@@ -140,12 +147,12 @@ export function Header() {
               <NavigationMenu>
                 <NavigationMenuList>
                   {/* <NavigationMenuItem>
-                  <Link href="/" legacyBehavior passHref>
+                  <Link href="/">
                     <NavigationMenuLink className={navigationMenuTriggerStyle()}>Home</NavigationMenuLink>
                   </Link>
                 </NavigationMenuItem> */}
                   {/* <NavigationMenuItem>
-                    <Link href="/about" legacyBehavior passHref>
+                    <Link href="/about">
                       <NavigationMenuLink
                         className={navigationMenuTriggerStyle()}
                       >
@@ -215,7 +222,7 @@ export function Header() {
                     </NavigationMenuContent>
                   </NavigationMenuItem>
                   {/* <NavigationMenuItem>
-                    <Link href="/departments" legacyBehavior passHref>
+                    <Link href="/departments">
                       <NavigationMenuLink
                         className={navigationMenuTriggerStyle()}
                       >
@@ -223,8 +230,13 @@ export function Header() {
                       </NavigationMenuLink>
                     </Link>
                   </NavigationMenuItem> */}
+                  <NavigationMenuItem>
+                    <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+                      <Link href="/aesthetics">Aesthetics</Link>
+                    </NavigationMenuLink>
+                  </NavigationMenuItem>
                   {/* <NavigationMenuItem>
-                  <Link href="/doctors" legacyBehavior passHref>
+                  <Link href="/doctors">
                     <NavigationMenuLink
                       className={navigationMenuTriggerStyle()}
                     >
@@ -234,13 +246,9 @@ export function Header() {
                 </NavigationMenuItem> */}
                   {user ? (
                     <NavigationMenuItem>
-                      <Link href="/appointments/book" legacyBehavior passHref>
-                        <NavigationMenuLink
-                          className={navigationMenuTriggerStyle()}
-                        >
-                          Book Appointment
-                        </NavigationMenuLink>
-                      </Link>
+                      <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+                        <Link href="/appointments/book">Book Appointment</Link>
+                      </NavigationMenuLink>
                     </NavigationMenuItem>
                   ) : (
                     <>
@@ -265,27 +273,17 @@ export function Header() {
                   )}
 
                   <NavigationMenuItem>
-                    <Link
-                      href="/packages/2aee0a47-71ad-4d2e-a12f-599f3f59058d"
-                      legacyBehavior
-                      passHref
-                    >
-                      <NavigationMenuLink
-                        className={navigationMenuTriggerStyle()}
-                      >
+                    <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+                      <Link href="/packages/2aee0a47-71ad-4d2e-a12f-599f3f59058d">
                         Packages
-                      </NavigationMenuLink>
-                    </Link>
+                      </Link>
+                    </NavigationMenuLink>
                   </NavigationMenuItem>
 
                   <NavigationMenuItem>
-                    <Link href="/contact" legacyBehavior passHref>
-                      <NavigationMenuLink
-                        className={navigationMenuTriggerStyle()}
-                      >
-                        Contact
-                      </NavigationMenuLink>
-                    </Link>
+                    <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+                      <Link href="/contact">Contact</Link>
+                    </NavigationMenuLink>
                   </NavigationMenuItem>
                 </NavigationMenuList>
               </NavigationMenu>
